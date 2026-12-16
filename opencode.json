@@ -1,0 +1,19 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "aimy-solar": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "AIMy gateway (Solar)",
+      "options": {
+        "baseURL": "https://factchat-cloud.mindlogic.ai/v1/gateway",
+        "apiKey": "{env:UPSTAGE_API_KEY}"
+      },
+      "models": {
+        "solar-pro4": {
+          "name": "Solar Pro 4 (AIMy)",
+          "limit": { "context": 131072, "output": 32768 }
+        }
+      }
+    }
+  }
+}

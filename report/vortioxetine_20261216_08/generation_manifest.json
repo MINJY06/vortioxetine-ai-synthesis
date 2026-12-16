@@ -1,0 +1,22 @@
+{
+  "started_utc": "2026-12-16T10:06:12.235551+00:00",
+  "requested_model": "solar-pro4",
+  "skill_sha256": "fd92accc766bb77953850fe68ec84ac53498e011f735778464762299bd8af540",
+  "evidence_sha256": "a85bd51889e8854c821f064ab60532c8613e88381c48cc0c3781857190d30354",
+  "status": "failed",
+  "page_count_verified": false,
+  "layout_verified": false,
+  "response_json_mode": true,
+  "response_model": "solar-pro4-260806",
+  "response_id": "bceaeffd-6e20-41c8-b390-7148d545b894",
+  "response_finish_reason": "stop",
+  "repair_response_1_json_mode": true,
+  "repair_response_1_model": "solar-pro4-260806",
+  "repair_response_1_id": "5f374891-491b-4c4f-b331-1ca67e690de9",
+  "repair_response_1_finish_reason": "stop",
+  "repair_response_2_json_mode": true,
+  "repair_response_2_model": "solar-pro4-260806",
+  "repair_response_2_id": "e3ddae3e-44bf-4b63-b5dd-c3e38ba33e66",
+  "repair_response_2_finish_reason": "stop",
+  "error_type": "ValueError"
+}

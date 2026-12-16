@@ -32,8 +32,8 @@
 | 도구 | 상태 |
 |---|---|
 | MOPAC 23.2.5 | 설치됨: `C:\Users\AMOS\miniforge3\envs\mopac-env\Library\bin\mopac.exe` |
-| Discovery Studio Visualizer | `C:\Program Files\BIOVIA` 존재 |
-| EPI Suite (BP, MP) | **미설치.** EPA 사이트에서 직접 내려받아 설치 필요 |
+| Discovery Studio Visualizer 2025 | 설치됨: `C:\Program Files\BIOVIA\Discovery Studio 2025\bin\DiscoveryStudio2025.exe`. GUI 전용이며 자동 실행용 COM 클래스(`Accelrys.DiscoveryStudio`)는 ProgID 만 있고 CLSID 가 비어 있어 스크립트로 돌릴 수 없다. 아래 수동 절차 참고. |
+| EPI Suite 4.11 (MPBPWIN) | 사용 가능: `D:\ai_organic_synthesis\_downloads\episuite\extracted`. 관리자 권한이 없어 정식 설치 대신 MSI 관리자 추출을 썼다. 아래 재현 절차 참고. |
 | opencode | 설치됨. pi, feynman은 미설치 (하네스 비교용) |
 
 ## 사용자가 직접 해야 하는 것
@@ -54,8 +54,43 @@
    python scripts\check_solar.py
    ```
 2. (선택) SynthEx 라이브 실행용 `GEMINI_API_KEY`
-3. EPI Suite 설치 (추가 점수용)
+3. (선택) Discovery Studio 에서 CPK 직접 보기
+
+   `results/ds_20261216/vortioxetine_3d.mol` 을 Discovery Studio 로 연 뒤,
+   구조 위에서 **우클릭 → Display Style → CPK → Apply**.
+   원자 번호 13번이 아릴기에 붙은 질소, 16번이 남아 있는 자유 질소다.
+   보고서의 CPK 그림은 RDKit 으로 그린 것이므로, DS 화면을 쓰려면
+   그림을 따로 저장해 `figures/` 에 넣고 근거 JSON 의 출처 표기를 바꿔야 한다.
 4. ASKCOS 쓰기 전 `docker start context_recommender`
+
+## EPI Suite 재현 절차
+
+관리자 권한 없이 쓰는 방법이다. 정식 설치(`msiexec /i ... /qn`)는 오류 1925
+(per-machine 설치 권한 없음)로 실패한다.
+
+```powershell
+# 1. EPA 공식 설치 파일 내려받기 (73.8 MB)
+curl -L -o episetup_v411_3.exe "https://www.epa.gov/sites/default/files/2015-09/episetup_v411_3.exe"
+```
+
+```powershell
+# 2. WinZip 자체압축 안의 MSI 꺼내기 (파이썬 zipfile 로 열린다)
+python -c "import zipfile; zipfile.ZipFile('episetup_v411_3.exe').extractall('msi')"
+```
+
+```powershell
+# 3. 설치 대신 MSI 관리자 추출 (권한 상승 불필요)
+msiexec /a msi\epiwebsetup.msi /qn TARGETDIR="D:i_organic_synthesis\_downloads\episuite\extracted"
+```
+
+```powershell
+# 4. 끓는점·녹는점 받아오기 (GUI 창 제어로 실행된다)
+powershell -ExecutionPolicy Bypass -STA -File skill\scriptsun_episuite_mpbp.ps1 -EpiDir "D:i_organic_synthesis\_downloads\episuite\extracted" -Out results\episuite_20261216\mpbp_raw.json
+```
+
+MPBPWIN 은 명령행 출력을 지원하지 않아 창을 띄워 제어한다. 창은 화면 밖으로 옮기므로
+작업을 가리지 않지만, 결과를 받아오는 데 **윈도 클립보드를 사용한다**. 실행 중에는
+클립보드 내용이 바뀐다.
 
 ## Solar Pro 4 호출 설정
 
@@ -216,3 +251,46 @@ cd external/synthex && python demo/run_demo.py
 ```bash
 python inference.py --gpu -1   --config_path configs/config_inference_use_uspto.yaml   --input_path test_files/input_smoke.txt   --output_path test_files/pred.csv --num_workers 2
 ```
+
+## 하네스 비교 재현 절차
+
+같은 스킬·근거를 다른 하네스에 주고 결과를 비교합니다. `opencode.json`은 이 저장소 안에
+따로 두었습니다. **사용자의 전역 `opencode.json`은 건드리지 않습니다.**
+
+1. Solar를 AIMy 게이트웨이로 쓰도록 프로젝트 설정이 이미 `opencode.json`에 있습니다.
+   API 키는 `{env:UPSTAGE_API_KEY}`로 참조하므로 파일에 키가 들어가지 않습니다.
+
+```powershell
+$env:UPSTAGE_API_KEY = (Select-String -Path .env -Pattern '^UPSTAGE_API_KEY=' | ForEach-Object { $_.Line -replace '^UPSTAGE_API_KEY=','' })
+```
+
+2. 연결 확인:
+
+```powershell
+opencode run --model aimy-solar/solar-pro4 "Reply with exactly: HARNESS_OK"
+```
+
+3. 과제를 **파일로** 주고 실행합니다. 긴 과제문을 명령행 인자로 넘기면
+   opencode가 부트스트랩 단계에서 멈추는 일이 있었습니다(20분 무응답).
+
+```powershell
+opencode run --model aimy-solar/solar-pro4 "skill/inputs/harness_task.md 를 읽고 거기 적힌 대로 수행하라."
+```
+
+4. 두 결과를 비교합니다.
+
+```powershell
+python skill/scripts/compare_harness.py --evidence report/vortioxetine_evidence_v3.json --a report/harnessA_v3/report.json --a-label "generate_report.py" --b report/harnessB_v3/report.json --b-label "opencode" --out results/harness_20261216/comparison.json
+```
+
+## 학교 AIMy 크레딧 소진 시
+
+게이트웨이가 HTTP **402**를 돌려주면 크레딧이 없는 것입니다. 이미 받아 둔 Solar 응답이
+있다면 사람이 본문을 고치지 않고도 검증·렌더링할 수 있습니다.
+
+```powershell
+python skill/scripts/generate_report.py --evidence report/vortioxetine_evidence_v4.json --output-dir report/<폴더> --adopt report/<폴더>/solar_response.txt
+```
+
+`--adopt`는 형식 계약 검사를 그대로 통과시켜야 하고, 통과하지 못하면 아무것도 쓰지 않습니다.
+본문을 사람이 손으로 고치는 경로는 어디에도 없습니다.

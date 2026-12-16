@@ -1,0 +1,19 @@
+{
+  "started_utc": "2026-12-16T10:00:23.350218+00:00",
+  "requested_model": "solar-pro4",
+  "skill_sha256": "fd92accc766bb77953850fe68ec84ac53498e011f735778464762299bd8af540",
+  "evidence_sha256": "a85bd51889e8854c821f064ab60532c8613e88381c48cc0c3781857190d30354",
+  "status": "generated_pending_content_and_layout_review",
+  "page_count_verified": false,
+  "layout_verified": false,
+  "response_json_mode": true,
+  "response_model": "solar-pro4-260806",
+  "response_id": "7c160350-264a-4163-b8f2-c87dfcdb7135",
+  "response_finish_reason": "stop",
+  "repair_attempted": true,
+  "first_error": "ValueError: Section 'references' has 6 paragraphs; each section needs 2 to 5",
+  "repair_response_json_mode": true,
+  "repair_response_model": "solar-pro4-260806",
+  "repair_response_id": "cd07e179-b50f-4580-8cdc-b325d546f4fc",
+  "repair_response_finish_reason": "stop"
+}

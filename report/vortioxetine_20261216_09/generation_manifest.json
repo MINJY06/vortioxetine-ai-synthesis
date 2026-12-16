@@ -1,0 +1,20 @@
+{
+  "started_utc": "2026-12-16T10:08:22.449492+00:00",
+  "requested_model": "solar-pro4",
+  "skill_sha256": "fd92accc766bb77953850fe68ec84ac53498e011f735778464762299bd8af540",
+  "evidence_sha256": "a85bd51889e8854c821f064ab60532c8613e88381c48cc0c3781857190d30354",
+  "status": "failed",
+  "page_count_verified": false,
+  "layout_verified": false,
+  "response_json_mode": true,
+  "response_model": "solar-pro4-260806",
+  "response_id": "63f468ec-95e0-4a72-8e92-9720ee49b59f",
+  "response_finish_reason": "stop",
+  "repair_response_1_json_mode": true,
+  "repair_response_1_model": "solar-pro4-260806",
+  "repair_response_1_id": "f3a01c6a-ac5f-4d9d-9bc9-47da235cf848",
+  "repair_response_1_finish_reason": "stop",
+  "repair_response_2_json_mode": false,
+  "repair_response_2_json_mode_error": "APIStatusError",
+  "error_type": "APIStatusError"
+}

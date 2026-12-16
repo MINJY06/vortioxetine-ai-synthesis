@@ -1,0 +1,44 @@
+{
+ "molecule": "vortioxetine",
+ "smiles": "Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+ "geometry": "RDKit ETKDG + MMFF94 최적화",
+ "charges_method": "MOPAC PM7",
+ "sasa_method": "RDKit rdFreeSASA (Shrake-Rupley), Bondi vdW 반지름",
+ "sites": {
+  "N_aryl": {
+   "atom_idx": 12,
+   "label": "아릴기에 이미 붙은 질소 (1차 커플링 자리)",
+   "pm7_charge": -0.4395,
+   "sasa_probe_1.4_A2": 0.0,
+   "sasa_probe_2.0_A2": 0.0,
+   "heavy_neighbors_within_4A": 15
+  },
+  "N_free": {
+   "atom_idx": 15,
+   "label": "남아 있는 자유 질소 (2차 커플링 후보)",
+   "pm7_charge": -0.5031,
+   "sasa_probe_1.4_A2": 14.256,
+   "sasa_probe_2.0_A2": 17.174,
+   "heavy_neighbors_within_4A": 5
+  }
+ },
+ "piperazine_before_reaction": [
+  {
+   "atom_idx": 2,
+   "pm7_charge": -0.5332,
+   "sasa_probe_2.0_A2": 15.447
+  },
+  {
+   "atom_idx": 5,
+   "pm7_charge": -0.5332,
+   "sasa_probe_2.0_A2": 17.034
+  }
+ ],
+ "figure": "figures/fig_steric_3d.png",
+ "tool_note": "Discovery Studio Visualizer 2025 는 설치되어 있으나 GUI 전용이고 자동 실행용 COM 클래스가 등록되어 있지 않아 스크립트로 돌리지 못했다. 보고서의 CPK 그림은 RDKit 좌표를 직접 투영해 그린 것이며 Discovery Studio 출력이 아니다. DS 로 같은 것을 보려면 results/ds_20261216/vortioxetine_3d.mol 을 열고 우클릭 -> Display Style -> CPK -> Apply 를 누른다.",
+ "ds_input_file": "results/ds_20261216/vortioxetine_3d.mol",
+ "ds_atom_numbers_1_based": {
+  "N_aryl": 13,
+  "N_free": 16
+ }
+}

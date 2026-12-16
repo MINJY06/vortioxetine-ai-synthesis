@@ -1,0 +1,46 @@
+{
+ "sections_ok": true,
+ "section_ids": [
+  "summary",
+  "selection",
+  "methods",
+  "route",
+  "conditions_yield",
+  "mechanism",
+  "supplementary",
+  "literature",
+  "limitations",
+  "conclusion",
+  "references"
+ ],
+ "n_chars": 4800,
+ "n_paragraphs": 55,
+ "numbers_checked": 181,
+ "numbers_not_in_evidence": [],
+ "forbidden_terms_found": [],
+ "tool_attributions_claimed": [],
+ "tool_attributions_disclaimed": [],
+ "docx": {
+  "headings": [
+   "요약",
+   "약물 선정 이유",
+   "모델·입력·설정·재현 방법",
+   "전체 합성 경로와 단계별 구조",
+   "단계별 조건 및 수율 결과",
+   "결합 변화와 가능한 메커니즘",
+   "보충 분석",
+   "문헌 비교",
+   "모델 성능·한계·실패",
+   "통합 결론 및 실험 검증이 필요한 사항",
+   "참고문헌"
+  ],
+  "n_headings": 11,
+  "n_tables": 3,
+  "n_inline_images": 9,
+  "n_paragraphs": 76
+ },
+ "pages": 14,
+ "words": 3204,
+ "problems": [],
+ "passed": true
+}

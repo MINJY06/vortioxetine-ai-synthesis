@@ -1,0 +1,218 @@
+{
+ "thiolate": {
+  "smiles": "[S-]c1ccccc1Br",
+  "formal_charge": -1,
+  "label": "티올레이트 음이온 (1단계 친핵체)",
+  "method": "PM7",
+  "n_filled_levels": 21,
+  "homo_ev": -3.473,
+  "lumo_ev": 3.781,
+  "gap_ev": 7.254,
+  "homo_atoms": [
+   {
+    "atom_idx": 0,
+    "atom": "S0(-C)",
+    "share": 0.73
+   },
+   {
+    "atom_idx": 6,
+    "atom": "C6(-BrCC)",
+    "share": 0.0919
+   },
+   {
+    "atom_idx": 4,
+    "atom": "C4(-CCH)",
+    "share": 0.0867
+   },
+   {
+    "atom_idx": 2,
+    "atom": "C2(-CCH)",
+    "share": 0.0795
+   }
+  ],
+  "lumo_atoms": [
+   {
+    "atom_idx": 6,
+    "atom": "C6(-BrCC)",
+    "share": 0.2583
+   },
+   {
+    "atom_idx": 3,
+    "atom": "C3(-CCH)",
+    "share": 0.2459
+   },
+   {
+    "atom_idx": 2,
+    "atom": "C2(-CCH)",
+    "share": 0.2437
+   },
+   {
+    "atom_idx": 5,
+    "atom": "C5(-CCH)",
+    "share": 0.2394
+   }
+  ]
+ },
+ "aryl_iodide": {
+  "smiles": "Cc1ccc(I)c(C)c1",
+  "formal_charge": 0,
+  "label": "1-요오도-2,4-다이메틸벤젠 (1단계 친전자체)",
+  "method": "PM7",
+  "n_filled_levels": 24,
+  "homo_ev": -8.661,
+  "lumo_ev": -0.044,
+  "gap_ev": 8.617,
+  "homo_atoms": [
+   {
+    "atom_idx": 5,
+    "atom": "I5(-C)",
+    "share": 0.7455
+   },
+   {
+    "atom_idx": 4,
+    "atom": "C4(-CCI)",
+    "share": 0.0703
+   },
+   {
+    "atom_idx": 1,
+    "atom": "C1(-CCC)",
+    "share": 0.066
+   },
+   {
+    "atom_idx": 6,
+    "atom": "C6(-CCC)",
+    "share": 0.0444
+   }
+  ],
+  "lumo_atoms": [
+   {
+    "atom_idx": 1,
+    "atom": "C1(-CCC)",
+    "share": 0.2986
+   },
+   {
+    "atom_idx": 4,
+    "atom": "C4(-CCI)",
+    "share": 0.2817
+   },
+   {
+    "atom_idx": 3,
+    "atom": "C3(-CCH)",
+    "share": 0.216
+   },
+   {
+    "atom_idx": 8,
+    "atom": "C8(-CCH)",
+    "share": 0.157
+   }
+  ]
+ },
+ "piperazine": {
+  "smiles": "C1CNCCN1",
+  "formal_charge": 0,
+  "label": "피페라진 (2단계 친핵체)",
+  "method": "PM7",
+  "n_filled_levels": 18,
+  "homo_ev": -8.82,
+  "lumo_ev": 2.931,
+  "gap_ev": 11.751,
+  "homo_atoms": [
+   {
+    "atom_idx": 2,
+    "atom": "N2(-CCH)",
+    "share": 0.321
+   },
+   {
+    "atom_idx": 5,
+    "atom": "N5(-CCH)",
+    "share": 0.3206
+   },
+   {
+    "atom_idx": 0,
+    "atom": "C0(-CHHN)",
+    "share": 0.0626
+   },
+   {
+    "atom_idx": 1,
+    "atom": "C1(-CHHN)",
+    "share": 0.0625
+   }
+  ],
+  "lumo_atoms": [
+   {
+    "atom_idx": 5,
+    "atom": "N5(-CCH)",
+    "share": 0.1863
+   },
+   {
+    "atom_idx": 2,
+    "atom": "N2(-CCH)",
+    "share": 0.186
+   },
+   {
+    "atom_idx": 4,
+    "atom": "C4(-CHHN)",
+    "share": 0.1352
+   },
+   {
+    "atom_idx": 3,
+    "atom": "C3(-CHHN)",
+    "share": 0.135
+   }
+  ]
+ },
+ "intermediate": {
+  "smiles": "Cc1ccc(Sc2ccccc2Br)c(C)c1",
+  "formal_charge": 0,
+  "label": "브로모 싸이오에터 중간체 (2단계 친전자체)",
+  "method": "PM7",
+  "n_filled_levels": 41,
+  "homo_ev": -8.389,
+  "lumo_ev": -0.409,
+  "gap_ev": 7.98,
+  "homo_atoms": [
+   {
+    "atom_idx": 5,
+    "atom": "S5(-CC)",
+    "share": 0.7101
+   },
+   {
+    "atom_idx": 9,
+    "atom": "C9(-CCH)",
+    "share": 0.053
+   },
+   {
+    "atom_idx": 11,
+    "atom": "C11(-BrCC)",
+    "share": 0.0484
+   },
+   {
+    "atom_idx": 7,
+    "atom": "C7(-CCH)",
+    "share": 0.0409
+   }
+  ],
+  "lumo_atoms": [
+   {
+    "atom_idx": 6,
+    "atom": "C6(-CCS)",
+    "share": 0.2114
+   },
+   {
+    "atom_idx": 9,
+    "atom": "C9(-CCH)",
+    "share": 0.1687
+   },
+   {
+    "atom_idx": 11,
+    "atom": "C11(-BrCC)",
+    "share": 0.1002
+   },
+   {
+    "atom_idx": 1,
+    "atom": "C1(-CCC)",
+    "share": 0.0808
+   }
+  ]
+ }
+}

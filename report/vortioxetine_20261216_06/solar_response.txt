@@ -1,0 +1,127 @@
+{
+  "title": "보티옥세틴의 AI 예측 합성 경로 및 조건 분석",
+  "sections": [
+    {
+      "id": "summary",
+      "heading": "요약",
+      "paragraphs": [
+        "보티옥세틴을 대상으로 AiZynthFinder 4.4.1로 합성 경로를 예측하고 ASKCOS와 Parrot으로 단계별 조건을 추정했으며, YieldBERT로 수율 적용범위를 판정했다.",
+        "25개 경로 중 rank 6을 선택했다. rank 1은 피페라진이 이미 붙은 중간체를 구입하는 1단계 경로여서 합성 분석의 대상이 되지 않기 때문이다.",
+        "rank 6은 2단계째가 Buchwald-Hartwig C-N 커플링이며 문헌·특허 공정과 일치하는 유일한 경로다.",
+        "수율은 두 체크포인트 모두 신뢰 조건을 만족하지 못해 보고하지 않았다. 1단계는 수율 모델 적용범위 밖이고, 2단계는 적용범위 안이지만 정확도가 부족하다.",
+        "MOPAC PM7과 EPI Suite로 전하, 궤도, 용매 끓는점을 보조 확인했다. 이 보고서는 계산과 예측 결과를 근거와 한계로 구분해 서술한다."
+      ]
+    },
+    {
+      "id": "selection",
+      "heading": "약물 선정 이유",
+      "paragraphs": [
+        "보티옥세틴은 황의 싸이오에터와 피페라진 질소를 함께 가지므로 서로 다른 두 커플링 반응을 한 분자에서 다룰 수 있다.",
+        "2단계 C-N 커플링이 Buchwald-Hartwig이어서 YieldBERT의 Buchwald-Hartwig 체크포인트와 반응 종류가 같아 적용범위 판정을 정면으로 검증할 수 있다.",
+        "시판 의약품이므로 문헌·특허 공정과 AI 예측 경로를 비교할 수 있다.",
+        "분자식은 C18H22N2S, 분자량은 298.4이며 PubChem CID는 9966051이다.",
+        "입력 SMILES는 Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1이며, 염과 입체화학은 임의로 바꾸지 않았다."
+      ]
+    },
+    {
+      "id": "methods",
+      "heading": "모델·입력·설정·재현 방법",
+      "paragraphs": [
+        "합성 경로는 AiZynthFinder 4.4.1로 예측했다. 버전은 4.4.1, 커밋은 21ff546d5f22331b078390a2f12dc04defc3f39c이며, iterations 100, seconds 300, seed 42로 실행했다.",
+        "재고 목록은 ZINC, 확장과 필터 정책은 USPTO를 사용했다. 후보 파일은 inputs/candidates_vortioxetine.json이며, SHA256은 87cdcd4104faf996967c071072a8b404e064cffc46ae454c47d945bc5b23b6a7이다.",
+        "설정 SHA256은 39240a190a61de5e5cc130af2dfc75b65d418b6ae99cfd2a4f847d9d801cd958이다. Solved는 재고 목록까지 연결됐다는 뜻이며 실험적으로 성공한다는 뜻이 아니다.",
+        "합성 조건은 ASKCOS v2 context_recommender와 Parrot으로 추정했다. ASKCOS는 Docker CPU 서비스(:9901)에서 온도를 예측했고, Parrot은 use_temperature=false로 온도를 예측하지 않았다.",
+        "수율은 rxn_yields의 YieldBERT Buchwald-Hartwig 체크포인트와 USPTO gram 체크포인트로 판정했다. Synthex는 보티옥세틴으로 직접 실행했으나 Gemini 무료 등급 할당량이 0이라 전략 생성 단계에서 실패했다."
+      ]
+    },
+    {
+      "id": "route",
+      "heading": "전체 합성 경로와 단계별 구조",
+      "paragraphs": [
+        "AiZynthFinder는 25개 경로를 찾았고, 그중 rank 6을 선택했다. 25개 경로 중 유일하게 문헌·특허 공정과 일치하는 경로이며, 2단계째가 Buchwald-Hartwig C-N 커플링이다.",
+        "rank 1은 피페라진이 이미 붙어 있는 중간체를 구입해 한 단계로 끝내는 경로다. ZINC 구입 가능 목록 기준으로는 유효하지만 합성 분석의 대상이 되지 못한다.",
+        "경로는 구입 가능 물질까지 연결되어 있다. 이는 실험적으로 성공한다는 뜻이 아니라, 출발물질이 구입 가능 목록에 있다는 뜻이다.",
+        "1단계는 2-브로모티오페놀과 1-요오도-2,4-다이메틸벤젠의 C-S 결합 형성이다. 반응 SMILES는 Sc1ccccc1Br.Cc1ccc(I)c(C)c1>>Cc1ccc(Sc2ccccc2Br)c(C)c1이다.",
+        "2단계는 피페라진과 아릴 브로마이드 중간체의 C-N 커플링이다. 반응 SMILES는 C1CNCCN1.Cc1ccc(Sc2ccccc2Br)c(C)c1>>Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1이다."
+      ]
+    },
+    {
+      "id": "conditions_yield",
+      "heading": "단계별 조건 및 수율 결과",
+      "paragraphs": [
+        "1단계 ASKCOS 1위는 2-브로모티오페놀, K+, OH-, Cu를 시약으로 제시하고 온도는 170.3 °C, 점수는 0.0843이다.",
+        "1단계 Parrot 1위는 촉매 Cu, 용매 DMF, 시약 KOH를 제시하고 점수는 -2.6892이며 온도는 미제공이다.",
+        "2단계 ASKCOS 1위는 피페라진, 톨루엔, 비스포스핀 리간드, CC(C)(C)[O-], Na+, Pd(dba)2를 제시하고 온도는 101.5 °C, 점수는 0.1225다.",
+        "2단계 Parrot 1위는 촉매 없음, 용매 물, 시약 없음으로 제시하고 점수는 -2.2461이며 온도는 미제공이다. 같은 반응에서도 모델에 따라 신뢰도가 다르다는 사례로 기록한다.",
+        "수율은 보고하지 않는다. Buchwald-Hartwig 체크포인트는 피페라진을 학습한 적 없어 3건 모두 차단했고, USPTO 체크포인트는 적용범위는 통과했으나 평균 오차 15.8 %p, R² 0.105로 단일 반응의 수율 수치로 쓸 수 없다."
+      ]
+    },
+    {
+      "id": "mechanism",
+      "heading": "결합 변화와 가능한 메커니즘",
+      "paragraphs": [
+        "1단계는 티올레이트 황이 아릴 아이오다이드의 C-I 탄소를 공격해 C-S 결합을 만들고 C-I 결합이 끊어지는 C-S 결합 형성 반응이다.",
+        "MOPAC PM7 계산에서 티올레이트 S의 전하는 -0.743, 아릴 아이오다이드의 C-I 탄소는 -0.119, 아이오딘은 -0.029다. 아릴 할라이드의 탄소는 δ+가 아니다.",
+        "따라서 이 반응은 전하가 끌어당겨 시작되는 것이 아니라 금속이 약한 C-X 결합에 끼어들어 시작된다. C-I와 C-Br의 선택성도 전하가 아니라 결합 세기 차이에서 온다.",
+        "2단계는 피페라진 질소가 아릴 브로마이드 중간체의 C-Br 탄소에 결합하는 Buchwald-Hartwig C-N 커플링이다. 피페라진 N의 전하는 -0.533, 중간체 C-Br 탄소는 -0.03, Br은 -0.04다.",
+        "2단계 중간체의 LUMO는 C-Br 탄소에 10%만 있고 황 옆 탄소에 21%로 더 많다. 친핵체가 C-Br을 직접 공격하는 그림으로는 설명되지 않으며, 팔라듐이 C-Br에 끼어드는 경로여야 한다."
+      ]
+    },
+    {
+      "id": "supplementary",
+      "heading": "보충 분석",
+      "paragraphs": [
+        "MOPAC PM7로 계산한 HOMO/LUMO에서 1단계 티올레이트의 HOMO는 73%가 황에 몰려 있고, 아릴 아이오다이드의 LUMO는 C-I 탄소에 28%가 있다.",
+        "주는 쪽 HOMO와 받는 쪽 LUMO의 간격은 1단계 3.43 eV, 2단계 8.41 eV다. 간격이 좁을수록 전자가 넘어가기 쉬우므로 1단계가 훨씬 쉽다.",
+        "이 간격 차이는 AiZynthFinder의 정책 점수 1단계 0.9335, 2단계 0.0932와 방향이 같다.",
+        "EPI Suite로 용매 끓는점을 확인한 결과, 조건 모델이 내놓은 (용매, 온도) 조합 8개 중 3개는 상압에서 성립하지 않는다.",
+        "1단계 ASKCOS 1위 온도 170.3 °C에 Parrot 1위 용매 DMF를 맞추면 끓는점 153.0 °C보다 17.3 °C 높고, 메탄올은 64.7 °C보다 105.6 °C 높다."
+      ]
+    },
+    {
+      "id": "literature",
+      "heading": "문헌 비교",
+      "paragraphs": [
+        "rank 6 경로는 문헌·특허 공정과 일치하는 유일한 경로다. 2단계가 Buchwald-Hartwig C-N 커플링이라는 점이 문헌 공정과 맞닿는다.",
+        "1단계 문헌 템플릿은 290건, 2단계 문헌 템플릿은 3171건으로 2단계가 가장 많다. 이는 Buchwald-Hartwig 반응이 문헌에 널리 축적돼 있음을 보여준다.",
+        "문헌 값은 해당 단계에만 연결한다. 중간체 제조 수율을 최종 단계 수율로 옮기지 않는다.",
+        "특허의 theoretical amount에 가깝다는 문장을 임의로 99% 또는 100%로 수치화하지 않는다.",
+        "모델 경로의 출발물질이 문헌 전체 경로에서는 중간체일 수 있음을 구분한다. 문헌 경로를 모델이 예측한 경로인 것처럼 확장하지 않는다."
+      ]
+    },
+    {
+      "id": "limitations",
+      "heading": "모델 성능·한계·실패",
+      "paragraphs": [
+        "구입 가능 경로는 실험적 합성 가능성의 증명이 아니다. Solved는 재고 목록까지 연결됐다는 뜻일 뿐이다.",
+        "Parrot과 ASKCOS의 점수는 순위 점수이며 수율이나 보정된 확률이 아니다. 예측된 시약 칸이 비어 있다고 추가 시약이 필요 없다는 뜻도 아니다.",
+        "수율은 두 체크포인트 모두 신뢰 조건을 만족하지 못해 보고하지 않는다. 한 개의 목표 물질로 모델 일반 성능을 결론지을 수 없다.",
+        "MOPAC PM7은 반경험적 계산이며 전하의 절대값보다 상대적 크기를 비교하는 용도로만 사용했다. 계산은 모두 기체 상태 단일 분자이고 용매와 금속 촉매는 들어 있지 않다.",
+        "Synthex는 보티옥세틴으로 직접 실행했으나 Gemini 무료 등급 할당량이 0이라 전략 생성 단계에서 실패했다. 따라서 경로 모델 2종 비교는 미완이다."
+      ]
+    },
+    {
+      "id": "conclusion",
+      "heading": "통합 결론 및 실험 검증이 필요한 사항",
+      "paragraphs": [
+        "보티옥세틴의 AI 예측 합성 경로는 2단계 C-S 결합 형성과 Buchwald-Hartwig C-N 커플링으로 구성된다.",
+        "rank 6 경로는 문헌·특허 공정과 일치하는 유일한 경로이며, 2단계가 Buchwald-Hartwig이라는 점에서 수율 모델 적용범위 판정의 검증 대상이 된다.",
+        "수율은 정확한 모델이 이 반응을 학습하지 않았고, 이 반응을 학습한 모델은 정확하지 않아 보고하지 않는다.",
+        "전용 모델을 직접 만들어도 평균값 수준을 크게 넘지 못했으므로, 수율을 못 쓰는 이유는 적용범위가 아니라 특허 수율 라벨 자체의 품질이다.",
+        "실험 검증이 필요한 사항은 1단계 용매와 온도의 실제 조합, 2단계 팔라듐 촉매와 리간드의 선택, 그리고 실제 수율이다."
+      ]
+    },
+    {
+      "id": "references",
+      "heading": "참고문헌",
+      "paragraphs": [
+        "AiZynthFinder: https://github.com/MolecularAI/aizynthfinder",
+        "Parrot: https://github.com/wangxr0526/Parrot",
+        "ASKCOS v2 context_recommender: https://gitlab.com/mlpds_mit/askcosv2/context_recommender",
+        "YieldBERT: https://github.com/rxn4chemistry/rxn_yields",
+        "DRFP: https://github.com/reymond-group/drfp",
+        "SynthEx: https://github.com/schwallergroup/synthex/tree/submission"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "forbidden_terms": {
+    "comment": "현재 대상이 아닌 약물·중간체 이름. 과거 실행에서 흘러든 적이 있어 매번 막는다.",
+    "terms": ["리도카인", "lidocaine", "xylidide", "자일리다이드", "디에틸아민", "diethylamine",
+              "아스피린", "aspirin", "아세트아미노펜", "acetaminophen", "벤조카인", "benzocaine",
+              "카페인", "caffeine"]
+  },
+  "tool_claims": {
+    "comment": "실제로 실행하지 않은 도구를 결과의 출처로 적으면 안 된다.",
+    "banned_attributions": ["Discovery Studio", "DS Visualizer", "Discovery Studio Visualizer", "BIOVIA"]
+  },
+  "number_check": {
+    "comment": "본문의 숫자는 근거 데이터에 있어야 한다. 아래 값들은 일반 상식·단위·연도라 검사에서 뺀다.",
+    "ignore": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 20, 25, 100,
+               1000, 2008, 2010, 2012, 2015, 2020, 2024, 2025, 2026],
+    "tolerance": 0.011
+  }
+}
