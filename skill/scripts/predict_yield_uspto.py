@@ -17,7 +17,7 @@ try:            # WSL yields 환경은 Python 3.6이라 reconfigure가 없다
     sys.stdout.reconfigure(encoding="utf-8")
 except AttributeError:
     pass
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "external" / "drfp" / "data" / "uspto_yields_above.csv"   # above = gram scale
 CKPT = (ROOT / "external" / "rxn_yields" / "trained_models" / "uspto"
         / "uspto_gram_random_test_epochs_2_pretrained" / "checkpoint-19762-epoch-2")

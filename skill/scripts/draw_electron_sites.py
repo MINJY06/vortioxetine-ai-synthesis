@@ -18,7 +18,7 @@ from rdkit.Chem.Draw import rdMolDraw2D
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from mol_common import full_axes, trim_white, GREY
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "figures" / "fig_electron_sites.png"
 Q = json.loads((ROOT / "results" / "charges_20261216" / "mopac_charges.json")
                .read_text(encoding="utf-8"))

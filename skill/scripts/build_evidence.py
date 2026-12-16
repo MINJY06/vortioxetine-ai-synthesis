@@ -7,7 +7,8 @@ from pathlib import Path
 from rdkit import Chem
 from rdkit.Chem import Draw, rdChemReactions
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
+SKILL = Path(__file__).resolve().parents[1]   # 스킬 폴더(자기 자신)
 
 
 def forward_steps(node):
@@ -38,7 +39,7 @@ def main():
     args = parser.parse_args()
     routes = json.loads((args.run / (args.target + "_routes.json")).read_text(encoding="utf-8"))
     route = next(r for r in routes if r["rank"] == args.rank)
-    target = next(c for c in json.loads((ROOT / "inputs/candidates.json").read_text(encoding="utf-8")) if c["id"] == args.target)
+    target = next(c for c in json.loads((SKILL / "inputs/candidates.json").read_text(encoding="utf-8")) if c["id"] == args.target)
     conditions = {}
     last = None
     with (args.run / "parrot_conditions.csv").open(encoding="utf-8", newline="") as handle:

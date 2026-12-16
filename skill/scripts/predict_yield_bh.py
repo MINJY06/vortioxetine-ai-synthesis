@@ -8,7 +8,7 @@ predict_yield_raw.py 와의 차이:
 import argparse, json, os
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def resolve_checkpoint(split_dir: Path) -> Path:

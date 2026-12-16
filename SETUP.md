@@ -1,6 +1,6 @@
 # 환경 설정 (재현용)
 
-> 현재 실행 기준은 README.md 및 configs/project_scope.json입니다. SynthEx는 기존 버전의 API 연결만 허용하고 기능 업데이트는 하지 않습니다. 아래 설치·데모 내용은 과거 기록이며 API 연결 성공의 증거가 아닙니다. 과거 PASS=6은 이번 실행 결과가 아닙니다. Yield-BERT 원시 출력의 0~1 수율 해석은 잘못되어 정정했습니다. 학습 코드는 라벨을 표준화하므로 대응 평균·표준편차와 단위를 검증해야 합니다. 아래 reset --hard 등의 과거 복구 명령은 사용자 작업을 삭제할 수 있으므로 현재 체크아웃에서 실행하지 마세요.
+> 현재 실행 기준은 README.md 및 skill/configs/project_scope.json입니다. SynthEx는 기존 버전의 API 연결만 허용하고 기능 업데이트는 하지 않습니다. 아래 설치·데모 내용은 과거 기록이며 API 연결 성공의 증거가 아닙니다. 과거 PASS=6은 이번 실행 결과가 아닙니다. Yield-BERT 원시 출력의 0~1 수율 해석은 잘못되어 정정했습니다. 학습 코드는 라벨을 표준화하므로 대응 평균·표준편차와 단위를 검증해야 합니다. 아래 reset --hard 등의 과거 복구 명령은 사용자 작업을 삭제할 수 있으므로 현재 체크아웃에서 실행하지 마세요.
 
 최종 프로젝트: 합성 경로·조건·산출율 예측 → Solar Pro 4가 skill을 읽고 보고서 작성.
 이 문서는 **환경**만 다룬다. skill과 보고서는 `skill/`, `report/`에 따로 만든다.
@@ -14,7 +14,7 @@
 | `skill/` | 제출할 skill (Solar Pro 4가 읽는 파일) |
 | `report/` | 생성된 보고서 (docx/pdf) |
 | `work/` | 중간 산출물 (git에서 제외) |
-| `scripts/check_env.py` | 환경 점검 |
+| `skill/scripts/check_env.py` | 환경 점검 |
 
 ## 모델 ↔ 실행 환경
 
@@ -70,7 +70,7 @@
 
 ```
 skill/lib/solar.py     load_env() / get_client() / ask()
-scripts/check_solar.py 연결 확인 (키 값은 출력하지 않음)
+skill/scripts/check_solar.py 연결 확인 (키 값은 출력하지 않음)
 ```
 
 ## 점검
@@ -92,7 +92,7 @@ C:\Users\AMOS\miniforge3\envs\synthesis-main\python.exe scripts\check_env.py
 | rxn_yields | 과거 USPTO 모델 원시 추론 2건 | 0.18 / 0.22는 수율로 확정할 수 없음. 학습 역표준화 통계 확인 필요 |
 | Parrot | 에스터화 등 반응 2건 조건 예측 | 조건 30행. 에스터화 top-1 = H2SO4 / EtOH |
 
-**전체 검증: PASS=6 FAIL=0** (`bash scripts/verify_models.sh`)
+**전체 검증: PASS=6 FAIL=0** (`bash skill/scripts/verify_models.sh`)
 
 ASKCOS는 컨테이너라 재부팅하면 멈춘다. 쓰기 전에 확인·시작할 것.
 

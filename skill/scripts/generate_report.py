@@ -9,8 +9,9 @@ from pathlib import Path
 from docx import Document
 from docx.shared import Inches, Pt
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "skill/lib"))
+ROOT = Path(__file__).resolve().parents[2]
+SKILL = Path(__file__).resolve().parents[1]   # 스킬 폴더(자기 자신)
+sys.path.insert(0, str(SKILL / "lib"))
 import solar
 
 
@@ -73,7 +74,7 @@ def main():
     args = parser.parse_args()
     evidence_text = args.evidence.read_text(encoding="utf-8")
     evidence = json.loads(evidence_text)
-    skill = (ROOT / "skill/SKILL.md").read_text(encoding="utf-8")
+    skill = (SKILL / "SKILL.md").read_text(encoding="utf-8")
     if solar.model_name() != "solar-pro4":
         raise ValueError("The final report requires the configured model solar-pro4")
     client = solar.get_client()

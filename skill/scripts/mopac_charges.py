@@ -13,7 +13,7 @@ from rdkit.Chem import AllChem
 
 sys.stdout.reconfigure(encoding="utf-8")
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 OUTDIR = ROOT / "results" / "charges_20261216"
 MOPAC = Path(r"C:/Users/AMOS/miniforge3/envs/mopac-env/Library/bin/mopac.exe")
 

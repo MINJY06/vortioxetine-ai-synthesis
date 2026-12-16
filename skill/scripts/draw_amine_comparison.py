@@ -19,7 +19,7 @@ for f in ("Malgun Gothic", "NanumGothic", "Gulim"):
         break
 rcParams["axes.unicode_minus"] = False
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "figures" / "fig_amine_scope.png"
 
 PANELS = [

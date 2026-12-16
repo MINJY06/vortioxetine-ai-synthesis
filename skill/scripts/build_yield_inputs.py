@@ -19,7 +19,7 @@ from pathlib import Path
 import pandas as pd
 from rdkit import Chem
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 XLSX = ROOT / "external/drfp/data/Dreher_and_Doyle_input_data.xlsx"
 SHEET, SPLIT = "FullCV_01", 2768   # 체크포인트 이름 FullCV_01_split_2768 과 일치
 

@@ -21,7 +21,7 @@ import pandas as pd
 from rdkit import Chem
 from rdkit.Chem import rdChemReactions
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 XLSX = ROOT / "external/drfp/data/Dreher_and_Doyle_input_data.xlsx"
 
 PRIMARY_ARYL_AMINE_TPL = '[F,Cl,Br,I]-[c;H0;D3;+0:1](:[c,n:2]):[c,n:3].[NH2;D1;+0:4]-[c:5]>>[c,n:2]:[c;H0;D3;+0:1](:[c,n:3])-[NH;D2;+0:4]-[c:5]'

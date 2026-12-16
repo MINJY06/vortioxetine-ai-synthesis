@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 R = ROOT / "results/yield_20261215T172122Z"
 XLSX = ROOT / "external/drfp/data/Dreher_and_Doyle_input_data.xlsx"
 ENC = {"n_folded_length": 2048, "radius": 3, "rings": True}

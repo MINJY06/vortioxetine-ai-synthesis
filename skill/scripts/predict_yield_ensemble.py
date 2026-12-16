@@ -10,7 +10,7 @@ BH 체크포인트 10개(FullCV_01~10) 앙상블.
 import argparse, json, statistics as st
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 MODELS = ROOT / "external/rxn_yields/trained_models/buchwald_hartwig"
 
 

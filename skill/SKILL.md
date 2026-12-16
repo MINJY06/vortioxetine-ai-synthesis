@@ -5,6 +5,22 @@ description: 약물 구조를 입력받아 실제 합성 경로·조건·수율 
 
 # AI 신약 유기합성 보고서
 
+## 스킬 폴더 구조
+
+이 스킬은 모델 호출 코드를 함께 담고 있다.
+
+| 경로 | 내용 |
+|---|---|
+| `skill/SKILL.md` | 이 문서. Solar Pro 4에 system 지침으로 전달된다 |
+| `skill/lib/solar.py` | Solar Pro 4 호출 클라이언트 |
+| `skill/scripts/` | 모델 6종 호출·분석·그림 생성 코드 |
+| `skill/configs/` | 프로젝트 범위, 적용범위 차단기 명부 |
+| `skill/inputs/` | 대상 물질 후보 목록 |
+
+스크립트는 저장소 루트를 자기 위치에서 두 단계 위로 잡고(`skill/scripts/x.py` → 저장소 루트), 스킬 자체 데이터는 `skill/` 기준으로 찾는다. 따라서 `skill/`을 통째로 옮겨도 내부 데이터는 따라간다.
+
+스킬 밖에 두는 것은 저장소 루트의 `external/`(모델 소스·가중치 약 8 GB), `models/`(AiZynthFinder 설정·가중치), `.env`(API 키), 그리고 출력 폴더 `results/`·`figures/`·`report/`다. 설치 방법은 `SETUP.md`에 있다.
+
 ## 역할과 금지사항
 
 최종 보고서의 서술 작성자는 반드시 Solar Pro 4이다. 다른 모델은 코드와 이 스킬을 개선할 수 있지만 최종 보고서 본문을 대신 작성하지 않는다. 문체 수정은 이 스킬을 수정한 뒤 Solar Pro 4로 재생성한다.
@@ -29,13 +45,13 @@ SynthEx는 기존 버전의 공식 API와 기존 합성 경로 예측 기능을 
 - 수율: Yield-BERT — https://github.com/rxn4chemistry/rxn_yields
 - 선택적 반응 지문: DRFP — https://github.com/reymond-group/drfp
 
-DRFP는 그 자체로 수율 예측기가 아니다. 학습된 회귀 모델 없이 수율을 출력하지 않는다. 실제 선택과 제외 규칙은 `configs/project_scope.json`을 따른다.
+DRFP는 그 자체로 수율 예측기가 아니다. 학습된 회귀 모델 없이 수율을 출력하지 않는다. 실제 선택과 제외 규칙은 `skill/configs/project_scope.json`을 따른다.
 
 ## 입력과 준비
 
 1. 약물명, SMILES 또는 구조 파일을 받는다. 구조가 불명확하면 확인하고, 염·입체화학을 임의로 바꾸지 않는다.
 2. PubChem 등의 구조 출처와 입력 구조를 비교한다. RDKit의 구조 파싱 성공만으로 물질명까지 검증됐다고 하지 않는다.
-3. 모델 설치·가중치·재고 목록·설정을 확인한다. `scripts/check_env.py`는 기본 설치 확인일 뿐 추론 성공을 증명하지 않는다.
+3. 모델 설치·가중치·재고 목록·설정을 확인한다. `skill/scripts/check_env.py`는 기본 설치 확인일 뿐 추론 성공을 증명하지 않는다.
 4. Solar API 키는 로컬 환경에만 설정한다. 출력·보고서·Git에 포함하지 않는다.
 5. 실행별 새 결과 폴더를 사용하며 기존 결과를 덮어쓰지 않는다.
 
@@ -43,7 +59,7 @@ DRFP는 그 자체로 수율 예측기가 아니다. 학습된 회귀 모델 없
 
 ### 1. 경로
 
-`inputs/candidates.json`에 구조와 출처를 기록하고 AiZynthFinder 환경에서 `scripts/screen_candidates.py`를 실행한다. 현재 구현은 후보 목록을 입력으로 사용하므로 새 물질은 해당 JSON에 추가한다. 물질 ID는 파일명에 안전한 영문자·숫자·밑줄·하이픈만 사용한다. 새 물질의 조건·수율 추론과 문헌 확인을 생략하지 않는다.
+`skill/inputs/candidates.json`에 구조와 출처를 기록하고 AiZynthFinder 환경에서 `skill/scripts/screen_candidates.py`를 실행한다. 현재 구현은 후보 목록을 입력으로 사용하므로 새 물질은 해당 JSON에 추가한다. 물질 ID는 파일명에 안전한 영문자·숫자·밑줄·하이픈만 사용한다. 새 물질의 조건·수율 추론과 문헌 확인을 생략하지 않는다.
 
 설정과 원본 경로, 오류, 구조 이미지를 저장한다. 역합성 결과를 보고서에서는 정방향으로 표현한다. 경로의 `is_solved`는 재고 목록까지 연결됐다는 뜻이며 실험 가능성의 증명이 아니다. 순위와 경로 점수를 수율 또는 성공확률로 해석하지 않는다.
 
@@ -55,7 +71,15 @@ ASKCOS는 실제 서비스가 사용 가능한 경우에만 추가한다. 서비
 
 ### 3. 수율
 
-WSL의 yields 환경에서 `scripts/predict_yield_raw.py`를 사용한다. USPTO 학습 코드는 라벨을 `(yield-mean)/std`로 표준화한다. 정확한 체크포인트에 대응하는 학습 평균·표준편차와 단위를 확인하기 전에는 원시 출력을 퍼센트로 바꾸지 않는다. 현재 구현은 이 통계가 확인되지 않아 원시 출력만 기록하고 `yield_percent=null`로 남긴다.
+WSL의 yields 환경에서 실행한다. 수율은 **예측 전에 적용범위부터 검사한다.**
+
+**(1) 적용범위 차단기** — `skill/scripts/yield_gatekeeper.py`. 반응을 3단계로 본다: 학습 명단 대조 → SMARTS 구조 검사 → Tanimoto 거리(임계 0.848). 범위 밖이면 모델에 보내지 않고 `yield_percent=null`로 남기며, 계산된 값은 `yield_percent_withheld`에 따로 적어 숨기지 않는다. 명단은 `skill/configs/gatekeeper_roster.json`에 고정한다. 매 실행마다 다시 만들지 않는다 — RDKit 버전에 따라 Pd 착물 파싱이 달라져 정상 반응까지 차단된 적이 있다.
+
+**(2) Buchwald-Hartwig 체크포인트** — `skill/scripts/predict_yield_bh.py`. 보정은 `수율% = raw × 27.1625 + 32.7096`이며, 적용범위 안 1,188건에서 R² 0.948 / MAE 4.25 %p로 확인했다. 학습 데이터의 아민이 4-메틸아닐린 하나뿐이므로 다른 아민은 차단된다.
+
+**(3) USPTO gram 체크포인트** — `skill/scripts/predict_yield_uspto.py`. 보정은 `수율% = raw × 20.9461 + 73.1893`이다. 학습 반응이 넓어 피페라진 등도 적용범위 안이지만, test 1,500건에서 R² 0.105 / MAE 15.85 %p였다. **적용범위 안이라도 이 정확도로는 수율을 보고하지 않는다.**
+
+원시 출력을 퍼센트로 바꿀 때는 반드시 그 체크포인트의 학습 평균·표준편차를 먼저 확인한다. 확인 전에는 `yield_percent=null`로 남긴다.
 
 조건을 입력받지 않은 예측이 Parrot의 조건에 대한 예측이라고 주장하지 않는다. 적용 범위와 실험 수율 부재를 명시한다.
 
@@ -67,7 +91,7 @@ WSL의 yields 환경에서 `scripts/predict_yield_raw.py`를 사용한다. USPTO
 
 ### 5. 보고서 생성
 
-Solar Pro 4를 사용하는 하네스에서 이 스킬과 evidence JSON을 읽고 보고서를 작성하거나, `scripts/generate_report.py --evidence <파일> --output-dir <새 폴더>`로 Solar Pro 4 API를 호출한다. 후자는 이 스킬 전체를 system 지침으로 전달하고 실제 응답 모델 식별자와 생성 기록을 저장한다.
+Solar Pro 4를 사용하는 하네스에서 이 스킬과 evidence JSON을 읽고 보고서를 작성하거나, `skill/scripts/generate_report.py --evidence <파일> --output-dir <새 폴더>`로 Solar Pro 4 API를 호출한다. 후자는 이 스킬 전체를 system 지침으로 전달하고 실제 응답 모델 식별자와 생성 기록을 저장한다.
 
 ## 필수 시각 구성 — 그림 위, 설명 아래
 
@@ -210,9 +234,9 @@ Solar Pro 4를 사용하는 하네스에서 이 스킬과 evidence JSON을 읽�
 
 ### 기존 리도카인 보고서의 서식 복구
 
-`scripts/repair_lidocaine_layout.py --source <Solar 작성 원본.docx> --output-dir <새 폴더>`는 이번 리도카인 보고서용으로 실제 구조 그림 7개를 다시 만들고 본문 텍스트를 변경하지 않은 채 문단·표·이미지 크기를 조정한다. 원본 이미지 폴더가 원본 DOCX 옆에 필요하다. 다른 약물에 이 전용 스크립트를 그대로 사용하지 않는다.
+`skill/scripts/repair_lidocaine_layout.py --source <Solar 작성 원본.docx> --output-dir <새 폴더>`는 이번 리도카인 보고서용으로 실제 구조 그림 7개를 다시 만들고 본문 텍스트를 변경하지 않은 채 문단·표·이미지 크기를 조정한다. 원본 이미지 폴더가 원본 DOCX 옆에 필요하다. 다른 약물에 이 전용 스크립트를 그대로 사용하지 않는다.
 
-`scripts/render_word_report.ps1 -InputDocx <수정본.docx> -OutputPdf <새 PDF>`는 설치된 Microsoft Word로 읽기 전용 렌더링과 페이지 수 확인을 수행한다. Windows Word 설치가 필요하며, 다른 환경에서는 동등한 렌더러로 교체해야 한다. 제출 전 확인한 렌더러 이름과 페이지 수를 기록한다.
+`skill/scripts/render_word_report.ps1 -InputDocx <수정본.docx> -OutputPdf <새 PDF>`는 설치된 Microsoft Word로 읽기 전용 렌더링과 페이지 수 확인을 수행한다. Windows Word 설치가 필요하며, 다른 환경에서는 동등한 렌더러로 교체해야 한다. 제출 전 확인한 렌더러 이름과 페이지 수를 기록한다.
 
 ### Solar가 재생성할 때 반드시 교정할 내용
 
@@ -235,4 +259,4 @@ Solar Pro 4를 사용하는 하네스에서 이 스킬과 evidence JSON을 읽�
 
 ## SynthEx 실제 실행 상태와 실패 처리
 
-기존 버전을 `uv sync --frozen --extra live`로 독립 환경에 설치했다. `configs/synthex.lidocaine.yml`은 새 기능이 아니라 기존 설정 필드를 이용한 실행 예산 설정이다. 실제 리도카인 전략 생성 요청은 Gemini 429 RESOURCE_EXHAUSTED 및 free-tier quota limit 0으로 실패했다. 근거는 `results/synthex_lidocaine_live_01/execution_status.json`이다. 경로 결과를 생성하거나 AiZynthFinder 결과를 SynthEx 결과로 대체하지 않는다. 사용자 계정의 해당 모델 할당량 해결 전 무작정 재시도하거나 다른 모델로 몰래 변경하지 않는다. 할당량 해결 후 기존 체크포인트 상태를 확인하고 공식 resume 지원 여부에 따라 재개하거나 새 실행 폴더를 사용한다. 경로 생성 성공 후에만 AiZynthFinder와 비교하고 새로운 반응에 조건·수율 예측을 추가한다.
+기존 버전을 `uv sync --frozen --extra live`로 독립 환경에 설치했다. `skill/configs/synthex.lidocaine.yml`은 새 기능이 아니라 기존 설정 필드를 이용한 실행 예산 설정이다. 실제 리도카인 전략 생성 요청은 Gemini 429 RESOURCE_EXHAUSTED 및 free-tier quota limit 0으로 실패했다. 근거는 `results/synthex_lidocaine_live_01/execution_status.json`이다. 경로 결과를 생성하거나 AiZynthFinder 결과를 SynthEx 결과로 대체하지 않는다. 사용자 계정의 해당 모델 할당량 해결 전 무작정 재시도하거나 다른 모델로 몰래 변경하지 않는다. 할당량 해결 후 기존 체크포인트 상태를 확인하고 공식 resume 지원 여부에 따라 재개하거나 새 실행 폴더를 사용한다. 경로 생성 성공 후에만 AiZynthFinder와 비교하고 새로운 반응에 조건·수율 예측을 추가한다.

@@ -11,7 +11,7 @@
 ## 생성 방법
 
 ```
-python scripts/generate_report.py
+python skill/scripts/generate_report.py
 ```
 
 실행 전 `.env`에 아래 값이 있어야 한다 (키 값은 저장소에 포함하지 않는다).
@@ -22,7 +22,7 @@ UPSTAGE_BASE_URL=https://factchat-cloud.mindlogic.ai/v1/gateway
 SOLAR_MODEL=solar-pro4
 ```
 
-`scripts/generate_report.py`는 모델이 `solar-pro4`가 아니면 실행을 거부한다.
+`skill/scripts/generate_report.py`는 모델이 `solar-pro4`가 아니면 실행을 거부한다.
 
 ## 보고서에 들어가는 그림
 

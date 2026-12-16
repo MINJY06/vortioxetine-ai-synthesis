@@ -26,7 +26,8 @@ from rdkit import RDLogger
 
 RDLogger.DisableLog("rdApp.*")
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
+SKILL = Path(__file__).resolve().parents[1]   # 스킬 폴더(자기 자신)
 XLSX = ROOT / "external/drfp/data/Dreher_and_Doyle_input_data.xlsx"
 
 FIXED_AMINE = "Cc1ccc(N)cc1"          # 소스코드 하드코딩
@@ -44,7 +45,7 @@ def canon(s):
 
 
 class YieldGatekeeper:
-    ROSTER_FILE = ROOT / "configs/gatekeeper_roster.json"
+    ROSTER_FILE = SKILL / "configs/gatekeeper_roster.json"
 
     @classmethod
     def build_roster(cls, sheet="FullCV_01", n_train=2767):
@@ -85,7 +86,7 @@ class YieldGatekeeper:
         if not self.ROSTER_FILE.is_file():
             raise FileNotFoundError(
                 f"명단 파일이 없습니다: {self.ROSTER_FILE}\n"
-                f"최신 RDKit 환경에서 'python scripts/yield_gatekeeper.py --build-roster' 를 먼저 실행하십시오.")
+                f"최신 RDKit 환경에서 'python skill/scripts/yield_gatekeeper.py --build-roster' 를 먼저 실행하십시오.")
         payload = json.loads(self.ROSTER_FILE.read_text(encoding="utf-8"))
         self._train_rxns = None
         # 원문 대조가 1순위, 정규화 대조가 2순위. 구버전 RDKit이 Pd 착물을 파싱하지 못해도

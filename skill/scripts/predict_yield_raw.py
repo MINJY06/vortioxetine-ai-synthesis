@@ -11,7 +11,7 @@ def main():
     parser.add_argument("--input", required=True)
     parser.add_argument("--output", required=True)
     args = parser.parse_args()
-    root = Path(__file__).resolve().parents[1]
+    root = Path(__file__).resolve().parents[2]
     model_path = root / "external/rxn_yields/trained_models/uspto/uspto_gram_random_test_epochs_2_pretrained/checkpoint-19762-epoch-2"
     reactions = [line.strip() for line in Path(args.input).read_text(encoding="utf-8").splitlines() if line.strip()]
     if not reactions:

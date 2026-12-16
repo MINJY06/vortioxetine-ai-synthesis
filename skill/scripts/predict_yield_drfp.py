@@ -18,7 +18,7 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 MODEL = ROOT / "external/drfp/models/buchwald-hartwig-xgb-model.json"
 # 학습 시 인코딩 파라미터와 반드시 일치해야 함
 ENC = {"n_folded_length": 2048, "radius": 3, "rings": True}

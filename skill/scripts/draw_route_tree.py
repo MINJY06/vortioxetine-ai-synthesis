@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from mol_common import (full_axes, place_mol, caption,
                         TARGET, INTER, STOCK, ACCENT, GREY)
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "figures" / "fig_route_tree.png"
 
 FIG_W, FIG_H = 14.5, 13.0

@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-R = Path(__file__).resolve().parents[1] / "results/yield_20261215T172122Z"
+R = Path(__file__).resolve().parents[2] / "results/yield_20261215T172122Z"
 BIG_ERROR = 20.0  # %p. 이보다 크게 빗나가면 '쓸 수 없는 예측'으로 본다
 
 
