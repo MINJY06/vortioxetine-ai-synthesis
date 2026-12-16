@@ -256,6 +256,16 @@ cd external/synthex && python demo/run_demo.py
 python inference.py --gpu -1   --config_path configs/config_inference_use_uspto.yaml   --input_path test_files/input_smoke.txt   --output_path test_files/pred.csv --num_workers 2
 ```
 
+설치가 끝났으면 이후로는 WSL 명령을 직접 칠 필요가 없습니다. 스킬 스크립트가 대신 호출합니다.
+
+```powershell
+python skill\scripts\predict_conditions_parrot.py --input skill\inputs\vortioxetine_reactions.txt --output results\conditions_<실행ID>\parrot_conditions.json
+```
+
+이 스크립트가 `wsl.exe -d Ubuntu` 로 conda 환경 `parrot` 을 활성화하고 공식 `inference.py` 를
+호출한 뒤, 결과 CSV 를 다른 모델과 같은 JSON 형식으로 정리합니다. 실패하면 stderr 를 담은
+실패 기록을 남기고 종료합니다. 반응 2건에 약 22초 걸립니다.
+
 ## 하네스 비교 재현 절차
 
 같은 스킬·근거를 다른 하네스에 주고 결과를 비교합니다. `opencode.json`은 이 저장소 안에

@@ -27,7 +27,7 @@
     "credential_env": "GEMINI_API_KEY",
     "connection_status": "live_request_failed_429_zero_free_tier_quota",
     "runtime": "external/synthex/.venv",
-    "config": "configs/synthex.lidocaine.yml",
-    "last_run": "results/synthex_lidocaine_live_01"
+    "config": "configs/synthex.vortioxetine.yml",
+    "last_run": "results/synthex_vortioxetine_live_01"
   }
 }

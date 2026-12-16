@@ -1,0 +1,353 @@
+{
+  "manifest": {
+    "model": "Parrot",
+    "source": "wangxr0526/Parrot",
+    "checkpoint": "Parrot_train_in_USPTO_Condition_enhance",
+    "config": "configs/config_inference_use_uspto.yaml",
+    "run_via": "wsl.exe -d Ubuntu / conda env 'parrot'",
+    "started_utc": "2026-12-16T16:01:13.645790+00:00",
+    "elapsed_seconds": 22.0,
+    "input_file": "skill\\inputs\\vortioxetine_reactions.txt",
+    "n_reactions": 2,
+    "returncode": 0,
+    "note": "Parrot 은 온도를 예측하지 않는다. temperature_c 는 전부 null 이며, 모델이 내놓지 않았다는 뜻이지 온도가 상온이라는 뜻이 아니다.",
+    "status": "ok",
+    "raw_csv": "external\\Parrot\\test_files\\_run_20261216T160113Z_out.csv"
+  },
+  "results": [
+    {
+      "reaction_smiles": "Cc1ccc(I)c(C)c1.Sc1ccccc1Br>>Cc1ccc(Sc2ccccc2Br)c(C)c1",
+      "predictions": [
+        {
+          "rank": "top-1",
+          "catalyst": "[Cu]",
+          "solvent": "CN(C)C=O",
+          "solvent2": null,
+          "reagents": [
+            "[K+].[OH-]"
+          ],
+          "score": -2.6892,
+          "temperature_c": null
+        },
+        {
+          "rank": "top-2",
+          "catalyst": "[Cu]",
+          "solvent": "CO",
+          "solvent2": null,
+          "reagents": [
+            "[K+].[OH-]"
+          ],
+          "score": -3.0974,
+          "temperature_c": null
+        },
+        {
+          "rank": "top-3",
+          "catalyst": "[Cu]",
+          "solvent": null,
+          "solvent2": null,
+          "reagents": [
+            "[K+].[OH-]"
+          ],
+          "score": -3.2028,
+          "temperature_c": null
+        },
+        {
+          "rank": "top-4",
+          "catalyst": "[Cu]",
+          "solvent": "CN(C)C=O",
+          "solvent2": null,
+          "reagents": [
+            "O=C([O-])[O-].[K+].[K+]"
+          ],
+          "score": -3.9463,
+          "temperature_c": null
+        },
+        {
+          "rank": "top-5",
+          "catalyst": null,
+          "solvent": "CN(C)C=O",
+          "solvent2": null,
+          "reagents": [
+            "O=C([O-])[O-].[K+].[K+]"
+          ],
+          "score": -4.351,
+          "temperature_c": null
+        },
+        {
+          "rank": "top-6",
+          "catalyst": null,
+          "solvent": "CN(C)C=O",
+          "solvent2": null,
+          "reagents": [
+            "[K+].[OH-]"
+          ],
+          "score": -4.4061,
+          "temperature_c": null
+        },
+        {
+          "rank": "top-7",
+          "catalyst": null,
+          "solvent": "CN(C)C=O",
+          "solvent2": null,
+          "reagents": [
+            "[H-].[Na+]"
+          ],
+          "score": -4.6298,
+          "temperature_c": null
+        },
+        {
+          "rank": "top-8",
+          "catalyst": null,
+          "solvent": "CCO",
+          "solvent2": null,
+          "reagents": [
+            "[K+].[OH-]"
+          ],
+          "score": -5.0186,
+          "temperature_c": null
+        },
+        {
+          "rank": "top-9",
+          "catalyst": "[Cu]",
+          "solvent": "CN(C)C=O",
+          "solvent2": null,
+          "reagents": [
+            "C1COCCOCCOCCOCCOCCO1",
+            "O=C([O-])[O-].[K+].[K+]"
+          ],
+          "score": -5.0691,
+          "temperature_c": null
+        },
+        {
+          "rank": "top-10",
+          "catalyst": "[Cu]",
+          "solvent": null,
+          "solvent2": null,
+          "reagents": [],
+          "score": -5.576,
+          "temperature_c": null
+        },
+        {
+          "rank": "top-11",
+          "catalyst": null,
+          "solvent": "CN1CCCC1=O",
+          "solvent2": null,
+          "reagents": [
+            "[K+].[OH-]"
+          ],
+          "score": -5.7757,
+          "temperature_c": null
+        },
+        {
+          "rank": "top-12",
+          "catalyst": "[Cu]",
+          "solvent": null,
+          "solvent2": null,
+          "reagents": [
+            "O=C([O-])[O-].[K+].[K+]"
+          ],
+          "score": -6.1371,
+          "temperature_c": null
+        },
+        {
+          "rank": "top-13",
+          "catalyst": "[Cu]",
+          "solvent": "CO",
+          "solvent2": null,
+          "reagents": [
+            "O=C([O-])[O-].[K+].[K+]"
+          ],
+          "score": -6.1491,
+          "temperature_c": null
+        },
+        {
+          "rank": "top-14",
+          "catalyst": "[Cu]",
+          "solvent": "CO",
+          "solvent2": null,
+          "reagents": [
+            "[Na+].[OH-]"
+          ],
+          "score": -6.2045,
+          "temperature_c": null
+        },
+        {
+          "rank": "top-15",
+          "catalyst": null,
+          "solvent": "CN1CCCC1=O",
+          "solvent2": null,
+          "reagents": [
+            "O=C([O-])[O-].[K+].[K+]"
+          ],
+          "score": -6.7938,
+          "temperature_c": null
+        }
+      ]
+    },
+    {
+      "reaction_smiles": "C1CNCCN1.Cc1ccc(Sc2ccccc2Br)c(C)c1>>Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+      "predictions": [
+        {
+          "rank": "top-1",
+          "catalyst": null,
+          "solvent": "O",
+          "solvent2": null,
+          "reagents": [],
+          "score": -2.2461,
+          "temperature_c": null
+        },
+        {
+          "rank": "top-2",
+          "catalyst": null,
+          "solvent": "c1ccncc1",
+          "solvent2": null,
+          "reagents": [],
+          "score": -2.928,
+          "temperature_c": null
+        },
+        {
+          "rank": "top-3",
+          "catalyst": null,
+          "solvent": "Cc1ccccc1",
+          "solvent2": null,
+          "reagents": [
+            "c1ccc(P(c2ccccc2)c2ccc3ccccc3c2-c2c(P(c3ccccc3)c3ccccc3)ccc3ccccc23)cc1",
+            "O=C([O-])[O-].[Cs+].[Cs+]"
+          ],
+          "score": -3.0377,
+          "temperature_c": null
+        },
+        {
+          "rank": "top-4",
+          "catalyst": null,
+          "solvent": "Cc1ccccc1",
+          "solvent2": null,
+          "reagents": [],
+          "score": -3.9868,
+          "temperature_c": null
+        },
+        {
+          "rank": "top-5",
+          "catalyst": null,
+          "solvent": "c1ccncc1",
+          "solvent2": null,
+          "reagents": [
+            "O=C([O-])[O-].[K+].[K+]"
+          ],
+          "score": -4.1863,
+          "temperature_c": null
+        },
+        {
+          "rank": "top-6",
+          "catalyst": null,
+          "solvent": "Cc1ccccc1",
+          "solvent2": null,
+          "reagents": [
+            "CC(C)(C)[O-].[K+]"
+          ],
+          "score": -4.7454,
+          "temperature_c": null
+        },
+        {
+          "rank": "top-7",
+          "catalyst": null,
+          "solvent": "O",
+          "solvent2": null,
+          "reagents": [
+            "O=C([O-])[O-].[K+].[K+]"
+          ],
+          "score": -5.6149,
+          "temperature_c": null
+        },
+        {
+          "rank": "top-8",
+          "catalyst": "[Cu]I",
+          "solvent": "CS(C)=O",
+          "solvent2": null,
+          "reagents": [
+            "O=C(O)[C@@H]1CCCN1",
+            "O=C([O-])[O-].[K+].[K+]"
+          ],
+          "score": -5.6537,
+          "temperature_c": null
+        },
+        {
+          "rank": "top-9",
+          "catalyst": null,
+          "solvent": "c1ccncc1",
+          "solvent2": null,
+          "reagents": [
+            "O"
+          ],
+          "score": -5.7319,
+          "temperature_c": null
+        },
+        {
+          "rank": "top-10",
+          "catalyst": null,
+          "solvent": "O",
+          "solvent2": null,
+          "reagents": [
+            "O=C([O-])[O-].[Na+].[Na+]"
+          ],
+          "score": -5.9606,
+          "temperature_c": null
+        },
+        {
+          "rank": "top-11",
+          "catalyst": "[Cu]I",
+          "solvent": null,
+          "solvent2": null,
+          "reagents": [],
+          "score": -6.0188,
+          "temperature_c": null
+        },
+        {
+          "rank": "top-12",
+          "catalyst": "[Cu]I",
+          "solvent": null,
+          "solvent2": null,
+          "reagents": [
+            "O=C([O-])[O-].[K+].[K+]"
+          ],
+          "score": -6.0356,
+          "temperature_c": null
+        },
+        {
+          "rank": "top-13",
+          "catalyst": "[Cu]I",
+          "solvent": "CN(C)C=O",
+          "solvent2": null,
+          "reagents": [
+            "O=C([O-])[O-].[K+].[K+]"
+          ],
+          "score": -6.1563,
+          "temperature_c": null
+        },
+        {
+          "rank": "top-14",
+          "catalyst": "[Cu]I",
+          "solvent": null,
+          "solvent2": null,
+          "reagents": [
+            "O=C(O)[C@@H]1CCCN1",
+            "O=C([O-])[O-].[K+].[K+]"
+          ],
+          "score": -6.197,
+          "temperature_c": null
+        },
+        {
+          "rank": "top-15",
+          "catalyst": "[Cu]I",
+          "solvent": "CS(C)=O",
+          "solvent2": null,
+          "reagents": [
+            "O=C([O-])[O-].[K+].[K+]"
+          ],
+          "score": -7.0652,
+          "temperature_c": null
+        }
+      ]
+    }
+  ]
+}

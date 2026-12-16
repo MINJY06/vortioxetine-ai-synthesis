@@ -59,13 +59,13 @@ DRFP는 그 자체로 수율 예측기가 아니다. 학습된 회귀 모델 없
 
 ### 1. 경로
 
-`skill/inputs/candidates.json`에 구조와 출처를 기록하고 AiZynthFinder 환경에서 `skill/scripts/screen_candidates.py`를 실행한다. 현재 구현은 후보 목록을 입력으로 사용하므로 새 물질은 해당 JSON에 추가한다. 물질 ID는 파일명에 안전한 영문자·숫자·밑줄·하이픈만 사용한다. 새 물질의 조건·수율 추론과 문헌 확인을 생략하지 않는다.
+후보 목록 JSON(초기 선별용 `skill/inputs/candidates.json`, 현재 대상은 `skill/inputs/candidates_vortioxetine.json`)에 구조와 출처를 기록하고 AiZynthFinder 환경에서 `skill/scripts/screen_candidates.py`를 실행한다. 현재 구현은 후보 목록을 입력으로 사용하므로 새 물질은 해당 JSON에 추가한다. 물질 ID는 파일명에 안전한 영문자·숫자·밑줄·하이픈만 사용한다. 새 물질의 조건·수율 추론과 문헌 확인을 생략하지 않는다.
 
 설정과 원본 경로, 오류, 구조 이미지를 저장한다. 역합성 결과를 보고서에서는 정방향으로 표현한다. 경로의 `is_solved`는 재고 목록까지 연결됐다는 뜻이며 실험 가능성의 증명이 아니다. 순위와 경로 점수를 수율 또는 성공확률로 해석하지 않는다.
 
 ### 2. 조건
 
-각 단계의 정방향 반응 SMILES를 구성해 Parrot에 입력한다. 공식 `inference.py`의 입력·출력 계약을 사용하고 반응별 top-k 후보를 보존한다. 현재 설정의 `use_temperature=false`에서는 온도를 예측하지 않으므로 `미제공`으로 표기한다. 빈 시약 칸은 시약이 필요 없다는 증거가 아니다. 조건 점수는 순위 점수이며 확률이나 수율이 아니다.
+각 단계의 정방향 반응 SMILES를 한 줄에 하나씩 txt로 만들고 `skill/scripts/predict_conditions_parrot.py --input <반응 txt> --output <결과 JSON>`을 실행한다. 이 스크립트가 WSL Ubuntu 의 conda 환경 `parrot` 에서 공식 `inference.py`를 호출하고 결과 CSV를 다른 모델과 같은 JSON 형식으로 정리한다(Parrot은 Linux 전용이라 Windows에서 직접 import할 수 없다). 실패하면 실패 기록을 남기고 종료하며 다른 모델 결과로 대체하지 않는다. ASKCOS는 `skill/scripts/predict_conditions_askcos.py`로 호출한다. 공식 `inference.py`의 입력·출력 계약을 사용하고 반응별 top-k 후보를 보존한다. 현재 설정의 `use_temperature=false`에서는 온도를 예측하지 않으므로 `미제공`으로 표기한다. 빈 시약 칸은 시약이 필요 없다는 증거가 아니다. 조건 점수는 순위 점수이며 확률이나 수율이 아니다.
 
 ASKCOS는 실제 서비스가 사용 가능한 경우에만 추가한다. 서비스 중단을 화학적 예측 실패로 혼동하지 않는다.
 
@@ -251,7 +251,7 @@ Solar Pro 4를 사용하는 하네스에서 이 스킬과 evidence JSON을 읽�
 
 ### 렌더링과 페이지 수 확인
 
-`skill/scripts/generate_report.py`가 그림 삽입·크기 조정·표 생성을 직접 수행하므로 별도의 서식 복구 단계는 쓰지 않는다. 그림은 본문 폭 6.1인치를 기준으로 하되 세로로 긴 그림은 높이 7.2인치에 맞춰 줄이고 가로세로 비율을 유지한다.
+`skill/scripts/generate_report.py`가 그림 삽입·크기 조정·표 생성을 직접 수행하므로 별도의 서식 복구 단계는 쓰지 않는다. 그림은 폭 5.1인치·높이 4.0인치 안에 들어오도록 비율을 유지한 채 줄인다. 이 값은 20쪽 제한에 여유를 두고 실제 쪽수를 재어 정한 것이며 `generate_report.py`의 `max_w, max_h`와 같아야 한다.
 
 `skill/scripts/render_word_report.ps1 -InputDocx <수정본.docx> -OutputPdf <새 PDF>`는 설치된 Microsoft Word로 읽기 전용 렌더링과 페이지 수 확인을 수행한다. Windows Word 설치가 필요하며, 다른 환경에서는 동등한 렌더러로 교체해야 한다. 제출 전 확인한 렌더러 이름과 페이지 수를 기록한다.
 

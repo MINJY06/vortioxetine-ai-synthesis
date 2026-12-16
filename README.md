@@ -37,7 +37,7 @@
 | 합성경로 | AiZynthFinder 4.4.1 | 성공 — 25개 경로, 22.6초 |
 | 합성경로 | Synthex (submission) | **실패** — 보티옥세틴으로 직접 실행, Gemini 429 (무료 할당량 limit 0). 숨기지 않고 사유를 기록 |
 | 합성조건 | ASKCOS v2 context_recommender | 성공 — Docker, 2/2. **온도까지 예측** |
-| 합성조건 | Parrot | 성공 — 30행. 온도는 예측하지 않음 |
+| 합성조건 | Parrot | 성공 — 30행. 온도는 예측하지 않음 (`skill/scripts/predict_conditions_parrot.py`) |
 | 수율 | rxn_yields (YieldBERT) | 성공 — 단, 적용범위 밖으로 판정되어 **수율 미보고** |
 | 수율 | DRFP + XGBoost | 성공 — YieldBERT와 교차 검증용 |
 

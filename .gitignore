@@ -36,3 +36,7 @@ results/charges_*/*.den
 
 # 백업 파일
 .gitignore.bak_*
+
+# 작업 중 만든 백업본은 저장소에 올리지 않는다
+*.bak_*
+*.bak
