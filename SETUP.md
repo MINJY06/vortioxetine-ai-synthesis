@@ -1,0 +1,218 @@
+# 환경 설정 (재현용)
+
+> 현재 실행 기준은 README.md 및 configs/project_scope.json입니다. SynthEx는 기존 버전의 API 연결만 허용하고 기능 업데이트는 하지 않습니다. 아래 설치·데모 내용은 과거 기록이며 API 연결 성공의 증거가 아닙니다. 과거 PASS=6은 이번 실행 결과가 아닙니다. Yield-BERT 원시 출력의 0~1 수율 해석은 잘못되어 정정했습니다. 학습 코드는 라벨을 표준화하므로 대응 평균·표준편차와 단위를 검증해야 합니다. 아래 reset --hard 등의 과거 복구 명령은 사용자 작업을 삭제할 수 있으므로 현재 체크아웃에서 실행하지 마세요.
+
+최종 프로젝트: 합성 경로·조건·산출율 예측 → Solar Pro 4가 skill을 읽고 보고서 작성.
+이 문서는 **환경**만 다룬다. skill과 보고서는 `skill/`, `report/`에 따로 만든다.
+
+## 폴더
+
+| 경로 | 내용 |
+|---|---|
+| `external/` | 6개 모델 저장소 클론 (git에서 제외) |
+| `models/` | 모델 가중치·데이터 (git에서 제외) |
+| `skill/` | 제출할 skill (Solar Pro 4가 읽는 파일) |
+| `report/` | 생성된 보고서 (docx/pdf) |
+| `work/` | 중간 산출물 (git에서 제외) |
+| `scripts/check_env.py` | 환경 점검 |
+
+## 모델 ↔ 실행 환경
+
+| 역할 | 모델 | 저장소 | 실행 환경 | 비고 |
+|---|---|---|---|---|
+| 합성 경로 | AiZynthFinder 4.4.1 | MolecularAI/aizynthfinder | Windows conda `aizynth` (py3.10) | 공개 모델은 `models/aizynthfinder`에 다운로드 |
+| 합성 경로 | SynthEx (`submission` 브랜치) | schwallergroup/synthex | Windows conda `synthesis-main` (py3.11) | 오프라인 데모는 키 불필요, 라이브는 Gemini 키 필요 |
+| 합성 조건 | ASKCOS context_recommender | gitlab.com/mlpds_mit/askcosv2/context_recommender | Docker (CPU 서비스, :9901) | 모델은 Dropbox에서 `scripts/download_trained_models.sh`로 받음 |
+| 합성 조건 | Parrot | wangxr0526/Parrot | WSL Ubuntu conda `parrot` (py3.7) | Linux 전용, 모델은 Google Drive(gdown) |
+| 산출율 | rxn_yields (Yield-BERT) | rxn4chemistry/rxn_yields | WSL Ubuntu conda `yields` (py3.6) | 저장소가 1.2GB라 `data/`, `trained_models/`, `nbs/` 제외 sparse 클론 |
+| 산출율 | DRFP | reymond-group/drfp | `synthesis-main`에 pip -e | 지문(fingerprint) 생성기 |
+
+## 추가 점수용 도구
+
+| 도구 | 상태 |
+|---|---|
+| MOPAC 23.2.5 | 설치됨: `C:\Users\AMOS\miniforge3\envs\mopac-env\Library\bin\mopac.exe` |
+| Discovery Studio Visualizer | `C:\Program Files\BIOVIA` 존재 |
+| EPI Suite (BP, MP) | **미설치.** EPA 사이트에서 직접 내려받아 설치 필요 |
+| opencode | 설치됨. pi, feynman은 미설치 (하네스 비교용) |
+
+## 사용자가 직접 해야 하는 것
+
+1. **`.env`에 Solar Pro 4 키 입력** — `.env.example`을 복사해 `.env`로 쓴다.
+   `UPSTAGE_API_KEY=` 뒤에 따옴표 없이 값만 붙여넣는다. 경로는 둘 중 하나다.
+
+   | 경로 | 키 발급 | `UPSTAGE_BASE_URL` |
+   |---|---|---|
+   | 학교 AIMy 게이트웨이 (학교 크레딧) | 덕성포털 → AIMy → API Gateway | `https://factchat-cloud.mindlogic.ai/v1/gateway` |
+   | Upstage 본사 직결 (본인 결제) | <https://console.upstage.ai/api-keys> | `https://api.upstage.ai/v1` |
+
+   AIMy 게이트웨이의 키는 `up_`으로 시작하지 않는다. 이 경우 `api.upstage.ai`로
+   보내면 401이 나므로 base_url을 반드시 게이트웨이 주소로 바꿔야 한다.
+
+   넣은 뒤 확인:
+   ```powershell
+   python scripts\check_solar.py
+   ```
+2. (선택) SynthEx 라이브 실행용 `GEMINI_API_KEY`
+3. EPI Suite 설치 (추가 점수용)
+4. ASKCOS 쓰기 전 `docker start context_recommender`
+
+## Solar Pro 4 호출 설정
+
+| 항목 | 값 |
+|---|---|
+| base_url | `https://factchat-cloud.mindlogic.ai/v1/gateway` (AIMy) 또는 `https://api.upstage.ai/v1` (본사) |
+| model | `solar-pro4` |
+| 형식 | OpenAI 호환 (openai 패키지 그대로 사용) |
+
+`skill/lib/solar.py`가 `.env`를 읽어 클라이언트를 만든다. python-dotenv 없이도 동작하며,
+오류 메시지에서 키 값을 가린다.
+
+```
+skill/lib/solar.py     load_env() / get_client() / ask()
+scripts/check_solar.py 연결 확인 (키 값은 출력하지 않음)
+```
+
+## 점검
+
+```powershell
+C:\Users\AMOS\miniforge3\envs\synthesis-main\python.exe scripts\check_env.py
+```
+
+`check_env.py`는 import와 파일 존재만 본다. 실제 동작은 아래 표로 따로 확인했다.
+
+## 동작 확인 결과
+
+| 모델 | 확인 방법 | 결과 |
+|---|---|---|
+| AiZynthFinder | 아스피린 `CC(=O)Oc1ccccc1C(=O)O`, iteration 30 | 경로 9개, top score 0.998 |
+| SynthEx | `python demo/run_demo.py` | `SynthEx offline demo: PASS` |
+| ASKCOS context_recommender | `/api/v1/condition_cleaned`에 README 샘플 반응 | 조건 5건, README 샘플 출력과 일치 |
+| DRFP | `DrfpEncoder.encode` | 2048비트 지문 생성 |
+| rxn_yields | 과거 USPTO 모델 원시 추론 2건 | 0.18 / 0.22는 수율로 확정할 수 없음. 학습 역표준화 통계 확인 필요 |
+| Parrot | 에스터화 등 반응 2건 조건 예측 | 조건 30행. 에스터화 top-1 = H2SO4 / EtOH |
+
+**전체 검증: PASS=6 FAIL=0** (`bash scripts/verify_models.sh`)
+
+ASKCOS는 컨테이너라 재부팅하면 멈춘다. 쓰기 전에 확인·시작할 것.
+
+```powershell
+docker start context_recommender
+curl.exe -s http://127.0.0.1:9901/health
+```
+
+## 재현 시 걸린 문제 (중요)
+
+### 1. git이 LF를 CRLF로 바꿔 파일이 깨짐
+
+`core.autocrlf=true`(Windows git 기본값)면 클론할 때 텍스트 파일이 CRLF로 바뀐다. 두 군데서 터졌다.
+
+- ASKCOS `scripts/download_trained_models.sh`가 Linux에서 문법 오류로 실패
+- SynthEx가 JSON 체크포인트 digest 검증에 실패
+
+클론 후 저장소마다 아래를 실행해 LF로 되돌렸다.
+
+```powershell
+git -C <repo> config core.autocrlf false
+git -C <repo> config core.eol lf
+git -C <repo> rm --cached -r -q .
+git -C <repo> reset --hard
+```
+
+`git checkout -- .`만으로는 복원되지 않는다. 인덱스를 비운 뒤라 `reset --hard`가 필요하다.
+
+### 2. SynthEx가 Windows에서 digest 불일치로 중단
+
+`artifacts.py`가 digest는 `\n` 기준으로 계산하면서 `write_text()`로 쓸 때는 Windows 기본 변환이 걸려
+`\r\n`으로 저장된다. 그래서 다시 읽을 때 해시가 달라진다. 저장소 README에 적힌 검증 환경이
+macOS/Ubuntu뿐이라 Windows에서만 발생한다.
+
+`patches/synthex-windows-newline.patch`로 `write_text(..., newline="\n")` 2곳을 고쳤다. 적용:
+
+```powershell
+git -C external\synthex apply ..\..\patches\synthex-windows-newline.patch
+```
+
+### 3. Zenodo 다운로드가 반복해서 끊김
+
+AiZynthFinder의 `download_public_data`는 중단된 파일을 이어받지 않고 넘어가서,
+**손상된 ONNX 파일이 조용히 남는다.** `uspto_model.onnx`가 91.5MB 대신 5.7MB로 남아
+`InvalidProtobuf` 오류가 났다. 받은 뒤 반드시 MD5를 확인할 것.
+
+| 파일 | 크기 | MD5 |
+|---|---|---|
+| `uspto_model.onnx` | 91,518,243 | `b466a436b6a8eceaba8c14ef5e2a88c8` |
+| `uspto_filter_model.onnx` | 16,788,859 | `ab0df54b62a0aeceecd68051f8dc3f2e` |
+| `uspto_ringbreaker_model.onnx` | 15,036,094 | `2aa7ee99d29a910369e723a73fc13044` |
+
+### 4. rxn_yields 저장소가 1.2GB
+
+`data/`, `nbs/`를 뺀 sparse 클론으로 받고, 산출율 예측에 쓸 `trained_models/uspto`만 포함했다.
+
+### 5. Parrot은 5개 zip 중 2개만 필요
+
+추론에는 `Parrot_train_in_USPTO_Condition_enhance`(모델)와
+`USPTO_condition_final`(라벨 vocab)만 쓴다. 나머지 3개는 사전학습용이라 받지 않았다.
+
+### 6. rxn_yields 환경의 rdkit이 boost 링크 오류로 깨짐
+
+`import rdkit`은 통과하는데 `from rdkit import Chem`에서 아래로 죽는다.
+
+```
+ImportError: libRDKitmaeparser.so.1: undefined symbol:
+_ZN5boost9iostreams4zlib8deflatedE
+```
+
+conda-forge의 `boost-cpp 1.72.0 he72f1d9_7`에 들어 있는 `libboost_iostreams`가
+zlib 지원 없이 빌드돼 있어서, RDKit의 maeparser가 찾는 심볼이 없다.
+README가 지정한 `rdkit=2020.03.3`과 `2020.09.1` 모두 같은 오류가 난다.
+
+`rdkit=2021.03.5`로 올리면 `boost-cpp 1.74.0 h75c5d50_8`이 따라오면서 해결된다.
+
+```bash
+conda activate yields
+conda install -y -c conda-forge rdkit=2021.03.5
+python -c "from rdkit import Chem; print(Chem.MolToSmiles(Chem.MolFromSmiles('CCO')))"
+```
+
+**교훈: `import <pkg>`만으로는 네이티브 라이브러리 로딩을 확인할 수 없다.**
+이 프로젝트의 환경 점검은 반드시 실제 예측까지 돌려서 판단한다.
+
+### 7. Git Bash에서 wsl.exe 호출 시 경로가 깨짐
+
+Git Bash가 `/mnt/c/...`를 `C:/Program Files/Git/mnt/c/...`로 변환해서
+`No such file or directory`가 난다. `MSYS_NO_PATHCONV=1`을 앞에 붙인다.
+
+```bash
+MSYS_NO_PATHCONV=1 wsl.exe -d Ubuntu -- bash /mnt/c/.../script.sh
+```
+
+### 8. Parrot 환경에 누락된 패키지
+
+`envs_cpu.yaml`을 다 설치하지 않고 핵심만 깔면 `inference.py`가 단계적으로 멈춘다.
+추론 경로에서 실제로 필요한 것은 아래 셋이다.
+
+```bash
+conda activate parrot
+pip install tensorboardX 'ipython==7.34.0' 'bertviz==1.4.0'
+```
+
+`models/utils.py`가 주의 시각화(attention viz)용으로 IPython과 bertviz를 최상단에서
+import하기 때문에, 시각화를 쓰지 않아도 설치해야 한다.
+
+### 9. SynthEx 데모는 반드시 저장소 안에서 실행
+
+`run_demo.py`는 CWD 기준으로 `runs/`를 만든다. 프로젝트 루트에서 실행하면
+엉뚱한 위치에 `runs/`가 생기고, 두 번째 실행부터 `output directory already exists`로 실패한다.
+
+```bash
+cd external/synthex && python demo/run_demo.py
+```
+
+### 10. Parrot 추론은 CPU에서 `--gpu -1`
+
+`--gpu` 기본값이 0이라 CUDA를 찾다가 실패한다. CPU에서는 `-1`을 넘긴다.
+
+```bash
+python inference.py --gpu -1   --config_path configs/config_inference_use_uspto.yaml   --input_path test_files/input_smoke.txt   --output_path test_files/pred.csv --num_workers 2
+```

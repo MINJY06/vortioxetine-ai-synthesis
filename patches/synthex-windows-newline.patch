@@ -1,0 +1,22 @@
+diff --git a/src/synthex/artifacts.py b/src/synthex/artifacts.py
+index d077c9e..f46a506 100644
+--- a/src/synthex/artifacts.py
++++ b/src/synthex/artifacts.py
+@@ -176,7 +176,7 @@ class ArtifactStore:
+     def save_manifest(self, manifest: RunManifest) -> None:
+         manifest.updated_at = now_utc()
+         temporary = self.root / ".manifest.json.tmp"
+-        temporary.write_text(manifest.model_dump_json(indent=2) + "\n")
++        temporary.write_text(manifest.model_dump_json(indent=2) + "\n", newline="\n")
+         temporary.replace(self.manifest_path)
+ 
+     def write_checkpoint(
+@@ -193,7 +193,7 @@ class ArtifactStore:
+                     f"immutable checkpoint {filename} already exists with different content"
+                 )
+         else:
+-            path.write_text(text)
++            path.write_text(text, newline="\n")
+         return ArtifactReference(path=filename, sha256=digest, parent_sha256=parent_sha256)
+ 
+     def read_checkpoint(self, reference: ArtifactReference) -> Any:

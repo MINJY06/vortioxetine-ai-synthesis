@@ -1,0 +1,42 @@
+{
+  "warning": "BH 입력 형식은 아민 자리가 소스코드에 하드코딩되어 정식 입력 경로가 없음. 아래는 형식을 모방한 강제 주입 문자열.",
+  "template_probe": {
+    "primary_template_on_methylaniline": "CCc1ccc(Nc2ccc(C)cc2)cc1",
+    "primary_template_on_piperazine": null,
+    "secondary_template_on_piperazine": "CCc1ccc(N2CCNCC2)cc1"
+  },
+  "template_finding": "원 저자 템플릿(1차 방향족 아민 전용)은 피페라진에서 발화하지 않음 -> None 이면 BH 데이터 생성 파이프라인으로 이 반응을 표현할 수 없다는 직접 증거",
+  "fixed_conditions": {
+    "ligand": "COc1ccc(OC)c(P(C(C)(C)C)C(C)(C)C)c1-c1c(C(C)C)cc(C(C)C)cc1C(C)C",
+    "base": "CCN=P(N=P(N(C)C)(N(C)C)N(C)C)(N(C)C)N(C)C",
+    "additive": "CCOC(=O)c1cnoc1",
+    "pd_catalyst": "O=S(=O)([O][Pd]1[c]2ccccc2-c2ccccc2[NH2]~1)C(F)(F)F",
+    "dataset_aryl_halide": "CCc1ccc(I)cc1"
+  },
+  "variants": [
+    {
+      "id": "ood_aryl_only",
+      "label": "아릴할라이드만 보티옥세틴 것으로 교체 (아민은 학습된 4-메틸아닐린)",
+      "aryl_halide": "Cc1ccc(Sc2ccccc2Br)c(C)c1",
+      "amine": "Cc1ccc(N)cc1",
+      "product": "Cc1ccc(Nc2ccccc2Sc2ccc(C)cc2C)cc1",
+      "rxn": "Cc1ccc(Sc2ccccc2Br)c(C)c1.Cc1ccc(N)cc1.O=S(=O)([O][Pd]1[c]2ccccc2-c2ccccc2[NH2]~1)C(F)(F)F.COc1ccc(OC)c(P(C(C)(C)C)C(C)(C)C)c1-c1c(C(C)C)cc(C(C)C)cc1C(C)C.CCN=P(N=P(N(C)C)(N(C)C)N(C)C)(N(C)C)N(C)C.CCOC(=O)c1cnoc1>>Cc1ccc(Nc2ccccc2Sc2ccc(C)cc2C)cc1"
+    },
+    {
+      "id": "ood_amine_only",
+      "label": "아민만 피페라진으로 교체 (아릴할라이드는 학습 데이터 것)",
+      "aryl_halide": "CCc1ccc(I)cc1",
+      "amine": "C1CNCCN1",
+      "product": "CCc1ccc(N2CCNCC2)cc1",
+      "rxn": "CCc1ccc(I)cc1.C1CNCCN1.O=S(=O)([O][Pd]1[c]2ccccc2-c2ccccc2[NH2]~1)C(F)(F)F.COc1ccc(OC)c(P(C(C)(C)C)C(C)(C)C)c1-c1c(C(C)C)cc(C(C)C)cc1C(C)C.CCN=P(N=P(N(C)C)(N(C)C)N(C)C)(N(C)C)N(C)C.CCOC(=O)c1cnoc1>>CCc1ccc(N2CCNCC2)cc1"
+    },
+    {
+      "id": "ood_both",
+      "label": "둘 다 교체 = 보티옥세틴 실제 C-N 커플링 단계",
+      "aryl_halide": "Cc1ccc(Sc2ccccc2Br)c(C)c1",
+      "amine": "C1CNCCN1",
+      "product": "Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+      "rxn": "Cc1ccc(Sc2ccccc2Br)c(C)c1.C1CNCCN1.O=S(=O)([O][Pd]1[c]2ccccc2-c2ccccc2[NH2]~1)C(F)(F)F.COc1ccc(OC)c(P(C(C)(C)C)C(C)(C)C)c1-c1c(C(C)C)cc(C(C)C)cc1C(C)C.CCN=P(N=P(N(C)C)(N(C)C)N(C)C)(N(C)C)N(C)C.CCOC(=O)c1cnoc1>>Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1"
+    }
+  ]
+}

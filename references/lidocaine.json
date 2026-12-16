@@ -1,0 +1,28 @@
+{
+  "target": "lidocaine free base",
+  "sources": [
+    {"id":"P1","type":"primary_patent","title":"Alkyl glycinanilides","patent":"US2441498A","publication_date":"1948-05-11","url":"https://patents.google.com/patent/US2441498A/en","location":"Description, Example 1","verification":"HTML transcription inspected; OCR contains errors (including 2,8-xylidine), so scanned PDF verification is required before quoting exact precursor details."},
+    {"id":"D1","type":"structure_database","title":"PubChem CID 3676","url":"https://pubchem.ncbi.nlm.nih.gov/compound/3676","inchikey":"NNJVILVZKWQKPM-UHFFFAOYSA-N"}
+  ],
+  "selection_reason": "국소마취제의 아마이드와 3차 아민 구조를 분석할 수 있고, AiZynthFinder가 예측한 chloroacetyl xylidide와 diethylamine의 반응을 원 특허 Example 1과 비교할 수 있다. 후보 탐색에서 5개의 재고 연결 경로가 생성되었으나 모두 1단계이므로 중간체 합성을 모델이 예측했다고 주장하지 않는다.",
+  "model_route": {"screen_run":"screen_20261118T034832150694Z","rank":1,"reaction_smiles":"CCNCC.Cc1cccc(C)c1NC(=O)CCl>>CCN(CC)CC(=O)Nc1c(C)cccc1C","steps":1},
+  "literature_comparison": {
+    "source_id":"P1",
+    "model_matched_step": "chloroacetyl xylidide + diethylamine → lidocaine",
+    "literature_solvent":"dry benzene",
+    "literature_temperature":"reflux; no numeric reaction temperature quoted",
+    "literature_duration":"4–5 hours",
+    "literature_yield_text":"The yield approaches the theoretical amount.",
+    "literature_yield_percent":null,
+    "precursor_formation_yield_range_percent":[70,80],
+    "precursor_yield_scope":"Separate upstream chloroacetyl xylidide preparation, not the model-predicted final step",
+    "safety_note":"Historical benzene solvent is carcinogenic. Literature comparison is not a recommendation for an experimental procedure. Predicted alternatives require separate validation."
+  },
+  "interpretation": {
+    "label":"chemical interpretation, not model internal reasoning or experimental proof",
+    "reaction_type":"N-alkylation consistent with nucleophilic substitution",
+    "bond_changes":"Diethylamine nitrogen bonds to the carbon bearing chlorine in the chloroacetamide fragment; the C–Cl bond is broken. The pre-existing amide is retained.",
+    "mechanistic_limits":"A plausible SN2 interpretation does not establish actual kinetics or yield. Proton transfer and acid capture must be considered; omitted model reagents do not prove that no additives are needed.",
+    "intermediate_distinction":"Chloroacetyl xylidide is a starting material in the selected model route and an intermediate in the longer literature route. It is not a transient mechanistic intermediate."
+  }
+}

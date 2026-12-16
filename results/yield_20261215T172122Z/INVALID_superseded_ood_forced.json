@@ -1,0 +1,26 @@
+{
+  "warning": "BH 입력 형식은 아민 자리가 소스코드에 하드코딩되어 있어 정식 입력 경로가 없음. 아래는 형식을 수동으로 모방해 강제 주입한 문자열이며, 모델의 적용범위 밖임.",
+  "fixed_conditions": {
+    "ligand": "COc1ccc(OC)c(P(C(C)(C)C)C(C)(C)C)c1-c1c(C(C)C)cc(C(C)C)cc1C(C)C",
+    "base": "CCN=P(N=P(N(C)C)(N(C)C)N(C)C)(N(C)C)N(C)C",
+    "additive": "CCOC(=O)c1cnoc1",
+    "pd_catalyst": "O=S(=O)([O][Pd]1[c]2ccccc2-c2ccccc2[NH2]~1)C(F)(F)F"
+  },
+  "variants": [
+    {
+      "id": "ood_both",
+      "label": "아릴할라이드+아민 둘 다 교체 (보티옥세틴 실제 단계)",
+      "rxn": "Cc1ccc(Sc2ccccc2Br)c(C)c1.C1CNCCN1.O=S(=O)([O][Pd]1[c]2ccccc2-c2ccccc2[NH2]~1)C(F)(F)F.COc1ccc(OC)c(P(C(C)(C)C)C(C)(C)C)c1-c1c(C(C)C)cc(C(C)C)cc1C(C)C.CCN=P(N=P(N(C)C)(N(C)C)N(C)C)(N(C)C)N(C)C.CCOC(=O)c1cnoc1>>Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1"
+    },
+    {
+      "id": "ood_amine_only",
+      "label": "아민만 피페라진으로 교체 (아릴할라이드는 학습 데이터)",
+      "rxn": "CCc1ccc(I)cc1.C1CNCCN1.O=S(=O)([O][Pd]1[c]2ccccc2-c2ccccc2[NH2]~1)C(F)(F)F.COc1ccc(OC)c(P(C(C)(C)C)C(C)(C)C)c1-c1c(C(C)C)cc(C(C)C)cc1C(C)C.CCN=P(N=P(N(C)C)(N(C)C)N(C)C)(N(C)C)N(C)C.CCOC(=O)c1cnoc1>>CCc1ccc(Nc2ccc(C)cc2)cc1"
+    },
+    {
+      "id": "ood_aryl_only",
+      "label": "아릴할라이드만 교체 (아민은 학습된 4-메틸아닐린)",
+      "rxn": "Cc1ccc(Sc2ccccc2Br)c(C)c1.Cc1ccc(N)cc1.O=S(=O)([O][Pd]1[c]2ccccc2-c2ccccc2[NH2]~1)C(F)(F)F.COc1ccc(OC)c(P(C(C)(C)C)C(C)(C)C)c1-c1c(C(C)C)cc(C(C)C)cc1C(C)C.CCN=P(N=P(N(C)C)(N(C)C)N(C)C)(N(C)C)N(C)C.CCOC(=O)c1cnoc1>>Cc1ccc(Sc2ccccc2Br)c(C)c1"
+    }
+  ]
+}

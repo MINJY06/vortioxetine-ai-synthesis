@@ -1,0 +1,24 @@
+{
+  "project_root": "D:/ai_organic_synthesis/final-project",
+  "existing_user_workspace": "D:/ai_organic_synthesis/기말과제",
+  "workspace_policy": "기존 환경을 재사용하며 다른 사용자 폴더와 파일은 이동하거나 삭제하지 않음",
+  "verified": {
+    "python": "3.11.18",
+    "environment_check": "scripts/check_env.py exited 0; package imports and repository/config existence verified, not all inference",
+    "wsl_yields": "RDKit molecule processing and rxnfp model class import succeeded",
+    "retrosynthesis": "AiZynthFinder candidate screening executing; SynthEx excluded"
+  },
+  "blockers": [
+    {"component":"Solar Pro 4","status":"missing_api_key","action":"사용자가 .env의 UPSTAGE_API_KEY를 로컬에서 입력해야 함. 채팅이나 GitHub에 키를 공유하지 않음"},
+    {"component":"ASKCOS","status":"docker_engine_unavailable","evidence":"docker ps could not connect to dockerDesktopLinuxEngine named pipe"},
+    {"component":"Yield-BERT calibration","status":"unverified_inverse_scaling","evidence":"training_scripts/launch_uspto_training.py standardizes labels as (labels-mean)/std; raw predictions must not be interpreted as 0..1 yields without matching training statistics"}
+  ],
+  "identity_source": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/2244,2337,3676/property/MolecularFormula,CanonicalSMILES,InChIKey/JSON",
+  "identities": [
+    {"id":"aspirin","cid":2244,"formula":"C9H8O4","inchikey":"BSYNRYMUTXBXSQ-UHFFFAOYSA-N"},
+    {"id":"benzocaine","cid":2337,"formula":"C9H11NO2","inchikey":"BLFLLBZGZJTVJG-UHFFFAOYSA-N"},
+    {"id":"lidocaine","cid":3676,"formula":"C14H22N2O","inchikey":"NNJVILVZKWQKPM-UHFFFAOYSA-N"}
+  ],
+  "literature_status": "Benzocaine and lidocaine secondary sources inspected; primary experimental conditions and yields not yet verified",
+  "secondary_sources": ["https://en.wikipedia.org/wiki/Benzocaine", "https://en.wikipedia.org/wiki/Lidocaine"]
+}

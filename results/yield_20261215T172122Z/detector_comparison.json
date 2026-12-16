@@ -1,0 +1,77 @@
+{
+  "question": "앙상블이 실패했다면 적용범위 이탈을 무엇으로 탐지하는가",
+  "why_ensemble_failed": "FullCV_01~10 체크포인트는 동일한 3,955건을 다르게 섞어 학습한 것이라 서로 독립이 아니다. 맹점의 원인이 모델 구조가 아니라 학습 데이터이므로 구조가 전혀 다른 DRFP를 더해도 같은 이유로 실패한다.",
+  "template_probe": {
+    "primary_template_on_methylaniline": "CCc1ccc(Nc2ccc(C)cc2)cc1",
+    "primary_template_on_piperazine": null,
+    "secondary_template_on_piperazine": "CCc1ccc(N2CCNCC2)cc1"
+  },
+  "detectors": {
+    "앙상블 10개 표준편차": {
+      "ood_aryl_only": {
+        "value": 1.7170832926639499,
+        "percentile_vs_in_domain": 45.0,
+        "detected": false
+      },
+      "ood_amine_only": {
+        "value": 3.1777446515004506,
+        "percentile_vs_in_domain": 79.0,
+        "detected": false
+      },
+      "ood_both": {
+        "value": 1.697455454990278,
+        "percentile_vs_in_domain": 44.0,
+        "detected": false
+      }
+    },
+    "모델 간 불일치(BERT vs DRFP)": {
+      "ood_aryl_only": {
+        "value": 3.306212111707871,
+        "percentile_vs_in_domain": 74.0,
+        "detected": false
+      },
+      "ood_amine_only": {
+        "value": 0.24976686372813006,
+        "percentile_vs_in_domain": 10.0,
+        "detected": false
+      },
+      "ood_both": {
+        "value": 1.1512438983337976,
+        "percentile_vs_in_domain": 34.0,
+        "detected": false
+      }
+    },
+    "학습 데이터와의 지문 거리": {
+      "ood_aryl_only": {
+        "value": 0.8494623655913979,
+        "percentile_vs_in_domain": 100.0,
+        "detected": true
+      },
+      "ood_amine_only": {
+        "value": 0.8820224719101124,
+        "percentile_vs_in_domain": 90.0,
+        "detected": false
+      },
+      "ood_both": {
+        "value": 0.7684210526315789,
+        "percentile_vs_in_domain": 100.0,
+        "detected": true
+      }
+    },
+    "입력 구조 조건 충족 여부(템플릿)": {
+      "ood_aryl_only": {
+        "value": "통과",
+        "detected": false
+      },
+      "ood_amine_only": {
+        "value": "발화 실패",
+        "detected": true
+      },
+      "ood_both": {
+        "value": "발화 실패",
+        "detected": true
+      }
+    }
+  },
+  "conclusion": "출력 기반 탐지(앙상블 분산, 모델 간 불일치)는 2종 모두 실패했다. 입력 기반 지문 거리는 표적 반응(ood_both, 0.768)을 적용범위 안 100건 최솟값(0.867)보다 확실히 아래로 분리해 탐지에 성공했으나, 아민만 교체한 경우(0.882)는 6개 성분 중 5개가 동일해 지문이 거의 변하지 않아 놓쳤다. 세 사례를 모두 잡은 유일한 방법은 모델이 요구하는 입력 구조 조건을 직접 확인하는 것이었다(1차 방향족 아민 템플릿이 피페라진에서 발화하지 않음)."
+}

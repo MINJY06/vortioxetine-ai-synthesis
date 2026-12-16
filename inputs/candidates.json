@@ -1,0 +1,5 @@
+[
+  {"id":"aspirin","name":"아스피린","smiles":"CC(=O)Oc1ccccc1C(=O)O","form":"neutral free acid","reason":"간단한 에스터 형성 분석 및 실행 기준 사례","source":"https://pubchem.ncbi.nlm.nih.gov/compound/2244"},
+  {"id":"benzocaine","name":"벤조카인","smiles":"CCOC(=O)c1ccc(N)cc1","form":"neutral free base","reason":"에스터와 아민 작용기, 에스터화와 환원 경로 비교 가능성","source":"https://pubchem.ncbi.nlm.nih.gov/compound/2337"},
+  {"id":"lidocaine","name":"리도카인","smiles":"CCN(CC)CC(=O)Nc1c(C)cccc1C","form":"neutral free base","reason":"아마이드 형성과 치환 반응 및 입체장애 분석 가능성","source":"https://pubchem.ncbi.nlm.nih.gov/compound/3676"}
+]

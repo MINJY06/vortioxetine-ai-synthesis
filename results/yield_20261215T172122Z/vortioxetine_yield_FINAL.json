@@ -1,0 +1,59 @@
+{
+  "label": "보티옥세틴 C-N 단계 (차단기 적용)",
+  "checkpoint": "external/rxn_yields/trained_models/buchwald_hartwig/FullCV_01_split_2768/checkpoint-1730-epoch-10",
+  "calibration": {
+    "train_mean": 32.70961316731369,
+    "train_std": 27.162499161167496,
+    "formula": "yield_percent = raw * std + mean"
+  },
+  "n": 3,
+  "gatekeeper": {
+    "enabled": true,
+    "blocked": 3,
+    "passed": 0
+  },
+  "predictions": [
+    {
+      "reaction_smiles": "Cc1ccc(Sc2ccccc2Br)c(C)c1.Cc1ccc(N)cc1.O=S(=O)([O][Pd]1[c]2ccccc2-c2ccccc2[NH2]~1)C(F)(F)F.COc1ccc(OC)c(P(C(C)(C)C)C(C)(C)C)c1-c1c(C(C)C)cc(C(C)C)cc1C(C)C.CCN=P(N=P(N(C)C)(N(C)C)N(C)C)(N(C)C)N(C)C.CCOC(=O)c1cnoc1>>Cc1ccc(Nc2ccccc2Sc2ccc(C)cc2C)cc1",
+      "raw_prediction": -1.130524754524231,
+      "applicability": {
+        "verdict": "BLOCK",
+        "reasons": [
+          "[명부] Cc1ccc(Sc2ccccc2Br)c(C)c1 - 학습 명단에 없음"
+        ]
+      },
+      "yield_percent": null,
+      "yield_percent_withheld": 2.0017354708701802,
+      "withheld_note": "적용범위 밖이므로 예측 수율로 보고하지 않음"
+    },
+    {
+      "reaction_smiles": "CCc1ccc(I)cc1.C1CNCCN1.O=S(=O)([O][Pd]1[c]2ccccc2-c2ccccc2[NH2]~1)C(F)(F)F.COc1ccc(OC)c(P(C(C)(C)C)C(C)(C)C)c1-c1c(C(C)C)cc(C(C)C)cc1C(C)C.CCN=P(N=P(N(C)C)(N(C)C)N(C)C)(N(C)C)N(C)C.CCOC(=O)c1cnoc1>>CCc1ccc(N2CCNCC2)cc1",
+      "raw_prediction": -0.5447008013725281,
+      "applicability": {
+        "verdict": "BLOCK",
+        "reasons": [
+          "[명부] C1CNCCN1 - 학습 명단에 없음",
+          "[구조] 1차 방향족 아민([NH2]-c)을 찾을 수 없음 - 모델은 이 형태만 받음"
+        ]
+      },
+      "yield_percent": null,
+      "yield_percent_withheld": 17.914178106945137,
+      "withheld_note": "적용범위 밖이므로 예측 수율로 보고하지 않음"
+    },
+    {
+      "reaction_smiles": "Cc1ccc(Sc2ccccc2Br)c(C)c1.C1CNCCN1.O=S(=O)([O][Pd]1[c]2ccccc2-c2ccccc2[NH2]~1)C(F)(F)F.COc1ccc(OC)c(P(C(C)(C)C)C(C)(C)C)c1-c1c(C(C)C)cc(C(C)C)cc1C(C)C.CCN=P(N=P(N(C)C)(N(C)C)N(C)C)(N(C)C)N(C)C.CCOC(=O)c1cnoc1>>Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+      "raw_prediction": -0.8920013308525085,
+      "applicability": {
+        "verdict": "BLOCK",
+        "reasons": [
+          "[명부] Cc1ccc(Sc2ccccc2Br)c(C)c1 - 학습 명단에 없음",
+          "[명부] C1CNCCN1 - 학습 명단에 없음",
+          "[구조] 1차 방향족 아민([NH2]-c)을 찾을 수 없음 - 모델은 이 형태만 받음"
+        ]
+      },
+      "yield_percent": null,
+      "yield_percent_withheld": 8.48062776627214,
+      "withheld_note": "적용범위 밖이므로 예측 수율로 보고하지 않음"
+    }
+  ]
+}

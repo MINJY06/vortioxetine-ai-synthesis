@@ -1,0 +1,482 @@
+{
+ "thiophenol": {
+  "smiles": "Sc1ccccc1Br",
+  "formal_charge": 0,
+  "label": "2-브로모티오페놀 (중성)",
+  "method": "PM7",
+  "charges": [
+   {
+    "idx": 0,
+    "symbol": "S",
+    "charge": -0.109665
+   },
+   {
+    "idx": 1,
+    "symbol": "C",
+    "charge": -0.091448
+   },
+   {
+    "idx": 2,
+    "symbol": "C",
+    "charge": -0.130577
+   },
+   {
+    "idx": 3,
+    "symbol": "C",
+    "charge": -0.140316
+   },
+   {
+    "idx": 4,
+    "symbol": "C",
+    "charge": -0.134645
+   },
+   {
+    "idx": 5,
+    "symbol": "C",
+    "charge": -0.146301
+   },
+   {
+    "idx": 6,
+    "symbol": "C",
+    "charge": -0.036579
+   },
+   {
+    "idx": 7,
+    "symbol": "Br",
+    "charge": -0.047591
+   },
+   {
+    "idx": 8,
+    "symbol": "H",
+    "charge": 0.170972
+   },
+   {
+    "idx": 9,
+    "symbol": "H",
+    "charge": 0.171734
+   },
+   {
+    "idx": 10,
+    "symbol": "H",
+    "charge": 0.16054
+   },
+   {
+    "idx": 11,
+    "symbol": "H",
+    "charge": 0.16133
+   },
+   {
+    "idx": 12,
+    "symbol": "H",
+    "charge": 0.172545
+   }
+  ]
+ },
+ "thiolate": {
+  "smiles": "[S-]c1ccccc1Br",
+  "formal_charge": -1,
+  "label": "티올레이트 음이온 (염기로 H 제거 후)",
+  "method": "PM7",
+  "charges": [
+   {
+    "idx": 0,
+    "symbol": "S",
+    "charge": -0.743235
+   },
+   {
+    "idx": 1,
+    "symbol": "C",
+    "charge": 0.15604
+   },
+   {
+    "idx": 2,
+    "symbol": "C",
+    "charge": -0.227569
+   },
+   {
+    "idx": 3,
+    "symbol": "C",
+    "charge": -0.125088
+   },
+   {
+    "idx": 4,
+    "symbol": "C",
+    "charge": -0.264134
+   },
+   {
+    "idx": 5,
+    "symbol": "C",
+    "charge": -0.127795
+   },
+   {
+    "idx": 6,
+    "symbol": "C",
+    "charge": -0.087308
+   },
+   {
+    "idx": 7,
+    "symbol": "Br",
+    "charge": -0.129916
+   },
+   {
+    "idx": 8,
+    "symbol": "H",
+    "charge": 0.159119
+   },
+   {
+    "idx": 9,
+    "symbol": "H",
+    "charge": 0.122879
+   },
+   {
+    "idx": 10,
+    "symbol": "H",
+    "charge": 0.128172
+   },
+   {
+    "idx": 11,
+    "symbol": "H",
+    "charge": 0.138835
+   }
+  ]
+ },
+ "aryl_iodide": {
+  "smiles": "Cc1ccc(I)c(C)c1",
+  "formal_charge": 0,
+  "label": "1-요오도-2,4-다이메틸벤젠",
+  "method": "PM7",
+  "charges": [
+   {
+    "idx": 0,
+    "symbol": "C",
+    "charge": -0.453857
+   },
+   {
+    "idx": 1,
+    "symbol": "C",
+    "charge": 0.071238
+   },
+   {
+    "idx": 2,
+    "symbol": "C",
+    "charge": -0.202036
+   },
+   {
+    "idx": 3,
+    "symbol": "C",
+    "charge": -0.121855
+   },
+   {
+    "idx": 4,
+    "symbol": "C",
+    "charge": -0.11865
+   },
+   {
+    "idx": 5,
+    "symbol": "I",
+    "charge": -0.028987
+   },
+   {
+    "idx": 6,
+    "symbol": "C",
+    "charge": 0.061965
+   },
+   {
+    "idx": 7,
+    "symbol": "C",
+    "charge": -0.457042
+   },
+   {
+    "idx": 8,
+    "symbol": "C",
+    "charge": -0.221274
+   },
+   {
+    "idx": 9,
+    "symbol": "H",
+    "charge": 0.165531
+   },
+   {
+    "idx": 10,
+    "symbol": "H",
+    "charge": 0.1596
+   },
+   {
+    "idx": 11,
+    "symbol": "H",
+    "charge": 0.15896
+   },
+   {
+    "idx": 12,
+    "symbol": "H",
+    "charge": 0.161265
+   },
+   {
+    "idx": 13,
+    "symbol": "H",
+    "charge": 0.163862
+   },
+   {
+    "idx": 14,
+    "symbol": "H",
+    "charge": 0.159286
+   },
+   {
+    "idx": 15,
+    "symbol": "H",
+    "charge": 0.16998
+   },
+   {
+    "idx": 16,
+    "symbol": "H",
+    "charge": 0.169895
+   },
+   {
+    "idx": 17,
+    "symbol": "H",
+    "charge": 0.162118
+   }
+  ]
+ },
+ "intermediate": {
+  "smiles": "Cc1ccc(Sc2ccccc2Br)c(C)c1",
+  "formal_charge": 0,
+  "label": "브로모 싸이오에터 중간체",
+  "method": "PM7",
+  "charges": [
+   {
+    "idx": 0,
+    "symbol": "C",
+    "charge": -0.461773
+   },
+   {
+    "idx": 1,
+    "symbol": "C",
+    "charge": 0.091828
+   },
+   {
+    "idx": 2,
+    "symbol": "C",
+    "charge": -0.232036
+   },
+   {
+    "idx": 3,
+    "symbol": "C",
+    "charge": -0.078168
+   },
+   {
+    "idx": 4,
+    "symbol": "C",
+    "charge": -0.188615
+   },
+   {
+    "idx": 5,
+    "symbol": "S",
+    "charge": 0.08681
+   },
+   {
+    "idx": 6,
+    "symbol": "C",
+    "charge": -0.088164
+   },
+   {
+    "idx": 7,
+    "symbol": "C",
+    "charge": -0.153598
+   },
+   {
+    "idx": 8,
+    "symbol": "C",
+    "charge": -0.135245
+   },
+   {
+    "idx": 9,
+    "symbol": "C",
+    "charge": -0.145367
+   },
+   {
+    "idx": 10,
+    "symbol": "C",
+    "charge": -0.147655
+   },
+   {
+    "idx": 11,
+    "symbol": "C",
+    "charge": -0.030063
+   },
+   {
+    "idx": 12,
+    "symbol": "Br",
+    "charge": -0.040496
+   },
+   {
+    "idx": 13,
+    "symbol": "C",
+    "charge": 0.104096
+   },
+   {
+    "idx": 14,
+    "symbol": "C",
+    "charge": -0.466225
+   },
+   {
+    "idx": 15,
+    "symbol": "C",
+    "charge": -0.242754
+   },
+   {
+    "idx": 16,
+    "symbol": "H",
+    "charge": 0.16338
+   },
+   {
+    "idx": 17,
+    "symbol": "H",
+    "charge": 0.164463
+   },
+   {
+    "idx": 18,
+    "symbol": "H",
+    "charge": 0.157347
+   },
+   {
+    "idx": 19,
+    "symbol": "H",
+    "charge": 0.157745
+   },
+   {
+    "idx": 20,
+    "symbol": "H",
+    "charge": 0.163975
+   },
+   {
+    "idx": 21,
+    "symbol": "H",
+    "charge": 0.169831
+   },
+   {
+    "idx": 22,
+    "symbol": "H",
+    "charge": 0.158355
+   },
+   {
+    "idx": 23,
+    "symbol": "H",
+    "charge": 0.157501
+   },
+   {
+    "idx": 24,
+    "symbol": "H",
+    "charge": 0.167947
+   },
+   {
+    "idx": 25,
+    "symbol": "H",
+    "charge": 0.169657
+   },
+   {
+    "idx": 26,
+    "symbol": "H",
+    "charge": 0.179551
+   },
+   {
+    "idx": 27,
+    "symbol": "H",
+    "charge": 0.157503
+   },
+   {
+    "idx": 28,
+    "symbol": "H",
+    "charge": 0.160169
+   }
+  ]
+ },
+ "piperazine": {
+  "smiles": "C1CNCCN1",
+  "formal_charge": 0,
+  "label": "피페라진",
+  "method": "PM7",
+  "charges": [
+   {
+    "idx": 0,
+    "symbol": "C",
+    "charge": -0.147247
+   },
+   {
+    "idx": 1,
+    "symbol": "C",
+    "charge": -0.147155
+   },
+   {
+    "idx": 2,
+    "symbol": "N",
+    "charge": -0.533195
+   },
+   {
+    "idx": 3,
+    "symbol": "C",
+    "charge": -0.120349
+   },
+   {
+    "idx": 4,
+    "symbol": "C",
+    "charge": -0.120403
+   },
+   {
+    "idx": 5,
+    "symbol": "N",
+    "charge": -0.533191
+   },
+   {
+    "idx": 6,
+    "symbol": "H",
+    "charge": 0.133242
+   },
+   {
+    "idx": 7,
+    "symbol": "H",
+    "charge": 0.148202
+   },
+   {
+    "idx": 8,
+    "symbol": "H",
+    "charge": 0.148191
+   },
+   {
+    "idx": 9,
+    "symbol": "H",
+    "charge": 0.133282
+   },
+   {
+    "idx": 10,
+    "symbol": "H",
+    "charge": 0.249667
+   },
+   {
+    "idx": 11,
+    "symbol": "H",
+    "charge": 0.125333
+   },
+   {
+    "idx": 12,
+    "symbol": "H",
+    "charge": 0.14433
+   },
+   {
+    "idx": 13,
+    "symbol": "H",
+    "charge": 0.144335
+   },
+   {
+    "idx": 14,
+    "symbol": "H",
+    "charge": 0.1253
+   },
+   {
+    "idx": 15,
+    "symbol": "H",
+    "charge": 0.249659
+   }
+  ]
+ }
+}

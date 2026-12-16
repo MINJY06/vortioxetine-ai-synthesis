@@ -1,0 +1,61 @@
+{
+  "definition": {
+    "big_error_threshold_percent_points": 20.0,
+    "false_alarm": "적용범위 안인데 필터가 막아버린 비율(평가용 594건 기준)",
+    "miss": "확실한 범위 밖(Suzuki 500건)인데 필터가 통과시킨 비율",
+    "bad_among_passed": "필터가 통과시킨 것 중 실제 오차가 20%p를 넘는 비율 = '과하게 맞다고 할 확률'"
+  },
+  "model_performance": {
+    "in_domain_eval": {
+      "n": 594,
+      "mae": 4.0898423563230395,
+      "big_error_rate_percent": 0.8417508417508417
+    },
+    "suzuki_hard_ood": {
+      "n": 500,
+      "mae": 22.392438166365004,
+      "big_error_rate_percent": 46.6
+    }
+  },
+  "distance_separation": {
+    "in_domain_min": 0.8484848484848485,
+    "in_domain_median": 0.9141414141414141,
+    "suzuki_max": 0.24347826086956523,
+    "suzuki_median": 0.11823203530131736,
+    "overlap_count": 0
+  },
+  "thresholds": {
+    "최솟값": {
+      "threshold": 0.8495575221238938,
+      "false_alarm_rate_percent": 0.16835016835016833,
+      "miss_rate_suzuki_percent": 0.0,
+      "n_passed": 593,
+      "bad_among_passed_percent": 0.8431703204047217,
+      "bad_without_filter_percent": 21.755027422303474,
+      "mae_among_passed": 4.09353397693201
+    },
+    "1퍼센타일": {
+      "threshold": 0.8627904761904762,
+      "false_alarm_rate_percent": 0.33670033670033667,
+      "miss_rate_suzuki_percent": 0.0,
+      "n_passed": 592,
+      "bad_among_passed_percent": 0.8445945945945946,
+      "bad_without_filter_percent": 21.755027422303474,
+      "mae_among_passed": 4.079586164929508
+    },
+    "5퍼센타일": {
+      "threshold": 0.8756756756756757,
+      "false_alarm_rate_percent": 3.3670033670033668,
+      "miss_rate_suzuki_percent": 0.0,
+      "n_passed": 574,
+      "bad_among_passed_percent": 0.6968641114982579,
+      "bad_without_filter_percent": 21.755027422303474,
+      "mae_among_passed": 4.042729070437327
+    }
+  },
+  "forced_ood": {
+    "ood_aryl_only": 0.8494623655913979,
+    "ood_amine_only": 0.8820224719101124,
+    "ood_both": 0.7684210526315789
+  }
+}

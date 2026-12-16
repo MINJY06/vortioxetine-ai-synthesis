@@ -1,0 +1,38 @@
+# ===== 비밀정보 (절대 커밋 금지) =====
+.env
+.env.*
+!.env.example
+
+# ===== 대용량 모델 / 외부 저장소 =====
+# SETUP.md의 절차로 각자 재현한다
+models/
+external/
+work/
+cache_dir/
+wandb/
+.venv-synthex-tools/
+*.sif
+*.bin
+*.pt
+*.ckpt
+
+# ===== 파이썬 =====
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+
+# ===== 이전 대상 물질(리도카인) 잔여물 =====
+# 이번 과제의 대상은 보티옥세틴이다. 혼동을 막기 위해 저장소에서 제외한다.
+generate_lidocaine_report.py
+generate_lidocaine_report_v2.py
+report/lidocaine_*/
+리도카인_*.docx
+
+# ===== MOPAC 중간 파일 =====
+results/charges_*/*.arc
+results/charges_*/*.aux
+results/charges_*/*.den
+
+# 백업 파일
+.gitignore.bak_*

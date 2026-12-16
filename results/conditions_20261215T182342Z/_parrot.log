@@ -1,0 +1,39 @@
+  0%|          | 0/2 [00:00<?, ?it/s] 50%|█████     | 1/2 [00:00<00:00,  4.36it/s] 50%|█████     | 1/2 [00:00<00:00,  4.36it/s]
+Running Testing Beam Search:   0%|          | 0/1 [00:00<?, ?it/s]Running Testing Beam Search: 100%|██████████| 1/1 [00:00<00:00,  2.57it/s]Running Testing Beam Search: 100%|██████████| 1/1 [00:00<00:00,  2.56it/s]
+3
+    4: 1
+model_args:
+  best_model_dir: ./outputs/Parrot_train_in_USPTO_Condition_enhance
+  decoder_args:
+    d_model: 256
+    dim_feedforward: 256
+    dropout: 0.1
+    nhead: 4
+    num_decoder_layers: 3
+    tgt_vocab_size: None
+  evaluate_during_training: true
+  fp16: false
+  gradient_accumulation_steps: 1
+  learning_rate: 0.0002
+  manual_seed: 42
+  max_seq_length: 512
+  num_train_epochs: 100
+  output_dir: ./out/Parrot_train_in_USPTO_Condition_enhance
+  overwrite_output_dir: true
+  pretrained_path: ./outputs/Parrot_train_in_USPTO_Condition
+  regression: false
+  thread_count: 8
+  train_batch_size: 8
+  wandb_project: Parrot_train_in_USPTO_Condition_enhance
+  warmup_ratio: 0.0
+
+########################
+
+Using Temperature: False
+Reading index-condition mapping data from dataset/source_dataset/USPTO_condition_final/USPTO_condition_alldata_idx.pkl
+Caonicalize reaction smiles and remove invalid reaction...
+   0.00%                                          |        0 /        1 |      
+   0.00%                                          |        0 /        1 |      M 100.00% :::::::::::::::::::::::::::::::::::::::: |        1 /        1 |      
+   0.00%                                          |        0 /        1 |      M 100.00% :::::::::::::::::::::::::::::::::::::::: |        1 /        1 |      
+ 100.00% :::::::::::::::::::::::::::::::::::::::: |        1 /        1 |      loaded test dataset 2
+Done!

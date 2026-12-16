@@ -1,0 +1,106 @@
+[
+  {
+    "reaction_smiles": "Cc1ccc(Sc2ccccc2Br)c(C)c1.Cc1ccc(N)cc1.O=S(=O)([O][Pd]1[c]2ccccc2-c2ccccc2[NH2]~1)C(F)(F)F.COc1ccc(OC)c(P(C(C)(C)C)C(C)(C)C)c1-c1c(C(C)C)cc(C(C)C)cc1C(C)C.CCN=P(N=P(N(C)C)(N(C)C)N(C)C)(N(C)C)N(C)C.CCOC(=O)c1cnoc1>>Cc1ccc(Nc2ccccc2Sc2ccc(C)cc2C)cc1",
+    "verdict": "BLOCK",
+    "reasons": [
+      "[명부] Cc1ccc(Sc2ccccc2Br)c(C)c1 — 학습 명단에 없음"
+    ],
+    "checks": {
+      "roster": {
+        "ok": false,
+        "unknown_components": [
+          {
+            "smiles": "Cc1ccc(Sc2ccccc2Br)c(C)c1",
+            "issue": "학습 명단에 없음"
+          }
+        ],
+        "roster_sizes": {
+          "Aryl halide": 15,
+          "Ligand": 4,
+          "Base": 3,
+          "Additive": 22,
+          "Amine": 1,
+          "Catalyst": 1
+        }
+      },
+      "structure": {
+        "ok": true,
+        "problems": [],
+        "template_fires": true
+      }
+    }
+  },
+  {
+    "reaction_smiles": "CCc1ccc(I)cc1.C1CNCCN1.O=S(=O)([O][Pd]1[c]2ccccc2-c2ccccc2[NH2]~1)C(F)(F)F.COc1ccc(OC)c(P(C(C)(C)C)C(C)(C)C)c1-c1c(C(C)C)cc(C(C)C)cc1C(C)C.CCN=P(N=P(N(C)C)(N(C)C)N(C)C)(N(C)C)N(C)C.CCOC(=O)c1cnoc1>>CCc1ccc(N2CCNCC2)cc1",
+    "verdict": "BLOCK",
+    "reasons": [
+      "[명부] C1CNCCN1 — 학습 명단에 없음",
+      "[구조] 1차 방향족 아민([NH2]-c)을 찾을 수 없음 — 모델은 이 형태만 받음"
+    ],
+    "checks": {
+      "roster": {
+        "ok": false,
+        "unknown_components": [
+          {
+            "smiles": "C1CNCCN1",
+            "issue": "학습 명단에 없음"
+          }
+        ],
+        "roster_sizes": {
+          "Aryl halide": 15,
+          "Ligand": 4,
+          "Base": 3,
+          "Additive": 22,
+          "Amine": 1,
+          "Catalyst": 1
+        }
+      },
+      "structure": {
+        "ok": false,
+        "problems": [
+          "1차 방향족 아민([NH2]-c)을 찾을 수 없음 — 모델은 이 형태만 받음"
+        ],
+        "template_fires": false
+      }
+    }
+  },
+  {
+    "reaction_smiles": "Cc1ccc(Sc2ccccc2Br)c(C)c1.C1CNCCN1.O=S(=O)([O][Pd]1[c]2ccccc2-c2ccccc2[NH2]~1)C(F)(F)F.COc1ccc(OC)c(P(C(C)(C)C)C(C)(C)C)c1-c1c(C(C)C)cc(C(C)C)cc1C(C)C.CCN=P(N=P(N(C)C)(N(C)C)N(C)C)(N(C)C)N(C)C.CCOC(=O)c1cnoc1>>Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+    "verdict": "BLOCK",
+    "reasons": [
+      "[명부] Cc1ccc(Sc2ccccc2Br)c(C)c1 — 학습 명단에 없음",
+      "[명부] C1CNCCN1 — 학습 명단에 없음",
+      "[구조] 1차 방향족 아민([NH2]-c)을 찾을 수 없음 — 모델은 이 형태만 받음"
+    ],
+    "checks": {
+      "roster": {
+        "ok": false,
+        "unknown_components": [
+          {
+            "smiles": "Cc1ccc(Sc2ccccc2Br)c(C)c1",
+            "issue": "학습 명단에 없음"
+          },
+          {
+            "smiles": "C1CNCCN1",
+            "issue": "학습 명단에 없음"
+          }
+        ],
+        "roster_sizes": {
+          "Aryl halide": 15,
+          "Ligand": 4,
+          "Base": 3,
+          "Additive": 22,
+          "Amine": 1,
+          "Catalyst": 1
+        }
+      },
+      "structure": {
+        "ok": false,
+        "problems": [
+          "1차 방향족 아민([NH2]-c)을 찾을 수 없음 — 모델은 이 형태만 받음"
+        ],
+        "template_fires": false
+      }
+    }
+  }
+]

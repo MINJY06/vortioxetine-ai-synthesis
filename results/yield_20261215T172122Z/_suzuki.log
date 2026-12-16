@@ -1,0 +1,5 @@
+saved 500 predictions -> results/yield_20261215T172122Z/suzuki_bh_pred.json
+e WANDB_API_KEY env variable.
+This extension has only been tested with simpletransformers==0.34.4
+Setting 'max_len_single_sentence' is now deprecated. This value is automatically set up.
+Setting 'max_len_sentences_pair' is now deprecated. This value is automatically set up.

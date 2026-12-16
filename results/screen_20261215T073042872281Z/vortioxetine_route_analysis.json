@@ -1,0 +1,800 @@
+[
+  {
+    "rank": 1,
+    "reaction_count": 1,
+    "is_solved": true,
+    "contains_literature_BH_step": false,
+    "steps": [
+      {
+        "product": "Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+        "reactants": [
+          "Cc1ccc(S)c(C)c1",
+          "Clc1ccccc1N1CCNCC1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.008700000122189522,
+          "library_occurence": 275,
+          "template_code": 4042
+        }
+      }
+    ]
+  },
+  {
+    "rank": 2,
+    "reaction_count": 1,
+    "is_solved": true,
+    "contains_literature_BH_step": false,
+    "steps": [
+      {
+        "product": "Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+        "reactants": [
+          "Cc1ccc(S)c(C)c1",
+          "Nc1ccccc1N1CCNCC1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.579200029373169,
+          "library_occurence": 25,
+          "template_code": 42300
+        }
+      }
+    ]
+  },
+  {
+    "rank": 3,
+    "reaction_count": 1,
+    "is_solved": true,
+    "contains_literature_BH_step": false,
+    "steps": [
+      {
+        "product": "Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+        "reactants": [
+          "Cc1ccc(S)c(C)c1",
+          "Fc1ccccc1N1CCNCC1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.0026000000070780516,
+          "library_occurence": 358,
+          "template_code": 8316
+        }
+      }
+    ]
+  },
+  {
+    "rank": 4,
+    "reaction_count": 1,
+    "is_solved": true,
+    "contains_literature_BH_step": false,
+    "steps": [
+      {
+        "product": "Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+        "reactants": [
+          "Cc1ccc(S)c(C)c1",
+          "Brc1ccccc1N1CCNCC1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.0005000000237487257,
+          "library_occurence": 204,
+          "template_code": 18746
+        }
+      }
+    ]
+  },
+  {
+    "rank": 5,
+    "reaction_count": 2,
+    "is_solved": true,
+    "contains_literature_BH_step": false,
+    "steps": [
+      {
+        "product": "Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+        "reactants": [
+          "Cc1ccc(N)c(C)c1",
+          "Sc1ccccc1N1CCNCC1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.579200029373169,
+          "library_occurence": 25,
+          "template_code": 42300
+        }
+      },
+      {
+        "product": "Sc1ccccc1N1CCNCC1",
+        "reactants": [
+          "Nc1ccccc1S",
+          "ClCCNCCCl"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.19660000503063202,
+          "library_occurence": 215,
+          "template_code": 25784
+        }
+      }
+    ]
+  },
+  {
+    "rank": 6,
+    "reaction_count": 2,
+    "is_solved": true,
+    "contains_literature_BH_step": true,
+    "steps": [
+      {
+        "product": "Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+        "reactants": [
+          "C1CNCCN1",
+          "Cc1ccc(Sc2ccccc2Br)c(C)c1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.09319999814033508,
+          "library_occurence": 3171,
+          "template_code": 12413
+        }
+      },
+      {
+        "product": "Cc1ccc(Sc2ccccc2Br)c(C)c1",
+        "reactants": [
+          "Sc1ccccc1Br",
+          "Cc1ccc(I)c(C)c1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.9334999918937683,
+          "library_occurence": 290,
+          "template_code": 13117
+        }
+      }
+    ]
+  },
+  {
+    "rank": 7,
+    "reaction_count": 2,
+    "is_solved": true,
+    "contains_literature_BH_step": false,
+    "steps": [
+      {
+        "product": "Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+        "reactants": [
+          "ClCCNCCCl",
+          "Cc1ccc(Sc2ccccc2N)c(C)c1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.08619999885559082,
+          "library_occurence": 215,
+          "template_code": 25784
+        }
+      },
+      {
+        "product": "Cc1ccc(Sc2ccccc2N)c(C)c1",
+        "reactants": [
+          "Cc1ccc(S)c(C)c1",
+          "Nc1ccccc1I"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.1606999933719635,
+          "library_occurence": 290,
+          "template_code": 13117
+        }
+      }
+    ]
+  },
+  {
+    "rank": 8,
+    "reaction_count": 2,
+    "is_solved": true,
+    "contains_literature_BH_step": false,
+    "steps": [
+      {
+        "product": "Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+        "reactants": [
+          "ClCCNCCCl",
+          "Cc1ccc(Sc2ccccc2N)c(C)c1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.08619999885559082,
+          "library_occurence": 215,
+          "template_code": 25784
+        }
+      },
+      {
+        "product": "Cc1ccc(Sc2ccccc2N)c(C)c1",
+        "reactants": [
+          "Nc1ccccc1S",
+          "Cc1ccc(I)c(C)c1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.1606999933719635,
+          "library_occurence": 290,
+          "template_code": 13117
+        }
+      }
+    ]
+  },
+  {
+    "rank": 9,
+    "reaction_count": 2,
+    "is_solved": true,
+    "contains_literature_BH_step": false,
+    "steps": [
+      {
+        "product": "Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+        "reactants": [
+          "Sc1ccccc1N1CCNCC1",
+          "Cc1ccc(I)c(C)c1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.0632999986410141,
+          "library_occurence": 290,
+          "template_code": 13117
+        }
+      },
+      {
+        "product": "Sc1ccccc1N1CCNCC1",
+        "reactants": [
+          "Nc1ccccc1S",
+          "ClCCNCCCl"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.19660000503063202,
+          "library_occurence": 215,
+          "template_code": 25784
+        }
+      }
+    ]
+  },
+  {
+    "rank": 10,
+    "reaction_count": 2,
+    "is_solved": true,
+    "contains_literature_BH_step": false,
+    "steps": [
+      {
+        "product": "Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+        "reactants": [
+          "C1CNCCN1",
+          "Cc1ccc(Sc2ccccc2F)c(C)c1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.010300000198185444,
+          "library_occurence": 3981,
+          "template_code": 5315
+        }
+      },
+      {
+        "product": "Cc1ccc(Sc2ccccc2F)c(C)c1",
+        "reactants": [
+          "Cc1ccc(S)c(C)c1",
+          "Fc1ccccc1I"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.7965999841690063,
+          "library_occurence": 290,
+          "template_code": 13117
+        }
+      }
+    ]
+  },
+  {
+    "rank": 11,
+    "reaction_count": 2,
+    "is_solved": true,
+    "contains_literature_BH_step": false,
+    "steps": [
+      {
+        "product": "Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+        "reactants": [
+          "C1CNCCN1",
+          "Cc1ccc(Sc2ccccc2F)c(C)c1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.010300000198185444,
+          "library_occurence": 3981,
+          "template_code": 5315
+        }
+      },
+      {
+        "product": "Cc1ccc(Sc2ccccc2F)c(C)c1",
+        "reactants": [
+          "Fc1ccccc1S",
+          "Cc1ccc(Br)c(C)c1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.04490000009536743,
+          "library_occurence": 204,
+          "template_code": 18746
+        }
+      }
+    ]
+  },
+  {
+    "rank": 12,
+    "reaction_count": 2,
+    "is_solved": true,
+    "contains_literature_BH_step": false,
+    "steps": [
+      {
+        "product": "Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+        "reactants": [
+          "C1CNCCN1",
+          "Cc1ccc(Sc2ccccc2F)c(C)c1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.010300000198185444,
+          "library_occurence": 3981,
+          "template_code": 5315
+        }
+      },
+      {
+        "product": "Cc1ccc(Sc2ccccc2F)c(C)c1",
+        "reactants": [
+          "Fc1ccccc1S",
+          "Cc1ccc(I)c(C)c1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.7965999841690063,
+          "library_occurence": 290,
+          "template_code": 13117
+        }
+      }
+    ]
+  },
+  {
+    "rank": 13,
+    "reaction_count": 2,
+    "is_solved": true,
+    "contains_literature_BH_step": false,
+    "steps": [
+      {
+        "product": "Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+        "reactants": [
+          "C1CNCCN1",
+          "Cc1ccc(Sc2ccccc2F)c(C)c1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.010300000198185444,
+          "library_occurence": 3981,
+          "template_code": 5315
+        }
+      },
+      {
+        "product": "Cc1ccc(Sc2ccccc2F)c(C)c1",
+        "reactants": [
+          "Cc1ccc(S)c(C)c1",
+          "Fc1ccccc1Br"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.04490000009536743,
+          "library_occurence": 204,
+          "template_code": 18746
+        }
+      }
+    ]
+  },
+  {
+    "rank": 14,
+    "reaction_count": 2,
+    "is_solved": true,
+    "contains_literature_BH_step": false,
+    "steps": [
+      {
+        "product": "Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+        "reactants": [
+          "BrCCNCCBr",
+          "Cc1ccc(Sc2ccccc2N)c(C)c1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.00559999980032444,
+          "library_occurence": 12,
+          "template_code": 30561
+        }
+      },
+      {
+        "product": "Cc1ccc(Sc2ccccc2N)c(C)c1",
+        "reactants": [
+          "Cc1ccc(S)c(C)c1",
+          "Nc1ccccc1I"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.1606999933719635,
+          "library_occurence": 290,
+          "template_code": 13117
+        }
+      }
+    ]
+  },
+  {
+    "rank": 15,
+    "reaction_count": 2,
+    "is_solved": true,
+    "contains_literature_BH_step": false,
+    "steps": [
+      {
+        "product": "Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+        "reactants": [
+          "BrCCNCCBr",
+          "Cc1ccc(Sc2ccccc2N)c(C)c1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.00559999980032444,
+          "library_occurence": 12,
+          "template_code": 30561
+        }
+      },
+      {
+        "product": "Cc1ccc(Sc2ccccc2N)c(C)c1",
+        "reactants": [
+          "Nc1ccccc1S",
+          "Cc1ccc(I)c(C)c1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.1606999933719635,
+          "library_occurence": 290,
+          "template_code": 13117
+        }
+      }
+    ]
+  },
+  {
+    "rank": 16,
+    "reaction_count": 2,
+    "is_solved": true,
+    "contains_literature_BH_step": false,
+    "steps": [
+      {
+        "product": "Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+        "reactants": [
+          "C1CNCCN1",
+          "Cc1ccc(Sc2ccccc2Cl)c(C)c1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.004100000020116568,
+          "library_occurence": 990,
+          "template_code": 5256
+        }
+      },
+      {
+        "product": "Cc1ccc(Sc2ccccc2Cl)c(C)c1",
+        "reactants": [
+          "Sc1ccccc1Cl",
+          "Cc1ccc(I)c(C)c1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.7694000005722046,
+          "library_occurence": 290,
+          "template_code": 13117
+        }
+      }
+    ]
+  },
+  {
+    "rank": 17,
+    "reaction_count": 2,
+    "is_solved": true,
+    "contains_literature_BH_step": false,
+    "steps": [
+      {
+        "product": "Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+        "reactants": [
+          "C1CNCCN1",
+          "Cc1ccc(Sc2ccccc2Cl)c(C)c1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.004100000020116568,
+          "library_occurence": 990,
+          "template_code": 5256
+        }
+      },
+      {
+        "product": "Cc1ccc(Sc2ccccc2Cl)c(C)c1",
+        "reactants": [
+          "Fc1ccccc1Cl",
+          "Cc1ccc(S)c(C)c1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.05380000174045563,
+          "library_occurence": 358,
+          "template_code": 8316
+        }
+      }
+    ]
+  },
+  {
+    "rank": 18,
+    "reaction_count": 2,
+    "is_solved": true,
+    "contains_literature_BH_step": false,
+    "steps": [
+      {
+        "product": "Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+        "reactants": [
+          "C1CNCCN1",
+          "Cc1ccc(Sc2ccccc2Cl)c(C)c1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.004100000020116568,
+          "library_occurence": 990,
+          "template_code": 5256
+        }
+      },
+      {
+        "product": "Cc1ccc(Sc2ccccc2Cl)c(C)c1",
+        "reactants": [
+          "Cc1ccc(S)c(C)c1",
+          "Clc1ccccc1I"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.7694000005722046,
+          "library_occurence": 290,
+          "template_code": 13117
+        }
+      }
+    ]
+  },
+  {
+    "rank": 19,
+    "reaction_count": 2,
+    "is_solved": true,
+    "contains_literature_BH_step": false,
+    "steps": [
+      {
+        "product": "Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+        "reactants": [
+          "C1CNCCN1",
+          "Cc1ccc(Sc2ccccc2Cl)c(C)c1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.004100000020116568,
+          "library_occurence": 990,
+          "template_code": 5256
+        }
+      },
+      {
+        "product": "Cc1ccc(Sc2ccccc2Cl)c(C)c1",
+        "reactants": [
+          "Cc1ccc(F)c(C)c1",
+          "Sc1ccccc1Cl"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.05380000174045563,
+          "library_occurence": 358,
+          "template_code": 8316
+        }
+      }
+    ]
+  },
+  {
+    "rank": 20,
+    "reaction_count": 2,
+    "is_solved": true,
+    "contains_literature_BH_step": false,
+    "steps": [
+      {
+        "product": "Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+        "reactants": [
+          "Cc1ccc(F)c(C)c1",
+          "Sc1ccccc1N1CCNCC1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.0026000000070780516,
+          "library_occurence": 358,
+          "template_code": 8316
+        }
+      },
+      {
+        "product": "Sc1ccccc1N1CCNCC1",
+        "reactants": [
+          "Nc1ccccc1S",
+          "ClCCNCCCl"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.19660000503063202,
+          "library_occurence": 215,
+          "template_code": 25784
+        }
+      }
+    ]
+  },
+  {
+    "rank": 21,
+    "reaction_count": 2,
+    "is_solved": true,
+    "contains_literature_BH_step": false,
+    "steps": [
+      {
+        "product": "Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+        "reactants": [
+          "C1CNCCN1",
+          "Cc1ccc(Sc2ccccc2)c(C)c1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.0010999999940395355,
+          "library_occurence": 47,
+          "template_code": 22481
+        }
+      },
+      {
+        "product": "Cc1ccc(Sc2ccccc2)c(C)c1",
+        "reactants": [
+          "Cc1ccc(S)c(C)c1",
+          "Ic1ccccc1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.8324000239372253,
+          "library_occurence": 290,
+          "template_code": 13117
+        }
+      }
+    ]
+  },
+  {
+    "rank": 22,
+    "reaction_count": 2,
+    "is_solved": true,
+    "contains_literature_BH_step": false,
+    "steps": [
+      {
+        "product": "Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+        "reactants": [
+          "C1CNCCN1",
+          "Cc1ccc(Sc2ccccc2)c(C)c1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.0010999999940395355,
+          "library_occurence": 47,
+          "template_code": 22481
+        }
+      },
+      {
+        "product": "Cc1ccc(Sc2ccccc2)c(C)c1",
+        "reactants": [
+          "Nc1ccccc1",
+          "Cc1ccc(S)c(C)c1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.06270000338554382,
+          "library_occurence": 25,
+          "template_code": 42300
+        }
+      }
+    ]
+  },
+  {
+    "rank": 23,
+    "reaction_count": 2,
+    "is_solved": true,
+    "contains_literature_BH_step": false,
+    "steps": [
+      {
+        "product": "Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+        "reactants": [
+          "C1CNCCN1",
+          "Cc1ccc(Sc2ccccc2)c(C)c1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.0010999999940395355,
+          "library_occurence": 47,
+          "template_code": 22481
+        }
+      },
+      {
+        "product": "Cc1ccc(Sc2ccccc2)c(C)c1",
+        "reactants": [
+          "Sc1ccccc1",
+          "Cc1ccc(I)c(C)c1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.8324000239372253,
+          "library_occurence": 290,
+          "template_code": 13117
+        }
+      }
+    ]
+  },
+  {
+    "rank": 24,
+    "reaction_count": 2,
+    "is_solved": true,
+    "contains_literature_BH_step": false,
+    "steps": [
+      {
+        "product": "Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+        "reactants": [
+          "C1CNCCN1",
+          "Cc1ccc(Sc2ccccc2)c(C)c1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.0010999999940395355,
+          "library_occurence": 47,
+          "template_code": 22481
+        }
+      },
+      {
+        "product": "Cc1ccc(Sc2ccccc2)c(C)c1",
+        "reactants": [
+          "Sc1ccccc1",
+          "Cc1ccc(N)c(C)c1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.06270000338554382,
+          "library_occurence": 25,
+          "template_code": 42300
+        }
+      }
+    ]
+  },
+  {
+    "rank": 25,
+    "reaction_count": 2,
+    "is_solved": true,
+    "contains_literature_BH_step": false,
+    "steps": [
+      {
+        "product": "Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+        "reactants": [
+          "C1CNCCN1",
+          "Cc1ccc(Sc2ccccc2I)c(C)c1"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.000699999975040555,
+          "library_occurence": 560,
+          "template_code": 13811
+        }
+      },
+      {
+        "product": "Cc1ccc(Sc2ccccc2I)c(C)c1",
+        "reactants": [
+          "Cc1ccc(N)c(C)c1",
+          "Sc1ccccc1I"
+        ],
+        "metadata": {
+          "classification": "0.0 Unrecognized",
+          "policy_probability": 0.09870000183582306,
+          "library_occurence": 25,
+          "template_code": 42300
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "aspirin",
+    "name": "아스피린",
+    "smiles": "CC(=O)Oc1ccccc1C(=O)O",
+    "form": "neutral free acid",
+    "reason": "간단한 에스터 형성 분석 및 실행 기준 사례",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/2244",
+    "canonical_smiles": "CC(=O)Oc1ccccc1C(=O)O",
+    "formula": "C9H8O4",
+    "status": "success",
+    "route_count": 9,
+    "solved_count": 9,
+    "reaction_counts": [
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "elapsed_seconds": 46.27
+  },
+  {
+    "id": "benzocaine",
+    "name": "벤조카인",
+    "smiles": "CCOC(=O)c1ccc(N)cc1",
+    "form": "neutral free base",
+    "reason": "에스터와 아민 작용기, 에스터화와 환원 경로 비교 가능성",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/2337",
+    "canonical_smiles": "CCOC(=O)c1ccc(N)cc1",
+    "formula": "C9H11NO2",
+    "status": "success",
+    "route_count": 10,
+    "solved_count": 10,
+    "reaction_counts": [
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "elapsed_seconds": 30.88
+  },
+  {
+    "id": "lidocaine",
+    "name": "리도카인",
+    "smiles": "CCN(CC)CC(=O)Nc1c(C)cccc1C",
+    "form": "neutral free base",
+    "reason": "아마이드 형성과 치환 반응 및 입체장애 분석 가능성",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/3676",
+    "canonical_smiles": "CCN(CC)CC(=O)Nc1c(C)cccc1C",
+    "formula": "C14H22N2O",
+    "status": "success",
+    "route_count": 5,
+    "solved_count": 5,
+    "reaction_counts": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "elapsed_seconds": 51.45
+  }
+]

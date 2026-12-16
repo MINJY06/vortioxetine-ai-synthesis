@@ -1,0 +1,271 @@
+{
+  "target": {
+    "id": "lidocaine",
+    "name": "리도카인",
+    "smiles": "CCN(CC)CC(=O)Nc1c(C)cccc1C",
+    "form": "neutral free base",
+    "reason": "아마이드 형성과 치환 반응 및 입체장애 분석 가능성",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/3676"
+  },
+  "route_rank": 1,
+  "is_stock_connected": true,
+  "steps": [
+    {
+      "reactants": [
+        "CCNCC",
+        "Cc1cccc(C)c1NC(=O)CCl"
+      ],
+      "product": "CCN(CC)CC(=O)Nc1c(C)cccc1C",
+      "model_metadata": {
+        "template_hash": "f0c5bf5282c84f94a6c5c2ab052a7c8ba49e5008b67abf82ac6dabac2ea1ab48",
+        "classification": "0.0 Unrecognized",
+        "library_occurence": 1646,
+        "policy_probability": 0.4162999987602234,
+        "policy_probability_rank": 0,
+        "policy_name": "uspto",
+        "template_code": 39982,
+        "template": "[#7:3]-[C:2](=[O;D1;H0:4])-[CH2;D2;+0:1]-[N;H0;D3;+0:6](-[C:5])-[C:7]>>Cl-[CH2;D2;+0:1]-[C:2](-[#7:3])=[O;D1;H0:4].[C:5]-[NH;D2;+0:6]-[C:7]",
+        "mapped_reaction_smiles": "[CH3:1][CH2:2][N:3]([CH2:4][CH3:5])[CH2:6][C:7](=[O:8])[NH:9][c:10]1[c:11]([CH3:12])[cH:13][cH:14][cH:15][c:16]1[CH3:17]>>[CH2:6]([C:7](=[O:8])[NH:9][c:10]1[c:11]([CH3:12])[cH:13][cH:14][cH:15][c:16]1[CH3:17])[Cl:18].[CH3:1][CH2:2][NH:3][CH2:4][CH3:5]"
+      },
+      "id": "S01",
+      "reaction_smiles": "CCNCC.Cc1cccc(C)c1NC(=O)CCl>>CCN(CC)CC(=O)Nc1c(C)cccc1C",
+      "conditions": [
+        {
+          "rxn_smiles": "CCNCC.Cc1cccc(C)c1NC(=O)CCl>>CCN(CC)CC(=O)Nc1c(C)cccc1C",
+          "top-k": "top-1",
+          "catalyst1": "",
+          "solvent1": "CCO",
+          "solvent2": "",
+          "reagent1": "",
+          "reagent2": "",
+          "scores": "-2.3897"
+        },
+        {
+          "rxn_smiles": "",
+          "top-k": "top-2",
+          "catalyst1": "",
+          "solvent1": "CCOCC",
+          "solvent2": "",
+          "reagent1": "",
+          "reagent2": "",
+          "scores": "-2.4476"
+        },
+        {
+          "rxn_smiles": "",
+          "top-k": "top-3",
+          "catalyst1": "",
+          "solvent1": "CC#N",
+          "solvent2": "",
+          "reagent1": "O=C([O-])[O-].[K+].[K+]",
+          "reagent2": "",
+          "scores": "-3.2713"
+        },
+        {
+          "rxn_smiles": "",
+          "top-k": "top-4",
+          "catalyst1": "",
+          "solvent1": "CC#N",
+          "solvent2": "",
+          "reagent1": "",
+          "reagent2": "",
+          "scores": "-3.4993"
+        },
+        {
+          "rxn_smiles": "",
+          "top-k": "top-5",
+          "catalyst1": "",
+          "solvent1": "CCO",
+          "solvent2": "",
+          "reagent1": "Cl",
+          "reagent2": "",
+          "scores": "-3.8372"
+        },
+        {
+          "rxn_smiles": "",
+          "top-k": "top-6",
+          "catalyst1": "",
+          "solvent1": "CCO",
+          "solvent2": "",
+          "reagent1": "CCN(CC)CC",
+          "reagent2": "",
+          "scores": "-4.3565"
+        },
+        {
+          "rxn_smiles": "",
+          "top-k": "top-7",
+          "catalyst1": "",
+          "solvent1": "CCOCC",
+          "solvent2": "",
+          "reagent1": "Cl",
+          "reagent2": "",
+          "scores": "-4.3852"
+        },
+        {
+          "rxn_smiles": "",
+          "top-k": "top-8",
+          "catalyst1": "",
+          "solvent1": "CC#N",
+          "solvent2": "",
+          "reagent1": "CCN(CC)CC",
+          "reagent2": "",
+          "scores": "-4.8148"
+        },
+        {
+          "rxn_smiles": "",
+          "top-k": "top-9",
+          "catalyst1": "",
+          "solvent1": "CCOCC",
+          "solvent2": "",
+          "reagent1": "CCN(CC)CC",
+          "reagent2": "",
+          "scores": "-4.9561"
+        },
+        {
+          "rxn_smiles": "",
+          "top-k": "top-10",
+          "catalyst1": "CN(C)c1ccncc1",
+          "solvent1": "C1CCOC1",
+          "solvent2": "",
+          "reagent1": "",
+          "reagent2": "",
+          "scores": "-10.247"
+        },
+        {
+          "rxn_smiles": "",
+          "top-k": "top-11",
+          "catalyst1": "CN(C)c1ccncc1",
+          "solvent1": "CC#N",
+          "solvent2": "",
+          "reagent1": "",
+          "reagent2": "",
+          "scores": "-10.7104"
+        },
+        {
+          "rxn_smiles": "",
+          "top-k": "top-12",
+          "catalyst1": "CN(C)c1ccncc1",
+          "solvent1": "ClCCl",
+          "solvent2": "",
+          "reagent1": "",
+          "reagent2": "",
+          "scores": "-10.7381"
+        },
+        {
+          "rxn_smiles": "",
+          "top-k": "top-13",
+          "catalyst1": "CN(C)c1ccncc1",
+          "solvent1": "CC#N",
+          "solvent2": "",
+          "reagent1": "O=C([O-])[O-].[K+].[K+]",
+          "reagent2": "",
+          "scores": "-10.8636"
+        },
+        {
+          "rxn_smiles": "",
+          "top-k": "top-14",
+          "catalyst1": "CN(C)c1ccncc1",
+          "solvent1": "CC#N",
+          "solvent2": "",
+          "reagent1": "CCN(CC)CC",
+          "reagent2": "",
+          "scores": "-11.473"
+        },
+        {
+          "rxn_smiles": "",
+          "top-k": "top-15",
+          "catalyst1": "CN(C)c1ccncc1",
+          "solvent1": "C1CCOC1",
+          "solvent2": "",
+          "reagent1": "CCN(CC)CC",
+          "reagent2": "",
+          "scores": "-11.5903"
+        }
+      ],
+      "condition_status": "predicted",
+      "temperature": null,
+      "temperature_reason": "Parrot inference config uses use_temperature=false",
+      "yield": {
+        "reaction_smiles": "CCNCC.Cc1cccc(C)c1NC(=O)CCl>>CCN(CC)CC(=O)Nc1c(C)cccc1C",
+        "raw_prediction": -0.06106959655880928,
+        "yield_percent": null
+      },
+      "figure": "D:\\ai_organic_synthesis\\final-project\\results\\screen_20261118T034832150694Z\\lidocaine_figures\\S01.png"
+    }
+  ],
+  "raw_route_file": "D:\\ai_organic_synthesis\\final-project\\results\\screen_20261118T034832150694Z\\lidocaine_routes.json",
+  "model_manifest": {
+    "created_utc": "2026-11-18T03:48:32.252809+00:00",
+    "model": "AiZynthFinder",
+    "version": "4.4.1",
+    "commit": "21ff546d5f22331b078390a2f12dc04defc3f39c",
+    "settings": {
+      "iterations": 30,
+      "seconds": 90,
+      "seed": 42
+    },
+    "config_sha256": "39240a190a61de5e5cc130af2dfc75b65d418b6ae99cfd2a4f847d9d801cd958",
+    "stock": "zinc",
+    "expansion": "uspto",
+    "filter": "uspto",
+    "note": "Solved means stock-connected, not experimentally validated. Seed does not guarantee bitwise reproducibility."
+  },
+  "yield_scale_warning": "Training code uses (yield-mean)/std. Raw values are NOT fractions or percentages. Matching training statistics are required. Conditions omitted from input may affect applicability.",
+  "references": {
+    "target": "lidocaine free base",
+    "sources": [
+      {
+        "id": "P1",
+        "type": "primary_patent",
+        "title": "Alkyl glycinanilides",
+        "patent": "US2441498A",
+        "publication_date": "1948-05-11",
+        "url": "https://patents.google.com/patent/US2441498A/en",
+        "location": "Description, Example 1",
+        "verification": "HTML transcription inspected; OCR contains errors (including 2,8-xylidine), so scanned PDF verification is required before quoting exact precursor details."
+      },
+      {
+        "id": "D1",
+        "type": "structure_database",
+        "title": "PubChem CID 3676",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/3676",
+        "inchikey": "NNJVILVZKWQKPM-UHFFFAOYSA-N"
+      }
+    ],
+    "selection_reason": "국소마취제의 아마이드와 3차 아민 구조를 분석할 수 있고, AiZynthFinder가 예측한 chloroacetyl xylidide와 diethylamine의 반응을 원 특허 Example 1과 비교할 수 있다. 후보 탐색에서 5개의 재고 연결 경로가 생성되었으나 모두 1단계이므로 중간체 합성을 모델이 예측했다고 주장하지 않는다.",
+    "model_route": {
+      "screen_run": "screen_20261118T034832150694Z",
+      "rank": 1,
+      "reaction_smiles": "CCNCC.Cc1cccc(C)c1NC(=O)CCl>>CCN(CC)CC(=O)Nc1c(C)cccc1C",
+      "steps": 1
+    },
+    "literature_comparison": {
+      "source_id": "P1",
+      "model_matched_step": "chloroacetyl xylidide + diethylamine → lidocaine",
+      "literature_solvent": "dry benzene",
+      "literature_temperature": "reflux; no numeric reaction temperature quoted",
+      "literature_duration": "4–5 hours",
+      "literature_yield_text": "The yield approaches the theoretical amount.",
+      "literature_yield_percent": null,
+      "precursor_formation_yield_range_percent": [
+        70,
+        80
+      ],
+      "precursor_yield_scope": "Separate upstream chloroacetyl xylidide preparation, not the model-predicted final step",
+      "safety_note": "Historical benzene solvent is carcinogenic. Literature comparison is not a recommendation for an experimental procedure. Predicted alternatives require separate validation."
+    },
+    "interpretation": {
+      "label": "chemical interpretation, not model internal reasoning or experimental proof",
+      "reaction_type": "N-alkylation consistent with nucleophilic substitution",
+      "bond_changes": "Diethylamine nitrogen bonds to the carbon bearing chlorine in the chloroacetamide fragment; the C–Cl bond is broken. The pre-existing amide is retained.",
+      "mechanistic_limits": "A plausible SN2 interpretation does not establish actual kinetics or yield. Proton transfer and acid capture must be considered; omitted model reagents do not prove that no additives are needed.",
+      "intermediate_distinction": "Chloroacetyl xylidide is a starting material in the selected model route and an intermediate in the longer literature route. It is not a transient mechanistic intermediate."
+    }
+  },
+  "limitations": [
+    "Stock-connected route is not proof of synthetic feasibility.",
+    "Parrot scores are ranking scores, not yield or calibrated probability.",
+    "Blank predicted reagent slots do not prove that no additional reagents are needed.",
+    "Yield percentages are withheld pending inverse scaling verification.",
+    "One target cannot establish general model accuracy."
+  ]
+}

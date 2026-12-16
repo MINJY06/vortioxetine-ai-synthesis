@@ -1,0 +1,10 @@
+{
+  "source": "results/screen_20261215T073042872281Z/vortioxetine_route_analysis.json (rank 6)",
+  "why_rank6": "25개 경로 중 유일하게 문헌/특허 공정과 일치하는 경로. 2단계째가 Buchwald-Hartwig C-N 커플링.",
+  "steps": [
+    {"n": 1, "type": "C-S 결합 형성", "rxn": "Sc1ccccc1Br.Cc1ccc(I)c(C)c1>>Cc1ccc(Sc2ccccc2Br)c(C)c1",
+     "note": "2-브로모티오페놀 + 1-요오도-2,4-다이메틸벤젠. policy_prob 0.9335, 템플릿 문헌 290건"},
+    {"n": 2, "type": "C-N 커플링 (Buchwald-Hartwig)", "rxn": "C1CNCCN1.Cc1ccc(Sc2ccccc2Br)c(C)c1>>Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+     "note": "피페라진 + 아릴 브로마이드. policy_prob 0.0932, 템플릿 문헌 3171건(최다). 수율 모델 적용범위 밖으로 판정된 단계."}
+  ]
+}

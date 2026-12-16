@@ -1,0 +1,19 @@
+{
+  "created_utc": "2026-12-15T07:30:42.932161+00:00",
+  "model": "AiZynthFinder",
+  "version": "4.4.1",
+  "commit": "21ff546d5f22331b078390a2f12dc04defc3f39c",
+  "settings": {
+    "iterations": 100,
+    "seconds": 300,
+    "seed": 42,
+    "candidates": "inputs/candidates_vortioxetine.json"
+  },
+  "config_sha256": "39240a190a61de5e5cc130af2dfc75b65d418b6ae99cfd2a4f847d9d801cd958",
+  "stock": "zinc",
+  "expansion": "uspto",
+  "filter": "uspto",
+  "candidates_file": "inputs/candidates_vortioxetine.json",
+  "candidates_sha256": "87cdcd4104faf996967c071072a8b404e064cffc46ae454c47d945bc5b23b6a7",
+  "note": "Solved means stock-connected, not experimentally validated. Seed does not guarantee bitwise reproducibility."
+}

@@ -1,0 +1,27 @@
+{
+  "label": "OOD forced (vortioxetine)",
+  "model": "DRFP + XGBoost (buchwald-hartwig-xgb-model.json)",
+  "encoding": {
+    "n_folded_length": 2048,
+    "radius": 3,
+    "rings": true
+  },
+  "scale": "출력이 곧 수율 %(학습 타깃이 비표준화 Output). 역변환 불필요.",
+  "training_scope": "Dreher-Doyle FullCV_01 전체 3955건 (10% validation 분리)",
+  "leakage_warning": false,
+  "n": 3,
+  "predictions": [
+    {
+      "reaction_smiles": "Cc1ccc(Sc2ccccc2Br)c(C)c1.Cc1ccc(N)cc1.O=S(=O)([O][Pd]1[c]2ccccc2-c2ccccc2[NH2]~1)C(F)(F)F.COc1ccc(OC)c(P(C(C)(C)C)C(C)(C)C)c1-c1c(C(C)C)cc(C(C)C)cc1C(C)C.CCN=P(N=P(N(C)C)(N(C)C)N(C)C)(N(C)C)N(C)C.CCOC(=O)c1cnoc1>>Cc1ccc(Nc2ccccc2Sc2ccc(C)cc2C)cc1",
+      "yield_percent": 6.3046770095825195
+    },
+    {
+      "reaction_smiles": "CCc1ccc(I)cc1.C1CNCCN1.O=S(=O)([O][Pd]1[c]2ccccc2-c2ccccc2[NH2]~1)C(F)(F)F.COc1ccc(OC)c(P(C(C)(C)C)C(C)(C)C)c1-c1c(C(C)C)cc(C(C)C)cc1C(C)C.CCN=P(N=P(N(C)C)(N(C)C)N(C)C)(N(C)C)N(C)C.CCOC(=O)c1cnoc1>>CCc1ccc(N2CCNCC2)cc1",
+      "yield_percent": 9.846487998962402
+    },
+    {
+      "reaction_smiles": "Cc1ccc(Sc2ccccc2Br)c(C)c1.C1CNCCN1.O=S(=O)([O][Pd]1[c]2ccccc2-c2ccccc2[NH2]~1)C(F)(F)F.COc1ccc(OC)c(P(C(C)(C)C)C(C)(C)C)c1-c1c(C(C)C)cc(C(C)C)cc1C(C)C.CCN=P(N=P(N(C)C)(N(C)C)N(C)C)(N(C)C)N(C)C.CCOC(=O)c1cnoc1>>Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+      "yield_percent": 6.247645854949951
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "model": "rxn_yields USPTO gram checkpoint-19762-epoch-2",
+  "model_path": "/mnt/d/ai_organic_synthesis/final-project/external/rxn_yields/trained_models/uspto/uspto_gram_random_test_epochs_2_pretrained/checkpoint-19762-epoch-2",
+  "status": "raw_inference_only",
+  "scale": "standardized_training_label; inverse scaling not yet verified",
+  "limitation": "Training code uses (yield-mean)/std. Raw values are NOT fractions or percentages. Matching training statistics are required. Conditions omitted from input may affect applicability.",
+  "normalization_source": "external/rxn_yields/training_scripts/launch_uspto_training.py",
+  "predictions": [
+    {
+      "reaction_smiles": "CCOC(=O)c1ccc([N+](=O)[O-])cc1>>CCOC(=O)c1ccc(N)cc1",
+      "raw_prediction": 0.46616941690444946,
+      "yield_percent": null
+    },
+    {
+      "reaction_smiles": "CCNCC.Cc1cccc(C)c1NC(=O)CCl>>CCN(CC)CC(=O)Nc1c(C)cccc1C",
+      "raw_prediction": -0.06106959655880928,
+      "yield_percent": null
+    }
+  ]
+}

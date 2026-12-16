@@ -1,0 +1,67 @@
+{
+  "target": "보티옥세틴 (vortioxetine)",
+  "analysed_step": "rank-6 경로 2단계 C-N 커플링 (아릴 브로마이드 + 피페라진)",
+  "calibration_recovered": {
+    "sheet": "FullCV_01",
+    "split": 2768,
+    "n_train": 2767,
+    "n_test": 1188,
+    "train_mean": 32.70961316731369,
+    "train_std": 27.162499161167496,
+    "inverse_formula": "yield_percent = raw_prediction * train_std + train_mean",
+    "source": "external/rxn_yields/training_scripts/launch_buchwald_hartwig_training.py (L87-90)",
+    "note": "학습 시 labels=(yield-mean)/std. mean/std는 train 구간에서만 계산됨."
+  },
+  "in_domain": {
+    "YieldBERT_FullCV01": {
+      "n": 1188,
+      "r2": 0.9480965057647727,
+      "mae_percent_points": 4.251022218759943
+    },
+    "DRFP": {
+      "n": 100,
+      "r2": 0.9556578149127367,
+      "mae_percent_points": 3.047837803121325,
+      "caveat": "이 구간은 DRFP 배포 모델의 학습 데이터에 포함됨(split=3955). 공정 비교 불가."
+    }
+  },
+  "out_of_domain": [
+    {
+      "id": "ood_aryl_only",
+      "label": "아릴할라이드만 보티옥세틴 것으로 교체 (아민은 학습된 4-메틸아닐린)",
+      "yieldbert_fullcv01_percent": 2.0017354708701802,
+      "yieldbert_ensemble_mean": 2.9984648978746486,
+      "yieldbert_ensemble_stdev": 1.7170832926639499,
+      "drfp_percent": 6.3046770095825195
+    },
+    {
+      "id": "ood_amine_only",
+      "label": "아민만 피페라진으로 교체 (아릴할라이드는 학습 데이터 것)",
+      "yieldbert_fullcv01_percent": 17.914178106945137,
+      "yieldbert_ensemble_mean": 10.096254862690532,
+      "yieldbert_ensemble_stdev": 3.1777446515004506,
+      "drfp_percent": 9.846487998962402
+    },
+    {
+      "id": "ood_both",
+      "label": "둘 다 교체 = 보티옥세틴 실제 C-N 커플링 단계",
+      "yieldbert_fullcv01_percent": 8.48062776627214,
+      "yieldbert_ensemble_mean": 5.096401956616154,
+      "yieldbert_ensemble_stdev": 1.697455454990278,
+      "drfp_percent": 6.247645854949951
+    }
+  ],
+  "input_space_evidence": {
+    "primary_template_on_methylaniline": "CCc1ccc(Nc2ccc(C)cc2)cc1",
+    "primary_template_on_piperazine": null,
+    "secondary_template_on_piperazine": "CCc1ccc(N2CCNCC2)cc1"
+  },
+  "findings": [
+    "보정 상수 복원 성공: train mean/std 재계산으로 원시 출력을 %로 역변환했고, 적용범위 안 R²=0.948로 원 논문 수준이 재현되어 보정이 타당함이 확인됨.",
+    "입력 공간 증거: 원 저자의 정방향 템플릿이 피페라진에서 발화하지 않음(None). BH 데이터 생성 파이프라인으로 본 반응을 표현할 수 없음이 코드 수준에서 확인됨.",
+    "앙상블 불확실성은 적용범위 판정에 쓸 수 없음: 적용범위 밖 예측의 체크포인트 간 표준편차(1.70~3.18%p)가 적용범위 안 중앙값(1.83%p)과 같거나 더 작음. 10개 모델이 같은 분포로 학습되어 동일한 맹점을 공유하기 때문.",
+    "평균 회귀도 일어나지 않음: 적용범위 밖 예측이 모두 학습 평균(32.7%)보다 훨씬 낮은 2~18% 구간에 몰림. 즉 '낮은 수율'이라는 자신 있는 오답을 냄.",
+    "DRFP는 본 표적에 쓸 수 있는 범용 사전학습 모델이 배포되어 있지 않음(BH 전용 1종). 또한 배포 모델이 FullCV_01 전체로 학습되어 독립 검증셋이 남아 있지 않음."
+  ],
+  "conclusion": "두 수율 모델 모두 본 반응에 대해 수치를 산출하였으나 적용범위를 벗어나므로 예측 수율로 보고하지 않는다. 판정 근거는 출력이 아니라 입력 공간(학습 데이터 구성 및 입력 표현 가능성)에서 확보하였다."
+}

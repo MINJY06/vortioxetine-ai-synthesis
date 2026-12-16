@@ -1,0 +1,11 @@
+{
+  "sheet": "FullCV_01",
+  "split": 2768,
+  "n_train": 2767,
+  "n_test": 1188,
+  "train_mean": 32.70961316731369,
+  "train_std": 27.162499161167496,
+  "inverse_formula": "yield_percent = raw_prediction * train_std + train_mean",
+  "source": "external/rxn_yields/training_scripts/launch_buchwald_hartwig_training.py (L87-90)",
+  "note": "학습 시 labels=(yield-mean)/std. mean/std는 train 구간에서만 계산됨."
+}
