@@ -311,7 +311,7 @@ B의 소요 시간에는 과제 파일·스킬·근거를 스스로 찾아 읽�
 
 ## 최종 보고서
 
-`report/vortioxetine_20261217_10/report.docx` — **19쪽**, 11개 절, 그림 11장, 표 3개.
+`report/vortioxetine_20261217_11/report.docx` — **20쪽**, 11개 절, 그림 12장, 표 3개.
 직전 판은 `vortioxetine_20261216_09`이며, 본문은 같고 그림만 바뀌었다. 1·2단계를 한 장에 몰아 그리던 `fig_route_forward.png`를 빼고 단계마다 한 장씩(`fig_step1_panel.png`, `fig_step2_panel.png`) 넣었다.
 본문 서술은 전부 Solar Pro 4(`solar-pro4-260806`)가 작성했고 사람이 본문을 고치지 않았습니다.
 
@@ -337,7 +337,7 @@ B의 소요 시간에는 과제 파일·스킬·근거를 스스로 찾아 읽�
 검증은 `python skill/scripts/verify_report.py --report <폴더> --evidence <근거>`로 합니다.
 섹션 계약, 본문 숫자와 근거의 대조, 다른 약물 이름, 실행하지 않은 도구를 출처로 적었는지,
 그리고 Word로 센 실제 쪽수를 봅니다. 최종본 결과는
-`report/vortioxetine_20261217_10/verification.json`에 있고, 본문 숫자 328개가 전부
+`report/vortioxetine_20261217_11/verification.json`에 있고, 본문 숫자 328개가 전부
 근거 데이터 안에 있었습니다(차이는 반올림과 백분율 표기뿐).
 
 ---

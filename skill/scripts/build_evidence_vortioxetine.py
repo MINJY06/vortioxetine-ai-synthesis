@@ -298,7 +298,8 @@ def main():
         bonus["harness_comparison"] = jload(HARNESS / "comparison.json")
 
     figures = [
-        fig("", "보티옥세틴 구조", "selection", SCREEN / "vortioxetine_structure.png"),
+        fig("", "이 보고서가 만들려는 목표 물질, 보티옥세틴의 구조.", "summary",
+            SCREEN / "vortioxetine_structure.png"),
         fig("fig_route_tree.png", "AiZynthFinder rank 6 역합성 트리. 목표 물질에서 시작해 구입 가능한 출발물질까지 분해된다.", "route"),
         # 메모 8, 9: 두 단계를 한 장에 몰아 그리지 않고 단계마다 한 장씩 붙인다.
         # 강의 슬라이드 68 구성(구조식 한 줄 -> 번호 단계 -> 핵심/계산/역할)을 따른다.
@@ -324,6 +325,10 @@ def main():
             "아릴 쪽 질소(13번)는 화면에 전혀 드러나지 않는다. "
             "RDKit 로 계산한 노출 면적(아릴 쪽 0.00 A², 자유 쪽 17.17 A²)과 같은 결론이다.",
             "supplementary"),
+        fig("fig_yield_models.png",
+            "수율 모델을 어디까지 쓸 수 있는지. 왼쪽은 같은 모델을 적용범위 안과 밖에서 쓴 결과이고, "
+            "오른쪽은 피페라진 반응만 모은 같은 시험 집합에서 전용 모델과 평균값 찍기를 견준 것이다. "
+            "시험 집합이 다른 일반 USPTO 모델은 같은 축에 세우지 않았다.", "conditions_yield"),
         fig("fig_amine_scope.png", "수율 모델이 학습한 아민과 이번 반응의 아민 비교. 적용범위 판정의 근거.", "limitations"),
     ]
 

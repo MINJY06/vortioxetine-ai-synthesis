@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -26,15 +27,38 @@ MIN_BODY_CHARS = 8500
 # 위만 터주면 20쪽 제한을 넘긴다. 실제로 재 보니 본문 10,734자가 16쪽, 18,586자가 21쪽이었다.
 # 쪽수는 그림·표가 어디서 끊기느냐에 따라 달라지므로 이 값은 느슨한 가드일 뿐이고,
 # 20쪽 제한의 실제 판정은 verify_report.py 가 Word 로 세는 쪽수로 한다.
-MAX_BODY_CHARS = 16000
+MAX_BODY_CHARS = 14500   # 그림 12장 기준. 늘리면 20쪽을 넘는다
 MAX_REPAIRS = 2          # 형식이 어긋나면 Solar 에게 다시 맡기는 횟수
 
 SECTIONS = ["summary", "selection", "methods", "route", "conditions_yield", "mechanism", "supplementary", "literature", "limitations", "conclusion", "references"]
 
+# 아래는 보고서 초안에 사람이 직접 단 메모에서 나온 제약이다.
+# 프롬프트로만 적어 두면 모델이 흘려버리므로 검사기에서도 막는다.
+MAX_NUMBERS_PER_PARAGRAPH = 12   # 메모 12 "숫자가 너무 많아 이해가 안 된다"
+SECTION_PARAGRAPH_CAP = {
+    "summary": 3,       # 메모 2 "뒤에서 또 설명한다" - 요약은 결론만
+    "limitations": 5,   # 메모 19 "간단하게 핵심 요점만"
+    "methods": 6,       # 메모 4-7 "이런 건 참고문헌만" - 설정값 나열을 막는다
+}
+_HANGUL = re.compile(r"[\uac00-\ud7a3]")
+_LONG_HASH = re.compile(r"\b[0-9a-f]{16,}\b")
+_ISO_TIME = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}")
+_NUMBER = re.compile(r"(?<![A-Za-z0-9])-?\d+(?:,\d{3})*(?:\.\d+)?")
 
-def validate_report(value):
+
+def validate_report(value, content_rules=True):
+    """content_rules=False 는 --render-only 전용이다.
+
+    메모에서 나온 내용 규칙(제목 언어, 절별 문단 상한, 문단당 숫자 개수)은
+    Solar 가 새로 쓸 때 지켜야 하는 것이지, 예전에 이미 받아 둔 본문을
+    그림만 바꿔 다시 그릴 때까지 막을 이유는 없다. 구조 검사는 그대로 한다.
+    """
     if not isinstance(value, dict) or not isinstance(value.get("title"), str) or not value["title"].strip():
         raise ValueError("Missing report title")
+    # 메모 1: 제목은 영어로 쓴다.
+    if content_rules and _HANGUL.search(value["title"]):
+        raise ValueError("The report title must be written in English; got '%s'"
+                         % value["title"].strip())
     sections = value.get("sections")
     if not isinstance(sections, list) or len(sections) != len(SECTIONS):
         raise ValueError("Exactly %d required sections must be supplied" % len(SECTIONS))
@@ -61,15 +85,41 @@ def validate_report(value):
             raise ValueError(
                 "Section '%s' paragraph %d is only %d characters; each paragraph needs at least %d"
                 % (section["id"], thin[0] + 1, len(paragraphs[thin[0]].strip()), MIN_PARAGRAPH_CHARS))
+        # 메모 2, 19: 요약과 한계 절이 길어지면 뒤 절과 같은 말을 또 한다.
+        cap = SECTION_PARAGRAPH_CAP.get(section["id"]) if content_rules else None
+        if cap is not None and len(paragraphs) > cap:
+            raise ValueError(
+                "Section '%s' has %d paragraphs but may use at most %d; keep it to the "
+                "conclusions and let the later sections carry the detail"
+                % (section["id"], len(paragraphs), cap))
+        for i, para in enumerate(paragraphs):
+            # 메모 12: 한 문단에 숫자를 몰아 넣으면 읽는 사람이 따라가지 못한다.
+            count = len(_NUMBER.findall(para))
+            if content_rules and count > MAX_NUMBERS_PER_PARAGRAPH:
+                raise ValueError(
+                    "Section '%s' paragraph %d lists %d numbers but may use at most %d; "
+                    "state the trend and the verdict, and point at the table or figure "
+                    "for the rest" % (section["id"], i + 1, count, MAX_NUMBERS_PER_PARAGRAPH))
+            # 메모 4-7: 해시와 실행 시각은 본문이 아니라 참고문헌 절에 둔다.
+            if content_rules and section["id"] != "references":
+                bad = _LONG_HASH.search(para) or _ISO_TIME.search(para)
+                if bad:
+                    raise ValueError(
+                        "Section '%s' paragraph %d quotes the run record '%s'; hashes and "
+                        "timestamps belong in the references section, not the body"
+                        % (section["id"], i + 1, bad.group(0)))
     body = sum(len(p.strip()) for s in sections for p in s["paragraphs"])
-    if body < MIN_BODY_CHARS:
-        raise ValueError(
-            "The whole report is only %d characters; it needs at least %d"
-            % (body, MIN_BODY_CHARS))
-    if body > MAX_BODY_CHARS:
-        raise ValueError(
-            "The whole report is %d characters; the 20-page limit needs at most %d"
-            % (body, MAX_BODY_CHARS))
+    # 본문 길이도 Solar 가 새로 쓸 때의 목표치다. 이미 받아 둔 본문을 다시 그릴 때는
+    # 길이로 막지 않고, 렌더링 뒤에 실제 쪽수를 세어 확인한다.
+    if content_rules:
+        if body < MIN_BODY_CHARS:
+            raise ValueError(
+                "The whole report is only %d characters; it needs at least %d"
+                % (body, MIN_BODY_CHARS))
+        if body > MAX_BODY_CHARS:
+            raise ValueError(
+                "The whole report is %d characters; the 20-page limit needs at most %d"
+                % (body, MAX_BODY_CHARS))
     return value
 
 
@@ -80,7 +130,7 @@ def _add_figure(doc, item):
         w, h = im.size
     # 쪽을 통째로 잡아먹지 않도록 세로를 제한한다. 그림 하나가 한 쪽을 넘기면
     # 앞 문단이 밀려 빈 공간이 크게 생긴다.
-    max_w, max_h = 4.9, 3.7   # 그림 11장 기준으로 19쪽이 되게 재 본 값          # inch, A4 본문 영역
+    max_w, max_h = 4.9, 3.7   # 그림 12장을 넣고 읽을 수 있는 크기로 재 본 값          # inch, A4 본문 영역
     width = max_w if (h / w) * max_w <= max_h else max_h * w / h
     doc.add_picture(item["file"], width=Inches(width))
     pic = doc.paragraphs[-1]
@@ -242,7 +292,8 @@ def main():
     if args.render_only:
         # 서식만 손볼 때 쓴다. 본문은 그대로 두고 docx 만 다시 그린다.
         report = validate_report(json.loads(
-            (args.output_dir / "report.json").read_text(encoding="utf-8")))
+            (args.output_dir / "report.json").read_text(encoding="utf-8")),
+            content_rules=False)
         render_docx(report, evidence, args.output_dir / "report.docx")
         print("DOCX re-rendered from the existing report.json; Solar was not called.")
         return
@@ -269,8 +320,29 @@ def main():
         "7. 본문 전체는 {bc}자 이상 {bx}자 이하다. 보고서는 20쪽을 넘을 수 없다. "
         "근거 데이터에 있는 수치와 판정 근거를 충분히 인용하되 그 범위 안에서 쓴다.\n"
         "8. 긴 해시값, 파일 경로, 설정값을 본문에 나열하지 않는다. 필요하면 어느 파일에 있는지만 적는다.\n"
+        "\n읽는 사람이 초안에 직접 단 메모다. 아래를 지켜야 통과한다:\n"
+        "9. title 은 영어로 쓴다. 본문은 한국어다.\n"
+        "10. summary 는 문단 {sum_}개 이하다. 결론만 적고, 근거와 과정은 뒤 절에 맡긴다. "
+        "뒤 절에서 다시 설명할 내용을 요약에 미리 풀어 쓰지 않는다.\n"
+        "11. methods 는 문단 {met}개 이하다. 도구 이름과 '무엇을 왜 그렇게 돌렸는가'만 쓴다. "
+        "버전 번호, 설정값, 실행 시각, 커밋 해시는 본문에 쓰지 말고 references 절로 넘긴다. "
+        "Synthex 가 실패한 일은 왜 실패했는지 한 문장으로만 적고 길게 늘리지 않는다. 실패를 숨기지는 않는다.\n"
+        "12. 한 문단에 숫자를 {num}개 넘게 넣지 않는다. 숫자를 늘어놓는 대신 '무엇이 어느 쪽으로 "
+        "얼마나 달라졌고 그래서 어떻게 판정했는지'를 문장으로 쓰고, 나머지 수치는 표와 그림이 "
+        "맡는다고 적는다. 특히 조건과 수율 절에서 그렇다.\n"
+        "13. conditions_yield 에서 조건은 시약을 나열하기만 하지 말고 '어느 모델이 몇 위로 내놓았고 "
+        "왜 그 조건인가'를 단계마다 한 덩어리씩 나눠 쓴다. 1단계와 2단계를 한 문단에 섞지 않는다.\n"
+        "14. mechanism 은 결합 중심으로 쓴다. 단계마다 '어느 원자가 전자쌍을 내주고, 어느 원자가 받고, "
+        "무엇이 이탈기로 떠나고, 어떤 결합이 새로 생겼는가' 순서로 적는다. 색 이름이 아니라 원자와 "
+        "결합 이름으로 쓴다.\n"
+        "15. supplementary 의 HOMO/LUMO 와 EPI Suite 는 용어를 먼저 쉬운 말로 풀고 나서 숫자를 댄다. "
+        "예를 들어 LUMO 는 '전자를 받아들이는 자리'라고 먼저 밝힌 뒤 그 자리가 어디인지 말한다. "
+        "끓는점 비교는 '반응 온도가 용매 끓는점보다 높으면 그 조건은 현실성이 없다'는 판정으로 이어 쓴다.\n"
+        "16. limitations 는 문단 {lim}개 이하다. 무엇이 한계인지 핵심만 적고 같은 말을 되풀이하지 않는다.\n"
     ).format(n=len(SECTIONS), lo=MIN_PARAGRAPHS, hi=MAX_PARAGRAPHS,
-             pc=MIN_PARAGRAPH_CHARS, bc=MIN_BODY_CHARS, bx=MAX_BODY_CHARS)
+             pc=MIN_PARAGRAPH_CHARS, bc=MIN_BODY_CHARS, bx=MAX_BODY_CHARS,
+             num=MAX_NUMBERS_PER_PARAGRAPH, sum_=SECTION_PARAGRAPH_CAP["summary"],
+             met=SECTION_PARAGRAPH_CAP["methods"], lim=SECTION_PARAGRAPH_CAP["limitations"])
     prompt = rules + json.dumps(schema, ensure_ascii=False) + "\n근거 데이터:\n" + evidence_text
 
     manifest = {"started_utc": datetime.now(timezone.utc).isoformat(), "requested_model": "solar-pro4", "skill_sha256": hashlib.sha256(skill.encode()).hexdigest(), "evidence_sha256": hashlib.sha256(evidence_text.encode()).hexdigest(), "status": "requesting", "page_count_verified": False, "layout_verified": False}
