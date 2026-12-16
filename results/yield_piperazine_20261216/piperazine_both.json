@@ -1,0 +1,35 @@
+{
+ "question": "수율 모델의 적용범위를 피페라진으로 좁히면 정확해지는가",
+ "method": "USPTO both 수율 데이터에서 피페라진 포함 반응만 추출, 원 데이터의 train/test 분할 유지, DRFP(2048) + XGBoost",
+ "n_total": 6032,
+ "n_train": 4821,
+ "n_test": 1211,
+ "piperazine_specific_model": {
+  "r2": 0.1653602216879052,
+  "mae_percentage_points": 19.31428710183591,
+  "off_by_over_20pp_percent": 42.93971924029727
+ },
+ "baseline_predict_train_mean": {
+  "r2": -0.00015901846958499277,
+  "mae_percentage_points": 21.687141177480747,
+  "off_by_over_20pp_percent": 52.353426919900905
+ },
+ "general_uspto_model": {
+  "r2": 0.10481049452309366,
+  "mae_percentage_points": 15.848900015439126,
+  "off_by_over_20pp_percent": 32.266666666666666,
+  "source": "results/yield_uspto_20261216/uspto_gram_validation.json"
+ },
+ "interpretation": {
+  "verdict": "피페라진으로 범위를 좁혀도 쓸 수 없다",
+  "same_test_set_comparison": {
+   "note": "전용 모델과 평균값 예측은 같은 test 집합에서 잰 값이므로 직접 비교할 수 있다.",
+   "r2": "0.1654 vs -0.0002",
+   "mae_gain_over_guessing_mean_pp": 2.37,
+   "meaning": "학습으로 얻은 이득이 평균값을 찍는 것보다 MAE 기준 2.37 %p 뿐이다."
+  },
+  "cross_test_set_caveat": "일반 USPTO 모델의 R² 0.105 와 전용 모델의 R² 0.165 는 test 집합이 달라 직접 비교할 수 없다. R² 는 그 집합의 분산 대비 값이기 때문이다. 절대 오차로 보면 전용 모델이 19.31 %p 로 일반 모델의 15.85 %p 보다 오히려 크다.",
+  "why": "한계는 모델 구조나 적용범위가 아니라 라벨이다. 특허에 적힌 수율은 규모·정제·측정법이 제각각이라 같은 반응도 값이 흩어진다. 데이터를 좁혀도 그 흩어짐은 줄지 않는다.",
+  "conclusion": "평균 오차 19.3 %p 는 단일 반응의 수율로 쓸 수 없다. 수율을 쓰려면 Dreher-Doyle 처럼 조건을 통제해 측정한 피페라진 아릴화 데이터가 필요하며, 그런 데이터는 공개되어 있지 않다."
+ }
+}
