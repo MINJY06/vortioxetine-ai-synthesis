@@ -80,7 +80,7 @@ def _add_figure(doc, item):
         w, h = im.size
     # 쪽을 통째로 잡아먹지 않도록 세로를 제한한다. 그림 하나가 한 쪽을 넘기면
     # 앞 문단이 밀려 빈 공간이 크게 생긴다.
-    max_w, max_h = 5.1, 4.0   # 20쪽 제한에 2쪽 여유를 두고 재 본 값          # inch, A4 본문 영역
+    max_w, max_h = 4.9, 3.7   # 그림 11장 기준으로 19쪽이 되게 재 본 값          # inch, A4 본문 영역
     width = max_w if (h / w) * max_w <= max_h else max_h * w / h
     doc.add_picture(item["file"], width=Inches(width))
     pic = doc.paragraphs[-1]
