@@ -1,0 +1,46 @@
+{
+ "checkpoint": "external/rxn_yields/trained_models/uspto/uspto_gram_random_test_epochs_2_pretrained/checkpoint-19762-epoch-2",
+ "shipped_eval_r2": 0.11658362440393955,
+ "calibration": {
+  "train_mean": 73.189268474787,
+  "train_std": 20.946128682168403,
+  "n_train": 158095,
+  "formula": "yield_percent = raw * std + mean"
+ },
+ "test_performance": {
+  "n": 1500,
+  "r2": 0.10481049452309366,
+  "mae_percentage_points": 15.848900015439126,
+  "off_by_over_20pp_percent": 32.266666666666666
+ },
+ "targets": [
+  {
+   "label": "2단계 C-N, ASKCOS 1위 조건 전체",
+   "reaction_smiles": "C1CNCCN1.Cc1ccc(Sc2ccccc2Br)c(C)c1.CC(C)(C)[O-].[Na+].Cc1ccccc1.C1=CC=C(P(C2=CC=CC=C2)C2=C(C3=C(P(C4=CC=CC=C4)C4=CC=CC=C4)C=CC4=C3C=CC=C4)C3=C(C=CC=C3)C=C2)C=C1.O=C(C=Cc1ccccc1)C=Cc1ccccc1.[Pd]>>Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+   "raw": -0.6680973768234253,
+   "yield_percent": 59.19521484762438,
+   "ground_truth": null
+  },
+  {
+   "label": "2단계 C-N, 반응물만 (조건 없음)",
+   "reaction_smiles": "C1CNCCN1.Cc1ccc(Sc2ccccc2Br)c(C)c1>>Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+   "raw": -0.23351888358592987,
+   "yield_percent": 68.2979518894798,
+   "ground_truth": null
+  },
+  {
+   "label": "1단계 C-S, ASKCOS 1위 조건",
+   "reaction_smiles": "Sc1ccccc1Br.Cc1ccc(I)c(C)c1.[K+].[OH-].[Cu]>>Cc1ccc(Sc2ccccc2Br)c(C)c1",
+   "raw": 0.27234193682670593,
+   "yield_percent": 78.89377772911016,
+   "ground_truth": null
+  },
+  {
+   "label": "대조군: USPTO test에 있는 유사 반응 (피페라진 + 아릴 브로마이드)",
+   "reaction_smiles": "C1CNCCN1.CC(C)(C)[O-].[Na+].CC(C)(C)c1ccc(Br)cc1.Cc1ccccc1.Cc1ccccc1P(c1ccccc1C)c1ccccc1C.Cc1ccccc1P(c1ccccc1C)c1ccccc1C.[Cl-].[Cl-].[Pd+2]>>CC(C)(C)c1ccc(N2CCNCC2)cc1",
+   "raw": -0.4049682021141052,
+   "yield_percent": 64.70675240111856,
+   "ground_truth": 48.1
+  }
+ ]
+}
