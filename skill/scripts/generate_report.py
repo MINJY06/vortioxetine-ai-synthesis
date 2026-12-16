@@ -130,8 +130,13 @@ def _add_figure(doc, item):
         w, h = im.size
     # 쪽을 통째로 잡아먹지 않도록 세로를 제한한다. 그림 하나가 한 쪽을 넘기면
     # 앞 문단이 밀려 빈 공간이 크게 생긴다.
-    max_w, max_h = 4.9, 3.7   # 그림 12장을 넣고 읽을 수 있는 크기로 재 본 값          # inch, A4 본문 영역
-    width = max_w if (h / w) * max_w <= max_h else max_h * w / h
+    max_w, max_h = 6.0, 7.0   # 본문 폭. 그림을 이 폭에 맞춰 그리므로 줄이지 않는다
+    # 작은 그림을 본문 폭까지 늘이면 흐려진다. 150 dpi 아래로는 키우지 않는다.
+    # (DS 화면 캡처처럼 화소 수가 적은 그림이 여기 해당한다)
+    natural_w = w / 150.0
+    width = min(max_w, max(natural_w, 2.2))
+    if (h / w) * width > max_h:
+        width = max_h * w / h
     doc.add_picture(item["file"], width=Inches(width))
     pic = doc.paragraphs[-1]
     pic.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -159,6 +164,48 @@ def _conditions_table(doc, evidence):
         for cell, text in zip(table.add_row().cells, values):
             cell.text = text
             cell.paragraphs[0].runs[0].font.size = Pt(8.5)
+
+
+def _route_steps_table(doc, evidence):
+    """강의 슬라이드 84 '최종 과제 예시' 와 같은 네 칸 표.
+
+    경로 단계 / 새 결합 / 화살표: 출발 -> 도착 / 시약·촉매·용매의 역할.
+    내용은 근거 파일의 단계 정보와 메커니즘 설명에서 가져온다.
+    """
+    head = ["경로 단계", "새 결합", "화살표: 출발 \u2192 도착", "시약 \u00b7 촉매 \u00b7 용매의 역할"]
+    table = doc.add_table(rows=1, cols=len(head))
+    table.style = "Table Grid"
+    for cell, label in zip(table.rows[0].cells, head):
+        cell.text = label
+        cell.paragraphs[0].runs[0].bold = True
+
+    arrows = {
+        "S01": "\u2460 OH⁻ \u2192 S\u2013H 의 H  "
+               "\u2461 ArS⁻ \u2192 C\u2013I 탄소, C\u2013I \u2192 I⁻",
+        "S02": "\u2460 Pd(0) \u2192 C\u2013Br 산화적 첨가  "
+               "\u2461 N \u2192 Pd 배위, NaOtBu \u2192 N\u2013H 의 H  "
+               "\u2462 Ar\u2013N 환원적 제거",
+    }
+    bonds = {"S01": "C\u2013S", "S02": "C\u2013N"}
+    roles = {
+        "S01": "Cu(I) 촉매 \u00b7 KOH 염기(S\u2013H 의 H 제거) \u00b7 DMF 비양성자성 극성 용매",
+        "S02": "Pd(dba)\u2082 촉매 \u00b7 비스포스핀 리간드(수율을 크게 좌우) \u00b7 "
+               "NaOtBu 염기(N\u2013H 의 H 제거) \u00b7 톨루엔",
+    }
+    for step in evidence["steps"]:
+        sid = step["id"]
+        a = step["askcos_top1"]
+        role = roles.get(sid, ", ".join(a["agents"]))
+        role += "  \u00b7  %s \u2103 (ASKCOS 1위 예측)" % a["temperature_c"]
+        values = ["%s  %s" % (sid, step["type"]), bonds.get(sid, "\u2014"),
+                  arrows.get(sid, "\u2014"), role]
+        for cell, text in zip(table.add_row().cells, values):
+            cell.text = text
+    _shrink_table(table, size=8.0)
+    note = doc.add_paragraph(
+        "표 형식은 강의 자료 '최종 과제 예시'의 네 칸(경로 단계 / 새 결합 / 화살표 / 역할)을 따랐다. "
+        "온도는 ASKCOS 예측값이므로 예측임을 밝혀 적었다.")
+    note.runs[0].font.size = Pt(8.5)
 
 
 def _yield_models_table(doc, evidence):
@@ -190,6 +237,11 @@ def render_docx(report, evidence, path):
     style = doc.styles["Normal"]
     style.font.name = "Malgun Gothic"
     style.font.size = Pt(10)
+    # 20쪽 제한을 지키려고 줄간격과 문단 간격을 조인다. 글자 크기는 그대로다.
+    # 본문 글(Solar 가 쓴 문장)은 한 글자도 건드리지 않는다.
+    style.paragraph_format.line_spacing = 1.0
+    style.paragraph_format.space_after = Pt(4)
+    style.paragraph_format.space_before = Pt(0)
     doc.add_heading(report["title"], 0)
     figures = evidence.get("figures", [])
     for section in report["sections"]:
@@ -200,6 +252,9 @@ def render_docx(report, evidence, path):
         head.paragraph_format.page_break_before = False
         for paragraph in section["paragraphs"]:
             doc.add_paragraph(paragraph)
+        if section["id"] == "route":
+            _route_steps_table(doc, evidence)
+            doc.add_paragraph()
         if section["id"] == "conditions_yield":
             _conditions_table(doc, evidence)
             doc.add_paragraph()

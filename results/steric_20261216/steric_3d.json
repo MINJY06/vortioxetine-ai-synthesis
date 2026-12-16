@@ -35,7 +35,7 @@
   }
  ],
  "figure": "figures/fig_steric_3d.png",
- "tool_note": "Discovery Studio Visualizer 2025 는 설치되어 있으나 GUI 전용이고 자동 실행용 COM 클래스가 등록되어 있지 않아 스크립트로 돌리지 못했다. 보고서의 CPK 그림은 RDKit 좌표를 직접 투영해 그린 것이며 Discovery Studio 출력이 아니다. DS 로 같은 것을 보려면 results/ds_20261216/vortioxetine_3d.mol 을 열고 우클릭 -> Display Style -> CPK -> Apply 를 누른다.",
+ "tool_note": "Discovery Studio Visualizer 2025 는 설치되어 있으나 GUI 전용이고 자동 실행용 COM 클래스가 등록되어 있지 않아 스크립트로 돌리지 못했다. 보고서의 CPK 그림은 RDKit 좌표를 직접 투영해 그린 것이며 Discovery Studio 출력이 아니다. Discovery Studio 화면은 사람이 직접 띄워 따로 캡처했고 figures/fig_ds_cpk.png 에 있다. DS 로 같은 것을 보려면 results/ds_20261216/vortioxetine_3d.mol 을 열고 우클릭 -> Display Style -> CPK -> Apply 를 누른다.",
  "ds_input_file": "results/ds_20261216/vortioxetine_3d.mol",
  "ds_atom_numbers_1_based": {
   "N_aryl": 13,

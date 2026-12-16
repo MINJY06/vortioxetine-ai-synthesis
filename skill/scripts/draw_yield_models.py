@@ -40,20 +40,21 @@ GREY = "#5a5a5a"
 def panel(ax, title, subtitle, bars, ymax):
     """bars: [(이름, MAE, R2, 색)]"""
     xs = range(len(bars))
-    ax.bar(xs, [b[1] for b in bars], width=0.52,
+    ax.bar(xs, [b[1] for b in bars], width=0.46,
            color=[b[3] for b in bars], edgecolor="none", zorder=3)
     for x, (name, mae, r2, _c) in zip(xs, bars):
         ax.text(x, mae + ymax * 0.030, "%.2f %%p" % mae, ha="center", va="bottom",
-                fontsize=13, fontweight="bold", color=INK)
+                fontsize=7.4, fontweight="bold", color=INK)
         ax.text(x, mae + ymax * 0.105, "R$^2$ %.3f" % r2, ha="center", va="bottom",
-                fontsize=11, color=GREY)
+                fontsize=6.4, color=GREY)
     ax.set_xticks(list(xs))
-    ax.set_xticklabels([b[0] for b in bars], fontsize=12)
+    ax.set_xticklabels([b[0] for b in bars], fontsize=6.6)
     ax.set_ylim(0, ymax)
-    ax.set_ylabel("평균 절대 오차 MAE (%p)", fontsize=12)
-    ax.set_title(title, fontsize=14.5, fontweight="bold", color=INK, pad=22)
+    ax.set_ylabel("평균 절대 오차 MAE (%p)", fontsize=6.8)
+    ax.tick_params(labelsize=6.4)
+    ax.set_title(title, fontsize=8.2, fontweight="bold", color=INK, pad=14)
     ax.text(0.5, 1.012, subtitle, transform=ax.transAxes, ha="center", va="bottom",
-            fontsize=11, color=GREY)
+            fontsize=6.5, color=GREY)
     ax.grid(axis="y", color="#e3e8ec", lw=1.0, zorder=0)
     ax.set_axisbelow(True)
     for side in ("top", "right"):
@@ -79,7 +80,7 @@ def main():
     spec = a3["specialist"]
     base = a3["baseline_mean"]
 
-    fig, axes = plt.subplots(1, 2, figsize=(12.4, 7.0), dpi=170)
+    fig, axes = plt.subplots(1, 2, figsize=(6.0, 4.35), dpi=300)
     fig.patch.set_facecolor("white")
 
     panel(axes[0],
@@ -100,24 +101,24 @@ def main():
             base["r2"], PLAIN)],
           ymax=30.0)
 
-    fig.suptitle("수율 모델은 어디까지 쓸 수 있는가", fontsize=18.5,
-                 fontweight="bold", color=INK, y=0.985)
+    fig.suptitle("수율 모델은 어디까지 쓸 수 있는가", fontsize=11,
+                 fontweight="bold", color=INK, y=0.980)
 
     gain = a3["gain_over_guessing_mean_pp"]
-    fig.text(0.5, 0.072,
-             "왼쪽: 적용범위 안에서는 평균 %.2f %%p 로 정확하지만, 범위를 벗어나면 "
+    fig.text(0.5, 0.098,
+             "왼쪽  적용범위 안에서는 평균 %.2f %%p 로 정확하지만, 범위를 벗어나면\n"
              "R$^2$ 가 음수가 되어 평균값을 찍는 것보다 못하다.\n"
-             "오른쪽: 피페라진 반응 %s건을 모아 전용 모델을 학습시켜도 평균값 찍기보다 "
-             "MAE 가 %.2f %%p 나은 데 그친다. 범위를 좁히는 방향으로는 풀리지 않는다.\n"
-             "일반 USPTO 모델(MAE %.2f %%p, 시험 %d건)은 시험 집합이 달라 같은 축에 "
-             "세우지 않았다." % (ind["mae_percentage_points"], format(a3["n_reactions"], ","),
-                              gain, a2["test_performance"]["mae_percentage_points"],
-                              a2["test_performance"]["n"]),
-             ha="center", va="center", fontsize=11.2, color=INK, linespacing=1.75)
+             "오른쪽  피페라진 반응 %s건을 모아 전용 모델을 학습시켜도\n"
+             "평균값 찍기보다 MAE 가 %.2f %%p 나은 데 그친다. 범위를 좁혀도 풀리지 않는다.\n"
+             "일반 USPTO 모델(MAE %.2f %%p, 시험 %s건)은 시험 집합이 달라 같은 축에 세우지 않았다."
+             % (ind["mae_percentage_points"], format(a3["n_reactions"], ","),
+                gain, a2["test_performance"]["mae_percentage_points"],
+                format(a2["test_performance"]["n"], ",")),
+             ha="center", va="center", fontsize=6.4, color=INK, linespacing=1.7)
 
-    fig.subplots_adjust(left=0.085, right=0.975, top=0.855, bottom=0.265, wspace=0.26)
+    fig.subplots_adjust(left=0.105, right=0.980, top=0.850, bottom=0.350, wspace=0.30)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(args.output, dpi=170, facecolor="white")
+    fig.savefig(args.output, dpi=300, facecolor="white")
     plt.close(fig)
     print("저장:", args.output.relative_to(ROOT))
 

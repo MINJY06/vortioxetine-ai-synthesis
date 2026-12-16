@@ -306,11 +306,9 @@ def main():
         fig("fig_step1_panel.png",
             "1단계 C-S 결합 형성. 반응물, 예측 조건, 생성물을 한 줄로 보이고 그 아래에 단계와 설명을 적었다. "
             "색은 작용기 종류가 아니라 반응에서의 역할을 뜻한다 (파랑 = 전자쌍을 주는 원자, 빨강 = 받는 원자, "
-            "노랑 = 이탈기, 청록 = 새로 생긴 결합).", "route"),
+            "노랑 = 이탈기, 민트 = 새로 생긴 결합).", "mechanism"),
         fig("fig_step2_panel.png",
-            "2단계 C-N 결합 형성(Buchwald-Hartwig). 같은 형식이며 보라는 두 번째로 생기는 새 결합이다.", "route"),
-        fig("fig_mech_step1_CS.png", "1단계 C-S 결합 형성 메커니즘. 전자 이동 화살표와 PM7 계산 전하를 함께 표시했다.", "mechanism"),
-        fig("fig_mech_step2_CN.png", "2단계 C-N 커플링(Buchwald-Hartwig) 메커니즘.", "mechanism"),
+            "2단계 C-N 결합 형성(Buchwald-Hartwig). 같은 형식이며 보라는 두 번째로 생기는 새 결합이다.", "mechanism"),
         fig("fig_electron_sites.png", "어느 원자가 전자를 내놓는지 PM7 계산 전하로 표시한 그림.", "mechanism"),
         fig("fig_frontier_homo_lumo.png",
             "MOPAC PM7 로 계산한 HOMO/LUMO 자리. 왼쪽이 전자를 내주는 궤도, 오른쪽이 받는 궤도이며 간격이 좁을수록 전자가 넘어가기 쉽다.",

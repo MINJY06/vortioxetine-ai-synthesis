@@ -29,26 +29,26 @@ PANELS = [
      ["N이 포화고리 안에 있음", "NH (수소 1개) x 2개", "지방족 2차 아민"], "#c62828"),
 ]
 
-fig, axes = plt.subplots(1, 2, figsize=(11, 5.6))
+fig, axes = plt.subplots(1, 2, figsize=(6.0, 3.55), dpi=300)
 for ax, (smi, name, role, bullets, color) in zip(axes, PANELS):
     mol = Chem.MolFromSmiles(smi)
     AllChem.Compute2DCoords(mol)
     img = Draw.MolToImage(mol, size=(420, 300))
     ax.imshow(img)
     ax.axis("off")
-    ax.set_title(f"{name}\n{role}", fontsize=13, color=color, fontweight="bold", pad=10)
-    ax.text(0.5, -0.06, "\n".join("· " + b for b in bullets), transform=ax.transAxes,
-            ha="center", va="top", fontsize=11, linespacing=1.7)
+    ax.set_title(f"{name}\n{role}", fontsize=7.6, color=color, fontweight="bold", pad=6)
+    ax.text(0.5, -0.05, "\n".join("· " + b for b in bullets), transform=ax.transAxes,
+            ha="center", va="top", fontsize=6.6, linespacing=1.6)
     for s in ("left", "right", "top", "bottom"):
         ax.spines[s].set_visible(True)
         ax.spines[s].set_color(color)
         ax.spines[s].set_linewidth(2.5)
     ax.set_frame_on(True)
 
-fig.suptitle("수율 예측 AI가 배운 아민 vs 우리가 쓸 아민", fontsize=15, fontweight="bold", y=0.99)
-fig.text(0.5, 0.02,
+fig.suptitle("수율 예측 AI가 배운 아민 vs 우리가 쓸 아민", fontsize=10.5, fontweight="bold", y=0.985)
+fig.text(0.5, 0.025,
          "둘 다 '아민'이지만 질소의 환경이 완전히 다르다. 수율 모델(YieldBERT/DRFP)은 왼쪽 한 종류만 학습했다.",
-         ha="center", fontsize=11, color="#444")
-fig.tight_layout(rect=[0, 0.07, 1, 0.95])
-fig.savefig(OUT, dpi=200, bbox_inches="tight", facecolor="white")
+         ha="center", fontsize=6.5, color="#444")
+fig.tight_layout(rect=[0, 0.26, 1, 0.93])
+fig.savefig(OUT, dpi=300, facecolor="white")
 print(f"저장: {OUT}")

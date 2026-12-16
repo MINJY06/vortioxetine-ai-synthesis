@@ -197,10 +197,10 @@ def draw(ax, mol, pts, style, i_a, i_b, title):
     for i, tag, col in [(i_a, "N(아릴)", "#1d4ed8"), (i_b, "N(자유)", "#15803d")]:
         ax.annotate(tag, (pts[i][0], pts[i][1]),
                     xytext=(pts[i][0], pts[i][1] + 3.4),
-                    ha="center", fontsize=11, fontweight="bold", color=col,
+                    ha="center", fontsize=6.8, fontweight="bold", color=col,
                     arrowprops=dict(arrowstyle="-", color=col, lw=1.4),
                     zorder=100)
-    ax.set_title(title, fontsize=12, pad=10)
+    ax.set_title(title, fontsize=7.2, pad=10)
     ax.set_aspect("equal"); ax.axis("off")
     xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
     ax.set_xlim(min(xs) - 2.2, max(xs) + 2.2)
@@ -208,20 +208,20 @@ def draw(ax, mol, pts, style, i_a, i_b, title):
 
 
 pts = frame(mol, i_aryl, i_free)
-fig, axes = plt.subplots(1, 2, figsize=(11.4, 4.9))
+fig, axes = plt.subplots(1, 2, figsize=(6.0, 2.95))
 draw(axes[0], mol, pts, "stick", i_aryl, i_free,
      "ball-and-stick — 두 질소 모두 열려 보인다")
 draw(axes[1], mol, pts, "cpk", i_aryl, i_free,
      "CPK (실제 원자 반지름) — 아릴 쪽 질소는 가려진다")
-fig.suptitle("보티옥세틴의 두 질소: 같은 전하, 다른 접근성", fontsize=14, y=0.98)
+fig.suptitle("보티옥세틴의 두 질소: 같은 전하, 다른 접근성", fontsize=10.0, fontweight="bold", y=0.98)
 cap = (f"PM7 전하  N(아릴) {sites['N_aryl']['pm7_charge']:+.3f} / "
        f"N(자유) {sites['N_free']['pm7_charge']:+.3f}      "
        f"SASA(탐침 2.0 Å)  N(아릴) {sites['N_aryl']['sasa_probe_2.0_A2']:.2f} Å$^2$ / "
        f"N(자유) {sites['N_free']['sasa_probe_2.0_A2']:.2f} Å$^2$\n"
        "RDKit 3차원 좌표를 직접 투영해 그린 그림이다. Discovery Studio 출력이 아니다.")
-fig.text(0.5, 0.045, cap, ha="center", fontsize=9.5, color="#3f3f46")
+fig.text(0.5, 0.045, cap, ha="center", fontsize=6.2, color="#3f3f46")
 fig.subplots_adjust(top=0.86, bottom=0.20, wspace=0.02, left=0.02, right=0.98)
-fig.savefig(FIGDIR / "fig_steric_3d.png", dpi=200)
+fig.savefig(FIGDIR / "fig_steric_3d.png", dpi=300)
 plt.close(fig)
 print("\n그림:", FIGDIR / "fig_steric_3d.png")
 

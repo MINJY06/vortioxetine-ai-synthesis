@@ -48,12 +48,12 @@ def share_text(entries, n=2):
     return ", ".join(f"{d['atom'].split('(')[0]} {d['share']:.0%}" for d in entries[:n])
 
 
-fig = plt.figure(figsize=(11.6, 6.6), dpi=200)
+fig = plt.figure(figsize=(6.0, 3.70), dpi=300)
 ax = full_axes(fig)
 fig.patch.set_facecolor("white")
 
 ax.text(0.5, 0.975, "전자를 내주는 궤도(HOMO)와 받는 궤도(LUMO)  —  MOPAC PM7",
-        ha="center", va="center", fontsize=15, fontweight="bold")
+        ha="center", va="center", fontsize=10.5, fontweight="bold")
 
 Y0, Y1 = 0.26, 0.82     # 에너지 축이 차지하는 세로 범위
 
@@ -62,7 +62,7 @@ for k, s in enumerate(STEPS):
     xd, xa = x0 + 0.11, x0 + 0.33   # 주는 쪽 / 받는 쪽 기둥 위치
     d, a = f[s["donor"]], f[s["acceptor"]]
 
-    ax.text(x0 + 0.22, 0.885, s["title"], ha="center", fontsize=12.5,
+    ax.text(x0 + 0.22, 0.885, s["title"], ha="center", fontsize=7.4,
             fontweight="bold", color="#1f2937")
 
     # 에너지 축
@@ -70,8 +70,8 @@ for k, s in enumerate(STEPS):
     for e in range(int(LO) + 1, int(HI) + 1, 2):
         y = ev_to_y(e, Y0, Y1)
         ax.plot([x0 + 0.005, x0 + 0.015], [y, y], color="#9ca3af", lw=1.0)
-        ax.text(x0 - 0.002, y, f"{e}", ha="right", va="center", fontsize=8, color="#6b7280")
-    ax.text(x0 + 0.015, Y1 + 0.035, "eV", ha="center", fontsize=9, color="#6b7280")
+        ax.text(x0 - 0.002, y, f"{e}", ha="right", va="center", fontsize=5.8, color="#6b7280")
+    ax.text(x0 + 0.015, Y1 + 0.035, "eV", ha="center", fontsize=6.0, color="#6b7280")
 
     yh = ev_to_y(d["homo_ev"], Y0, Y1)
     yl = ev_to_y(a["lumo_ev"], Y0, Y1)
@@ -83,17 +83,17 @@ for k, s in enumerate(STEPS):
     ax.annotate("", xy=(xd + 0.012, yh - 0.028), xytext=(xd + 0.012, yh + 0.028),
                 arrowprops=dict(arrowstyle="-|>", color="#b91c1c", lw=1.3))
     ax.text(xd, yh - 0.052, f"HOMO  {d['homo_ev']:+.2f} eV",
-            ha="center", fontsize=9.5, color="#b91c1c", fontweight="bold")
+            ha="center", fontsize=6.6, color="#b91c1c", fontweight="bold")
     ax.text(xd, yh - 0.082, share_text(d["homo_atoms"]),
-            ha="center", fontsize=8.6, color="#7f1d1d")
+            ha="center", fontsize=6.0, color="#7f1d1d")
 
     # LUMO 준위 (비어 있다)
     ax.plot([xa - 0.055, xa + 0.055], [yl, yl], color="#1d4ed8", lw=3.0,
             solid_capstyle="round", linestyle=(0, (5, 2)))
     ax.text(xa, yl + 0.035, f"LUMO  {a['lumo_ev']:+.2f} eV",
-            ha="center", fontsize=9.5, color="#1d4ed8", fontweight="bold")
+            ha="center", fontsize=6.6, color="#1d4ed8", fontweight="bold")
     ax.text(xa, yl + 0.065, share_text(a["lumo_atoms"]),
-            ha="center", fontsize=8.6, color="#1e3a8a")
+            ha="center", fontsize=6.0, color="#1e3a8a")
 
     # 전자가 넘어가는 방향
     gap = a["lumo_ev"] - d["homo_ev"]
@@ -101,14 +101,14 @@ for k, s in enumerate(STEPS):
                 arrowprops=dict(arrowstyle="-|>", color="#15803d", lw=2.2,
                                 connectionstyle="arc3,rad=-0.22"))
     ax.text((xd + xa) / 2 - 0.045, (yh + yl) / 2 + 0.090, f"간격 {gap:.2f} eV",
-            ha="center", fontsize=10.5, color="#15803d", fontweight="bold")
+            ha="center", fontsize=6.8, color="#15803d", fontweight="bold")
 
     # 분자 그림과 이름표
-    place_mol(ax, f[s["donor"]]["smiles"], xd, 0.150, width_pt=108, render=(560, 420))
-    ax.text(xd, 0.012, s["donor_name"], ha="center", fontsize=9,
+    place_mol(ax, f[s["donor"]]["smiles"], xd, 0.150, width_pt=58, render=(560, 420))
+    ax.text(xd, 0.012, s["donor_name"], ha="center", fontsize=6.2,
             color=s["donor_color"], fontweight="bold")
-    place_mol(ax, f[s["acceptor"]]["smiles"], xa, 0.150, width_pt=108, render=(560, 420))
-    ax.text(xa, 0.012, s["acceptor_name"], ha="center", fontsize=9,
+    place_mol(ax, f[s["acceptor"]]["smiles"], xa, 0.150, width_pt=58, render=(560, 420))
+    ax.text(xa, 0.012, s["acceptor_name"], ha="center", fontsize=6.2,
             color=s["acceptor_color"], fontweight="bold")
 
 ax.plot([0.5, 0.5], [0.04, 0.91], color="#d1d5db", lw=1.0)
@@ -117,9 +117,9 @@ g1 = f["aryl_iodide"]["lumo_ev"] - f["thiolate"]["homo_ev"]
 g2 = f["intermediate"]["lumo_ev"] - f["piperazine"]["homo_ev"]
 ax.text(0.5, 0.935,
         f"1단계 간격 {g1:.2f} eV < 2단계 간격 {g2:.2f} eV  →  전자가 넘어가기는 1단계가 훨씬 쉽다",
-        ha="center", fontsize=10.5, color="#374151")
+        ha="center", fontsize=6.4, color="#374151")
 
-fig.savefig(OUTFILE, dpi=200, facecolor="white")
+fig.savefig(OUTFILE, dpi=300, facecolor="white")
 plt.close(fig)
 print("그림:", OUTFILE)
 print(f"1단계 HOMO-LUMO 간격 {g1:.3f} eV / 2단계 {g2:.3f} eV")
