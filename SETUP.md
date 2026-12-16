@@ -32,7 +32,7 @@
 | 도구 | 상태 |
 |---|---|
 | MOPAC 23.2.5 | 설치됨: `C:\Users\AMOS\miniforge3\envs\mopac-env\Library\bin\mopac.exe` |
-| Discovery Studio Visualizer 2025 | 설치됨: `C:\Program Files\BIOVIA\Discovery Studio 2025\bin\DiscoveryStudio2025.exe`. GUI 전용이며 자동 실행용 COM 클래스(`Accelrys.DiscoveryStudio`)는 ProgID 만 있고 CLSID 가 비어 있어 스크립트로 돌릴 수 없다. 아래 수동 절차 참고. |
+| Discovery Studio Visualizer 2025 | 설치됨: `C:\Program Files\BIOVIA\Discovery Studio 2025\bin\DiscoveryStudio2025.exe`. GUI 전용이며 자동 실행용 COM 클래스(`Accelrys.DiscoveryStudio`)는 ProgID 만 있고 CLSID 가 비어 있어 스크립트로 돌릴 수 없다. **CPK 화면은 손으로 띄워 캡처했다** (`figures/fig_ds_cpk.png`). 아래 절차 참고. |
 | EPI Suite 4.11 (MPBPWIN) | 사용 가능: `D:\ai_organic_synthesis\_downloads\episuite\extracted`. 관리자 권한이 없어 정식 설치 대신 MSI 관리자 추출을 썼다. 아래 재현 절차 참고. |
 | opencode | 설치됨. pi, feynman은 미설치 (하네스 비교용) |
 
@@ -54,7 +54,10 @@
    python scripts\check_solar.py
    ```
 2. (선택) SynthEx 라이브 실행용 `GEMINI_API_KEY`
-3. (선택) Discovery Studio 에서 CPK 직접 보기
+3. Discovery Studio 에서 CPK 직접 보기 — **이미 수행했습니다.** 결과는
+   `figures/fig_ds_cpk.png`(보고서용, 검은 여백만 잘라냄)과
+   `results/ds_20261216/ds_cpk_vortioxetine_raw.png`(원본 722×616)에 있습니다.
+   다시 떠 보려면:
 
    `results/ds_20261216/vortioxetine_3d.mol` 을 Discovery Studio 로 연 뒤,
    구조 위에서 **우클릭 → Display Style → CPK → Apply**.
@@ -85,7 +88,8 @@ msiexec /a msi\epiwebsetup.msi /qn TARGETDIR="D:i_organic_synthesis\_downloads\
 
 ```powershell
 # 4. 끓는점·녹는점 받아오기 (GUI 창 제어로 실행된다)
-powershell -ExecutionPolicy Bypass -STA -File skill\scriptsun_episuite_mpbp.ps1 -EpiDir "D:i_organic_synthesis\_downloads\episuite\extracted" -Out results\episuite_20261216\mpbp_raw.json
+powershell -ExecutionPolicy Bypass -STA -File skill\scripts
+un_episuite_mpbp.ps1 -EpiDir "D:i_organic_synthesis\_downloads\episuite\extracted" -Out results\episuite_20261216\mpbp_raw.json
 ```
 
 MPBPWIN 은 명령행 출력을 지원하지 않아 창을 띄워 제어한다. 창은 화면 밖으로 옮기므로

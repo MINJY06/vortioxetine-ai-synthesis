@@ -288,6 +288,13 @@ def main():
         fig("fig_steric_3d.png",
             "보티옥세틴의 두 질소. 전하는 거의 같지만 실제 원자 반지름(CPK)으로 그리면 아릴 쪽 질소가 완전히 막혀 있다.",
             "supplementary"),
+        fig("fig_ds_cpk.png",
+            "Discovery Studio Visualizer 2025 화면. 스크립트로는 띄울 수 없어 사람이 직접 열고 "
+            "CPK 로 바꾼 뒤 캡처했다. 질소는 둘인데 파랗게 보이는 덩어리는 하나뿐이다. "
+            "보이는 쪽은 수소가 하나 붙은 자유 질소(16번)이고, 수소가 없고 방향족 고리에 붙은 "
+            "아릴 쪽 질소(13번)는 화면에 전혀 드러나지 않는다. "
+            "RDKit 로 계산한 노출 면적(아릴 쪽 0.00 A², 자유 쪽 17.17 A²)과 같은 결론이다.",
+            "supplementary"),
         fig("fig_amine_scope.png", "수율 모델이 학습한 아민과 이번 반응의 아민 비교. 적용범위 판정의 근거.", "limitations"),
     ]
 
@@ -330,7 +337,7 @@ def main():
             "한 개의 목표 물질로 모델 일반 성능을 결론지을 수 없다.",
             "MOPAC PM7 은 반경험적 계산이며 전하의 절대값보다 상대적 크기를 비교하는 용도로만 사용했다. 계산은 모두 기체 상태 단일 분자이고 용매와 금속 촉매는 들어 있지 않다. 전이상태는 계산하지 않아 활성화 에너지는 모른다.",
             "pKa 보정식은 중성 산 9종으로만 맞춘 것이며(R2 0.86, 평균오차 0.93), 피페라진의 N-H 는 보정 범위 밖이어서 추정 pKa 숫자 자체는 쓰지 않고 대소 관계만 썼다.",
-            "Discovery Studio Visualizer 2025 는 설치되어 있으나 자동 실행용 COM 클래스가 등록돼 있지 않아 스크립트로 돌리지 못했다. 보고서의 CPK 그림은 Discovery Studio 가 아니라 RDKit 좌표를 직접 투영해 그린 것이다. 같은 구조를 DS 에서 보도록 results/ds_20261216/vortioxetine_3d.mol 을 함께 둔다.",
+            "Discovery Studio Visualizer 2025 는 자동 실행용 COM 클래스가 등록돼 있지 않아 스크립트로 돌리지 못했다. 그래서 figures/fig_steric_3d.png 는 Discovery Studio 가 아니라 RDKit 좌표를 직접 투영해 그린 것이다. 별도로 사람이 DS 를 띄워 results/ds_20261216/vortioxetine_3d.mol 을 열고 CPK 로 바꿔 캡처한 화면이 figures/fig_ds_cpk.png 이며, 원본은 results/ds_20261216/ds_cpk_vortioxetine_raw.png 에 있다. 두 그림은 출처가 다르므로 바꿔 적지 않는다.",
             "입체구조는 MMFF94 로 최적화한 한 개의 형태이며 여러 형태를 모은 평균이 아니다. 형태가 바뀌면 접근 표면적도 달라진다.",
             "EPI Suite 의 끓는점 추정 기능은 이번 용매들에서 평균 23.25 °C 어긋났다. 그래서 대조에는 추정값이 아니라 EPI Suite 의 실험 데이터베이스 값만 썼다.",
             "Synthex 는 보티옥세틴으로 직접 실행했으나 Gemini 무료 등급 할당량이 0이라 전략 생성 단계에서 실패했다. 따라서 경로 모델 2종 비교는 미완이다.",

@@ -1,18 +1,57 @@
 {
   "forbidden_terms": {
     "comment": "현재 대상이 아닌 약물·중간체 이름. 과거 실행에서 흘러든 적이 있어 매번 막는다.",
-    "terms": ["리도카인", "lidocaine", "xylidide", "자일리다이드", "디에틸아민", "diethylamine",
-              "아스피린", "aspirin", "아세트아미노펜", "acetaminophen", "벤조카인", "benzocaine",
-              "카페인", "caffeine"]
+    "terms": [
+      "리도카인",
+      "lidocaine",
+      "xylidide",
+      "자일리다이드",
+      "디에틸아민",
+      "diethylamine",
+      "아스피린",
+      "aspirin",
+      "아세트아미노펜",
+      "acetaminophen",
+      "벤조카인",
+      "benzocaine",
+      "카페인",
+      "caffeine"
+    ]
   },
   "tool_claims": {
     "comment": "실제로 실행하지 않은 도구를 결과의 출처로 적으면 안 된다.",
-    "banned_attributions": ["Discovery Studio", "DS Visualizer", "Discovery Studio Visualizer", "BIOVIA"]
+    "banned_attributions": [],
+    "note": "원래 Discovery Studio 계열을 막아 두었다. RDKit 으로 그린 그림을 DS 결과라고 적는 일을 잡기 위해서였다. 2026-12-17 에 사람이 DS 2025 를 직접 띄워 CPK 화면을 캡처해 figures/fig_ds_cpk.png 로 넣었으므로, DS 는 더 이상 '실행하지 않은 도구'가 아니다. 두 그림을 바꿔 적지 말라는 규칙은 skill/SKILL.md 에 남아 있다."
   },
   "number_check": {
     "comment": "본문의 숫자는 근거 데이터에 있어야 한다. 아래 값들은 일반 상식·단위·연도라 검사에서 뺀다.",
-    "ignore": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 20, 25, 100,
-               1000, 2008, 2010, 2012, 2015, 2020, 2024, 2025, 2026],
+    "ignore": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      20,
+      25,
+      100,
+      1000,
+      2008,
+      2010,
+      2012,
+      2015,
+      2020,
+      2024,
+      2025,
+      2026
+    ],
     "tolerance": 0.011
   }
 }
