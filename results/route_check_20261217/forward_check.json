@@ -1,0 +1,55 @@
+{
+  "checked_utc": "2026-12-16T17:57:26.458035+00:00",
+  "routes_file": "results/screen_20261215T073042872281Z/vortioxetine_routes.json",
+  "rank": 6,
+  "n_steps": 2,
+  "method": "AiZynthFinder 가 사용한 역합성 템플릿의 좌우를 바꿔 RDKit 으로 반응물에 적용하고, 나올 수 있는 생성물을 전부 열거했다.",
+  "scope": "템플릿 수준의 자리 선택성과 과다 치환만 본다. 반응이 실제로 일어나는지, 수율이 얼마인지는 알 수 없다. 템플릿과 AiZynthFinder 정책이 같은 USPTO 출처이므로 독립적인 검증이 아니다.",
+  "steps": [
+    {
+      "step": 1,
+      "policy_probability": 0.9334999918937683,
+      "retro_template": "[c:5]-[S;H0;D2;+0:4]-[c;H0;D3;+0:1](:[c:2]):[c:3]>>I-[c;H0;D3;+0:1](:[c:2]):[c:3].[SH;D1;+0:4]-[c:5]",
+      "forward_template": "I-[c;H0;D3;+0:1](:[c:2]):[c:3].[SH;D1;+0:4]-[c:5]>>[c:5]-[S;H0;D2;+0:4]-[c;H0;D3;+0:1](:[c:2]):[c:3]",
+      "reactants": [
+        "Cc1ccc(I)c(C)c1",
+        "Sc1ccccc1Br"
+      ],
+      "expected_product": "Cc1ccc(Sc2ccccc2Br)c(C)c1",
+      "products_from_template": [
+        {
+          "smiles": "Cc1ccc(Sc2ccccc2Br)c(C)c1",
+          "times_applied": 2
+        }
+      ],
+      "single_product": true,
+      "repeat_application_products": [],
+      "can_react_again": false
+    },
+    {
+      "step": 2,
+      "policy_probability": 0.09319999814033508,
+      "retro_template": "[C:4]-[N;H0;D3;+0:5](-[C:6])-[c;H0;D3;+0:1](:[c:2]):[c:3]>>Br-[c;H0;D3;+0:1](:[c:2]):[c:3].[C:4]-[NH;D2;+0:5]-[C:6]",
+      "forward_template": "Br-[c;H0;D3;+0:1](:[c:2]):[c:3].[C:4]-[NH;D2;+0:5]-[C:6]>>[C:4]-[N;H0;D3;+0:5](-[C:6])-[c;H0;D3;+0:1](:[c:2]):[c:3]",
+      "reactants": [
+        "Cc1ccc(Sc2ccccc2Br)c(C)c1",
+        "C1CNCCN1"
+      ],
+      "expected_product": "Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+      "products_from_template": [
+        {
+          "smiles": "Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+          "times_applied": 8
+        }
+      ],
+      "single_product": true,
+      "repeat_application_products": [
+        "Cc1ccc(Sc2ccccc2N2CCN(c3ccccc3Sc3ccc(C)cc3C)CC2)c(C)c1"
+      ],
+      "can_react_again": true
+    }
+  ],
+  "findings": [
+    "2단계: 같은 템플릿이 생성물에 한 번 더 작동한다. 한 번만 붙는 것은 경로가 아니라 조건이 정해야 한다."
+  ]
+}

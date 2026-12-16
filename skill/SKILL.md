@@ -63,6 +63,13 @@ DRFP는 그 자체로 수율 예측기가 아니다. 학습된 회귀 모델 없
 
 설정과 원본 경로, 오류, 구조 이미지를 저장한다. 역합성 결과를 보고서에서는 정방향으로 표현한다. 경로의 `is_solved`는 재고 목록까지 연결됐다는 뜻이며 실험 가능성의 증명이 아니다. 순위와 경로 점수를 수율 또는 성공확률로 해석하지 않는다.
 
+경로를 고른 뒤 `skill/scripts/validate_route_forward.py --routes <경로 JSON> --rank <순위> --output <결과 JSON>`
+으로 그 경로를 정방향으로 되돌려 본다. AiZynthFinder 가 실제로 쓴 템플릿의 좌우를 바꿔 반응물에
+적용하고 나올 수 있는 생성물을 전부 열거한다. 템플릿이 경로의 주장과 다른 생성물을 만들거나,
+같은 템플릿이 생성물에 한 번 더 작동하면 그 사실을 보고서에 적는다. 이것은 템플릿 수준의 자리
+선택성·과다 치환 점검일 뿐이며 반응이 실제로 일어난다는 증거가 아니다. 템플릿과 정책이 같은
+USPTO 출처이므로 독립적인 검증이라고 쓰지 않는다.
+
 ### 2. 조건
 
 각 단계의 정방향 반응 SMILES를 한 줄에 하나씩 txt로 만들고 `skill/scripts/predict_conditions_parrot.py --input <반응 txt> --output <결과 JSON>`을 실행한다. 이 스크립트가 WSL Ubuntu 의 conda 환경 `parrot` 에서 공식 `inference.py`를 호출하고 결과 CSV를 다른 모델과 같은 JSON 형식으로 정리한다(Parrot은 Linux 전용이라 Windows에서 직접 import할 수 없다). 실패하면 실패 기록을 남기고 종료하며 다른 모델 결과로 대체하지 않는다. ASKCOS는 `skill/scripts/predict_conditions_askcos.py`로 호출한다. 공식 `inference.py`의 입력·출력 계약을 사용하고 반응별 top-k 후보를 보존한다. 현재 설정의 `use_temperature=false`에서는 온도를 예측하지 않으므로 `미제공`으로 표기한다. 빈 시약 칸은 시약이 필요 없다는 증거가 아니다. 조건 점수는 순위 점수이며 확률이나 수율이 아니다.

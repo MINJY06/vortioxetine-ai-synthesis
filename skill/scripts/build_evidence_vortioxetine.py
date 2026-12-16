@@ -27,6 +27,7 @@ PKA = ROOT / "results/pka_20261216"
 STERIC = ROOT / "results/steric_20261216"
 EPISUITE = ROOT / "results/episuite_20261216"
 HARNESS = ROOT / "results/harness_20261216"
+ROUTECHK = ROOT / "results/route_check_20261217"
 
 
 def jload(p):
@@ -62,6 +63,27 @@ def main():
     pka = jload(PKA / "mopac_pka.json")
     st = jload(STERIC / "steric_3d.json")
     epi = jload(EPISUITE / "solvent_vs_temperature.json")
+    # 역합성 경로를 정방향으로 되돌려 본 결과. 없으면 근거에 넣지 않는다.
+    fwd_check = None
+    if (ROUTECHK / "forward_check.json").is_file():
+        fc = jload(ROUTECHK / "forward_check.json")
+        fwd_check = {
+            "method": fc["method"],
+            "scope": fc["scope"],
+            "rank_checked": fc["rank"],
+            "steps": [{
+                "step": st["step"],
+                "n_products_from_template": len(st["products_from_template"]),
+                "matches_route_claim": st["single_product"],
+                "can_react_again": st["can_react_again"],
+                "repeat_product": (st["repeat_application_products"] or [None])[0],
+            } for st in fc["steps"]],
+            "findings": fc["findings"] + [
+                "2단계에서 같은 템플릿이 생성물의 남은 N-H 에 한 번 더 작동한다. "
+                "자유 질소의 노출 면적이 17.17 A² 로 열려 있다는 입체 계산과 방향이 같다. "
+                "한 번만 붙는 것은 경로가 보장하지 않으므로 피페라진 과량 등 조건으로 잡아야 한다.",
+            ],
+        }
     analysis = jload(SCREEN / "vortioxetine_route_analysis.json")
     manifest = jload(SCREEN / "manifest.json")
 
@@ -318,6 +340,7 @@ def main():
             "source_file": str((SCREEN / "vortioxetine_route_analysis.json").resolve()),
             "model_manifest": manifest,
         },
+        "route_forward_check": fwd_check,
         "steps": steps,
         "conditions_note": {
             "askcos_vs_parrot": "ASKCOS 는 온도를 예측하고 Parrot 은 예측하지 않는다. 2단계에서 Parrot top-1 은 촉매 없이 물을 용매로 제시해 Buchwald-Hartwig 반응으로 성립하지 않으며, 올바른 조건(톨루엔·비스포스핀)은 rank 3 에서야 나오고 그마저 Pd 가 빠져 있다. 같은 반응에서도 모델에 따라 신뢰도가 다르다는 사례로 기록한다.",
