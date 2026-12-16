@@ -1,0 +1,23 @@
+{
+  "verified_utc": "2026-12-16T05:15:00Z",
+  "docx": "report/vortioxetine_20261216_03/report.docx",
+  "renderer": "Microsoft Word (COM, ComputeStatistics)",
+  "page_count": 15,
+  "page_limit": 20,
+  "page_count_verified": true,
+  "word_count": 3125,
+  "inline_images": 7,
+  "tables": 2,
+  "sections": 10,
+  "checks": [
+    "본문 서술자는 Solar Pro 4 (solar-pro4-260806). 사람이 본문을 수정하지 않았다.",
+    "보고서의 모든 수치를 근거 JSON과 대조했다. 근거에 없는 값은 없었다(차이는 반올림 표기뿐).",
+    "이전 실행(리도카인)의 물질명이 본문에 등장하지 않는다.",
+    "구조·메커니즘·적용범위 그림 7장이 해당 절에 삽입되어 있다.",
+    "조건표(ASKCOS/Parrot/온도)와 수율 모델 비교표가 삽입되어 있다."
+  ],
+  "not_verified": [
+    "화학적 타당성에 대한 전문가 검토는 수행하지 않았다.",
+    "AI 검증 로그(학교 제출물)는 본인이 직접 작성해야 한다."
+  ]
+}

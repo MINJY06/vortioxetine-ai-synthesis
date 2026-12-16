@@ -1,0 +1,14 @@
+{
+  "started_utc": "2026-12-16T05:11:13.538528+00:00",
+  "requested_model": "solar-pro4",
+  "skill_sha256": "e1e956c6d639a4aa997ccfd3cd34e8de00d54946cca004e8209791545f9af670",
+  "evidence_sha256": "721514ba3b010a7bef1750797772b43a8dd8ac42190c40b8ea9477cee57522f8",
+  "status": "generated_pending_content_and_layout_review",
+  "page_count_verified": false,
+  "layout_verified": false,
+  "response_json_mode": true,
+  "response_model": "solar-pro4-260806",
+  "response_id": "10e983bc-b28a-4535-9787-05bfe9676d88",
+  "response_finish_reason": "stop",
+  "repair_attempted": false
+}

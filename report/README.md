@@ -1,38 +1,51 @@
-# report/
+# 보고서
 
-이 폴더에는 **보티옥세틴(vortioxetine)** 최종 보고서가 들어간다.
+최종 제출본: **`vortioxetine_20261216_03/report.docx`** (15쪽, 20쪽 제한 안)
 
-## 현재 상태
+본문 서술은 전부 Solar Pro 4(`solar-pro4-260806`)가 작성했다. 사람이 본문을 고치지 않았다.
+품질을 바꿔야 할 때는 보고서가 아니라 `skill/SKILL.md`의 프롬프트를 고치고 다시 생성한다.
 
-최종 보고서는 아직 생성 전이다. 보고서 본문은 과제 규정에 따라 **Solar Pro 4가 작성**하며,
-사람이 보고서를 손으로 고치지 않는다. 품질 조정이 필요하면 `skill/SKILL.md`의 프롬프트를
-고친 뒤 재생성한다.
+## 폴더
 
-## 생성 방법
+| 폴더 | 상태 | 내용 |
+|---|---|---|
+| `vortioxetine_evidence.json` | — | 모델 결과를 모은 근거 데이터. 보고서 입력 |
+| `vortioxetine_20261216/` | 실패 | Solar 응답 JSON이 배열을 닫지 않아 파싱 실패. 기록으로 남김 |
+| `vortioxetine_20261216_02/` | 성공 | 스킬에 JSON 모드·복구 단계 추가 후 생성. 리도카인 사례가 본문에 새어 들어감 |
+| `vortioxetine_20261216_03/` | **최종** | SKILL.md에서 타 약물 지시문 제거 후 재생성 |
+
+세 번의 실행을 모두 남긴 이유는, 보고서를 손대지 않고 **스킬만 고쳐서** 품질을 올린 과정이
+채점 항목(스킬 활용 보고서 재현성)의 근거이기 때문이다. 각 폴더의
+`generation_manifest.json`에 요청 모델, 응답 모델 ID, 스킬 SHA256, 근거 SHA256이 들어 있다.
+
+## 다시 만드는 법
+
+```bash
+python skill/scripts/build_evidence_vortioxetine.py          # 근거 데이터 조립
+python skill/scripts/generate_report.py \
+    --evidence report/vortioxetine_evidence.json \
+    --output-dir report/<새 폴더>
+```
+
+`.env`에 다음이 필요하다. 키는 저장소에 올리지 않는다.
 
 ```
-python skill/scripts/generate_report.py
-```
-
-실행 전 `.env`에 아래 값이 있어야 한다 (키 값은 저장소에 포함하지 않는다).
-
-```
-UPSTAGE_API_KEY=<발급받은 키>
+UPSTAGE_API_KEY=<학교 AIMy 키 또는 Upstage 키>
 UPSTAGE_BASE_URL=https://factchat-cloud.mindlogic.ai/v1/gateway
 SOLAR_MODEL=solar-pro4
 ```
 
-`skill/scripts/generate_report.py`는 모델이 `solar-pro4`가 아니면 실행을 거부한다.
+`generate_report.py`는 모델이 `solar-pro4`가 아니면 실행을 거부한다.
 
-## 보고서에 들어가는 그림
+## 검증한 것 / 안 한 것
 
-`figures/` 폴더에 있다.
+`vortioxetine_20261216_03/layout_verification.json`에 기록했다.
 
-| 파일 | 내용 |
-|---|---|
-| `fig_route_tree.png` | 역합성 경로 트리 (AiZynthFinder rank 6, 분기 포함) |
-| `fig_route_forward.png` | 정방향 2단계 합성 흐름 + 단계별 예측 조건 + 수율 판정 |
-| `fig_mech_step1_CS.png` | 1단계 C–S 커플링 메커니즘 (Cu 촉매 사이클, 전자 이동) |
-| `fig_mech_step2_CN.png` | 2단계 C–N 커플링 메커니즘 (Pd 촉매 사이클, 전자 이동) |
-| `fig_electron_sites.png` | MOPAC PM7 부분전하로 본 반응 자리 |
-| `fig_amine_scope.png` | 수율 모델의 적용범위 — 학습한 아민 vs 필요한 아민 |
+확인함 — 쪽수 15(Word 렌더링), 그림 7장 삽입, 표 2개 삽입, 보고서의 모든 수치가 근거
+데이터와 일치(차이는 반올림 표기뿐), 이전 실행의 타 약물 물질명 미등장.
+
+확인 안 함 — 화학적 타당성의 전문가 검토. **AI 검증 로그(학교 제출물)는 본인이 직접 작성해야 한다.**
+
+## 그림
+
+`figures/` 폴더의 6장과 `results/screen_*/vortioxetine_structure.png` 1장이 본문에 삽입된다.
