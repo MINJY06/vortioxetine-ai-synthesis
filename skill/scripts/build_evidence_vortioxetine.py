@@ -5,7 +5,7 @@ build_evidence.py 는 경로·조건·수율이 한 실행 폴더에 모여 있�
 이번 실행은 모델별로 폴더가 나뉘었고 MOPAC 전하 계산과 USPTO 재시도가 추가되어
 그 가정이 맞지 않으므로 별도 수집기를 둔다. 숫자는 전부 결과 파일에서 읽는다.
 """
-import json, sys
+import argparse, json, sys
 from pathlib import Path
 
 try:
@@ -39,7 +39,10 @@ def charge_of(block, idx):
 
 
 def main():
-    out = ROOT / "report" / "vortioxetine_evidence.json"
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--output", type=Path, default=ROOT / "report" / "vortioxetine_evidence.json")
+    args = ap.parse_args()
+    out = args.output
     if out.exists():
         raise FileExistsError("기존 근거 파일을 덮어쓰지 않음: %s" % out)
 
@@ -150,8 +153,11 @@ def main():
         {"용도": "합성경로", "모델": "AiZynthFinder 4.4.1", "상태": "성공",
          "결과": "25개 경로, 22.6초", "비고": "USPTO expansion/filter policy, ZINC 재고"},
         {"용도": "합성경로", "모델": "Synthex (submission 브랜치)", "상태": "실패",
-         "결과": "Gemini API 429 RESOURCE_EXHAUSTED (free-tier quota 0)",
-         "비고": "숨기지 않고 실패 사유를 기록한다. AiZynthFinder 결과로 대체하지 않았다."},
+         "결과": "보티옥세틴 SMILES 로 stage strategies 를 직접 실행했으나 Gemini 429 RESOURCE_EXHAUSTED "
+                 "(gemini-3.1-pro 무료 등급 요청·입력토큰 할당량이 limit 0)로 전략 생성 단계에서 중단",
+         "비고": "synthex 를 거치지 않고 Gemini 를 직접 호출해도 같은 429 가 반환되는 것을 확인했다. "
+                 "모델을 임의로 바꾸거나 반복 재시도하지 않았고, AiZynthFinder 결과로 대체하지 않았다. "
+                 "경로가 없어 경로 모델 2종 비교는 수행할 수 없다."},
         {"용도": "합성조건", "모델": "ASKCOS v2 context_recommender", "상태": "성공",
          "결과": "2/2 단계, 온도까지 예측", "비고": "Docker CPU 서비스(:9901)"},
         {"용도": "합성조건", "모델": "Parrot", "상태": "성공",
@@ -203,13 +209,14 @@ def main():
         "charges": charges,
         "models": models,
         "figures": figures,
+        "synthex_execution": jload(ROOT / "results/synthex_vortioxetine_live_01/execution_status.json"),
         "limitations": [
             "구입 가능 경로는 실험적 합성 가능성의 증명이 아니다.",
             "Parrot/ASKCOS 점수는 순위 점수이며 수율이나 보정된 확률이 아니다.",
             "수율은 두 체크포인트 모두 신뢰 조건을 만족하지 못해 보고하지 않는다.",
             "한 개의 목표 물질로 모델 일반 성능을 결론지을 수 없다.",
             "MOPAC PM7 은 반경험적 계산이며 전하의 절대값보다 상대적 크기를 비교하는 용도로만 사용했다.",
-            "Synthex 는 API 할당량 때문에 실행하지 못했으므로 경로 모델 2종 비교는 미완이다.",
+            "Synthex 는 보티옥세틴으로 직접 실행했으나 Gemini 무료 등급 할당량이 0이라 전략 생성 단계에서 실패했다. 따라서 경로 모델 2종 비교는 미완이다.",
         ],
     }
 

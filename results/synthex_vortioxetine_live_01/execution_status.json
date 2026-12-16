@@ -1,0 +1,24 @@
+{
+  "target": "vortioxetine",
+  "smiles": "Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1",
+  "attempted_utc": "2026-12-16T05:30:00Z",
+  "command": "python -m synthex.cli stage strategies <SMILES> --config skill/configs/synthex.vortioxetine.yml --output results/synthex_vortioxetine_live_01 --target-id vortioxetine",
+  "stage": "strategies",
+  "status": "blocked_provider_quota",
+  "http_status": 429,
+  "provider_error": "RESOURCE_EXHAUSTED",
+  "requested_model": "gemini-3.1-pro-preview",
+  "quota_metrics_at_limit_zero": [
+    "generate_content_free_tier_requests (per day, per minute)",
+    "generate_content_free_tier_input_token_count (per day, per minute)"
+  ],
+  "retry_delay_seconds": 9349,
+  "reason": "Gemini 무료 등급에서 gemini-3.1-pro 의 요청·입력토큰 할당량이 limit 0 으로 보고된다. 키나 코드 문제가 아니라 계정의 모델 할당량 문제다.",
+  "environment": "external/synthex/.venv, uv sync --frozen --extra live",
+  "source_update_performed": false,
+  "routes_generated": false,
+  "independent_check": "synthex 를 거치지 않고 Gemini generateContent 를 직접 호출해도 같은 429 가 반환되는 것을 확인했다.",
+  "not_done": "모델을 임의로 바꾸거나 반복 재시도하지 않았다. AiZynthFinder 결과를 SynthEx 결과로 대체하지 않았다.",
+  "downstream_status": "경로가 생성되지 않아 경로 모델 2종 비교는 수행할 수 없다. 실패 사실 자체는 보고서 근거로 사용한다.",
+  "prior_run_other_target": "results/synthex_lidocaine_live_01 (과거 리도카인 대상 실행, 같은 사유로 실패)"
+}
