@@ -1788,8 +1788,7 @@
     "routes_generated": false,
     "independent_check": "synthex 를 거치지 않고 Gemini generateContent 를 직접 호출해도 같은 429 가 반환되는 것을 확인했다.",
     "not_done": "모델을 임의로 바꾸거나 반복 재시도하지 않았다. AiZynthFinder 결과를 SynthEx 결과로 대체하지 않았다.",
-    "downstream_status": "경로가 생성되지 않아 경로 모델 2종 비교는 수행할 수 없다. 실패 사실 자체는 보고서 근거로 사용한다.",
-    "prior_run_other_target": "results/synthex_lidocaine_live_01 (과거 리도카인 대상 실행, 같은 사유로 실패)"
+    "downstream_status": "경로가 생성되지 않아 경로 모델 2종 비교는 수행할 수 없다. 실패 사실 자체는 보고서 근거로 사용한다."
   },
   "limitations": [
     "구입 가능 경로는 실험적 합성 가능성의 증명이 아니다.",
