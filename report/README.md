@@ -12,6 +12,28 @@
 
 ## 보고서 만들기
 
+Solar 는 저장소를 **웹으로 읽는다.** 파이썬을 돌리지 못하고 그림 파일을 문서에 넣지도
+못한다. 그래서 Solar 의 몫은 양식을 **글로 채워 주는 것**까지이고, 나머지는 여기에서
+한 줄로 끝낸다.
+
+```
+1. (양식은 이미 report/report_template.md 에 있다. 다시 만들려면)
+   python skill/scripts/make_template.py \
+          --evidence report/vortioxetine_evidence.json \
+          --output   report/report_template.md
+
+2. Solar 에게 report/report_template.md 의 【작성: …】 48 개를 채운
+   전체 파일을 그대로 출력하게 한다. 받은 글을 파일로 저장한다.
+
+3. python skill/scripts/finish_report.py <저장한.md>
+   → 검사하고, 그림 11 장·표 10 개를 넣어 docx 를 만들고, 다시 검사한다.
+```
+
+그림은 전부 `report/figures/` 에 있고, 근거 파일에는 저장소 뿌리 기준 상대 경로로
+적혀 있다. 절대 경로를 적으면 저장소를 옮기는 순간 그림을 못 찾는다.
+
+### 아래는 자세한 설명
+
 ```
 python skill/scripts/build_evidence_vortioxetine.py          # 근거 파일 (이미 있으면 건너뛴다)
 python skill/scripts/generate_report.py --evidence report/vortioxetine_evidence.json --output-dir report/<새 폴더>
