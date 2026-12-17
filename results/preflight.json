@@ -16,9 +16,8 @@
   "identity_source": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/2244,2337,3676/property/MolecularFormula,CanonicalSMILES,InChIKey/JSON",
   "identities": [
     {"id":"aspirin","cid":2244,"formula":"C9H8O4","inchikey":"BSYNRYMUTXBXSQ-UHFFFAOYSA-N"},
-    {"id":"benzocaine","cid":2337,"formula":"C9H11NO2","inchikey":"BLFLLBZGZJTVJG-UHFFFAOYSA-N"},
-    {"id":"lidocaine","cid":3676,"formula":"C14H22N2O","inchikey":"NNJVILVZKWQKPM-UHFFFAOYSA-N"}
+    {"id":"benzocaine","cid":2337,"formula":"C9H11NO2","inchikey":"BLFLLBZGZJTVJG-UHFFFAOYSA-N"}
   ],
-  "literature_status": "Benzocaine and lidocaine secondary sources inspected; primary experimental conditions and yields not yet verified",
-  "secondary_sources": ["https://en.wikipedia.org/wiki/Benzocaine", "https://en.wikipedia.org/wiki/Lidocaine"]
+  "literature_status": "Benzocaine secondary sources inspected; primary experimental conditions and yields not yet verified",
+  "secondary_sources": ["https://en.wikipedia.org/wiki/Benzocaine"]
 }
