@@ -91,7 +91,7 @@ description: 약물 구조를 입력받아 실제 합성 경로·조건·수율 
 |---|---|
 | `report/` | 근거 파일, **그림 13 장 (`report/figures/`)**, 양식, 만들어진 보고서 |
 | `results/` | 모델이 뱉은 원본 출력. 손대지 않는다 |
-| `skill/` | 이 문서, 코드(`scripts/`), 문헌(`references/`), 패치(`patches/`) |
+| `skill/` | 이 문서, 코드(`scripts/`), 패치(`patches/`) |
 
 **그림은 `report/figures/` 한 곳에만 있다.** 다른 데를 찾지 않는다.
 
@@ -204,6 +204,10 @@ WSL의 yields 환경에서 실행한다. 수율은 **예측 전에 적용범위�
 |---|---|---|
 | 보티옥세틴 | `build_evidence_vortioxetine.py` | 그 파일 안의 상수 (`REPORT_CORRECTIONS` 등) |
 | 그 밖 | `build_evidence.py` | `skill/references/<target>.json` |
+
+`skill/references/` 폴더는 지금 비어 있어 저장소에 없다. 다른 약물을 돌리며 그 약물의
+문헌 근거를 모을 때 만든다. 없으면 `build_evidence.py` 가 `{"status": "not_verified"}`
+를 넣고 넘어가므로 없다고 멈추지 않는다.
 
 보티옥세틴은 `skill/references/vortioxetine.json` 이 **없다.** 특허 두 건과 교정 7 건이
 `build_evidence_vortioxetine.py` 안에 상수로 들어 있다. 거기를 고친다.

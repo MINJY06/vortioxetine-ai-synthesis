@@ -21,7 +21,6 @@
 | `results/` | 각 모델의 원본 출력 (실행별 폴더, 덮어쓰지 않음) |
 | `skill/configs/` | 프로젝트 범위, 적용범위 차단기 명부 |
 | `skill/inputs/` | 대상 물질 후보 목록 |
-| `skill/references/` | 다른 약물의 문헌 근거 |
 
 > **스킬 폴더 구성** — 모델 호출 코드(`skill/scripts/`), 적용범위 차단기 명부
 > (`skill/configs/`), 후보 목록(`skill/inputs/`)이 전부 `skill/` 안에 있습니다.
