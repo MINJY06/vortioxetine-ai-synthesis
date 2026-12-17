@@ -207,7 +207,6 @@ def _ds_cpk_png():
     그 원본은 results/ 에 두고, 보고서가 쓰는 자리로는 여기서 옮긴다. 손으로 복사해 두면
     report/figures/ 를 지우고 다시 돌릴 때 그림이 한 장 사라진다.
     """
-    import shutil
     dst = ROOT / "report" / "figures" / "fig_ds_cpk.png"
     if not dst.is_file():
         src = ROOT / "results" / "ds_20261216" / "ds_cpk_vortioxetine_raw.png"
@@ -217,9 +216,41 @@ def _ds_cpk_png():
                 "DS 를 띄워 vortioxetine_3d.mol 을 열고 우클릭 > Display Style > CPK > Apply "
                 "로 바꿔 캡처한 뒤 그 자리에 둔다." % src)
         dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(src, dst)
-        print("DS CPK 캡처를 옮겼다: %s -> %s" % (src, dst))
+        _ds_capture_to_print(src, dst)
+        print("DS CPK 캡처를 보고서용으로 다듬었다: %s -> %s" % (src, dst))
     return dst.name
+
+
+def _ds_capture_to_print(src, dst):
+    """DS 화면 캡처를 종이에 얹을 수 있는 그림으로 바꾼다.
+
+    DS 는 검은 배경에 분자를 그린다. 캡처를 그대로 보고서에 넣으면 한 쪽의 절반이
+    검은 사각형이 되고, 흑백으로 인쇄하면 분자가 배경에 묻힌다. 실제로 한 번 그렇게
+    나왔다. 그래서 두 가지만 한다. 배경의 검은색을 흰색으로 바꾸고, 분자 둘레의 빈
+    자리를 잘라낸다. 분자 자체의 색과 모양은 건드리지 않는다.
+
+    전에는 사람이 그림판으로 해 두고 결과만 두었다. 그러면 파일을 지우고 다시 돌릴 때
+    검은 원본이 그 자리에 들어간다.
+    """
+    from PIL import Image, ImageChops
+    im = Image.open(src).convert("RGB")
+    # 배경(검정)을 흰색으로 뒤집는다. 분자는 회색~흰색이므로 반전하면 어두워진다.
+    # 대신 어두운 화소만 흰색으로 바꾸고 나머지는 그대로 둔다.
+    px = im.load()
+    w, h = im.size
+    for y in range(h):
+        for x in range(w):
+            r, g, bl = px[x, y]
+            if r < 24 and g < 24 and bl < 24:
+                px[x, y] = (255, 255, 255)
+    # 둘레의 흰 여백을 잘라낸다.
+    bg = Image.new("RGB", im.size, (255, 255, 255))
+    box = ImageChops.difference(im, bg).convert("L").point(lambda v: 255 if v > 12 else 0).getbbox()
+    if box:
+        pad = 8
+        im = im.crop((max(0, box[0] - pad), max(0, box[1] - pad),
+                      min(w, box[2] + pad), min(h, box[3] + pad)))
+    im.save(dst)
 
 
 def fig(name, caption, path=None):

@@ -163,6 +163,21 @@ class SkillDocMatchesCode(unittest.TestCase):
             self.assertIn(name, code,
                           "SKILL.md 가 %s 를 가리키는데 스킬 코드 어디에도 없다" % name)
 
+    def test_skill_states_the_right_figure_line_count(self):
+        """SKILL.md 가 양식의 그림 줄 개수를 몇 개라고 적었는지 본다.
+
+        그림을 11 장에서 13 장으로 늘렸을 때 "그림 줄 11 개" 가 네 곳 남았다. 모델이
+        제일 먼저 읽는 0 절에도 있었다. 양식에 13 줄이 들어 있는데 11 개라고 읽으면
+        모델이 두 줄을 지워도 된다고 볼 수 있다.
+        """
+        want = len([b for sid in L.SECTIONS for b in L.LAYOUT[sid] if b[0] == "fig"])
+        for name in ("SKILL.md", "scripts/finish_report.py"):
+            raw = (SKILL / name).read_text(encoding="utf-8")
+            for n in re.findall(r"그림 줄 (\d+) 개", raw) + re.findall(r"\]\(경로\) 줄 (\d+) 개", raw):
+                self.assertEqual(int(n), want,
+                                 "%s 가 그림 줄을 %s 개라고 적었다. 레이아웃은 %d 개다."
+                                 % (name, n, want))
+
 
 class ReadmeMatchesCode(unittest.TestCase):
     """README 가 코드·근거와 어긋나지 않는지 본다.
