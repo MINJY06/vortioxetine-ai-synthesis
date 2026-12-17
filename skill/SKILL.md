@@ -101,6 +101,42 @@ WSL의 yields 환경에서 실행한다. 수율은 **예측 전에 적용범위�
 `skill/scripts/generate_report.py --evidence <파일> --output-dir <새 폴더>` 로 Solar Pro 4 를
 호출한다. 이 스킬 전체를 system 지침으로 보내고, 실제 응답 모델 식별자와 생성 기록을 저장한다.
 
+### Solar 호출 설정 — 추론 강도와 출력 상한
+
+`.env` 두 줄로 정한다. 코드에 박아 두지 않는다.
+
+| 변수 | 뜻 |
+|---|---|
+| `SOLAR_REASONING_EFFORT` | 추론 강도. 비워 두면 모델 기본값으로 돈다 |
+| `SOLAR_MAX_OUTPUT_TOKENS` | 응답 길이 상한 (기본 16000) |
+
+**값을 정하기 전에 반드시 재 본다.** Upstage 문서의 값은 `minimal / low / medium / high`
+이고 `max` 는 없다. 그런데 학교 AIMy 게이트웨이가 그 값을 그대로 넘기는지, 모르는 값을
+조용히 무시하는지는 문서로 알 수 없다. **무시된 경우와 적용된 경우는 겉으로 구별되지
+않는다** — 둘 다 답은 오기 때문이다.
+
+```
+python skill/scripts/check_reasoning.py
+```
+
+이 스크립트는 단계마다 실제로 호출해서 (1) 400 으로 튕기는지와 (2) `reasoning_tokens` 가
+0 이 아닌지를 **따로** 본다. 튕기지 않는데 추론 토큰이 0 이면 그 값은 무시된 것이다.
+reasoning_effort 를 보내지 않은 기준선까지 거부되면 추론과 무관한 문제(402 크레딧,
+401 키, 404 모델 이름)이므로 그렇게 알려 준다.
+
+추론을 켜면 **추론 토큰이 출력 쪽에서 깎인다.** 본문 48 문단에 7,000~10,000 토큰쯤 드므로
+`medium` 이상을 쓸 때는 `SOLAR_MAX_OUTPUT_TOKENS` 도 함께 올린다.
+
+거부되는 값을 넣어도 보고서 생성은 멈추지 않는다. `_ask` 가 json 모드와 reasoning 을
+하나씩 빼면서 되돌리고, 어느 조합으로 통했는지(`response_mode`)와 추론 토큰을 몇 개
+썼는지(`response_usage.reasoning_tokens`)를 `generation_manifest.json` 에 남긴다.
+**보고서를 재현했는데 추론이 켜졌는지 궁금하면 그 두 칸을 본다.**
+
+컨텍스트 한도는 설정하지 않는다. 모델이 정하는 값이고 클라이언트가 올리고 내리는 것이
+아니다. 보고서가 보내는 분량은 약 86,000 자(SKILL.md 23,000 + 프롬프트 64,000)로
+Solar Pro 4 의 한도에 한참 못 미친다. 저장소 루트의 `opencode.json` 에 적힌
+`"context": 500000` 은 하네스 비교에 쓴 opencode 전용 메모이며 이 경로와 무관하다.
+
 ## 보고서 뼈대는 report_layout.py 가 정한다 — 모델이 정하지 않는다
 
 예전에는 절 제목도, 문단 수도, 표와 그림의 자리도 전부 Solar 가 정했다. 그래서 돌릴 때마다

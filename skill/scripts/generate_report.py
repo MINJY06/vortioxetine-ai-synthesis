@@ -549,19 +549,52 @@ def render_docx(report, evidence, path):
 
 # ══════════════════════════════════════════════════════════════════════════
 def _ask(client, messages, manifest, key):
-    """Solar 호출. JSON 모드를 먼저 시도하고, 게이트웨이가 거부하면 일반 호출로 되돌린다."""
-    kw = dict(model="solar-pro4", messages=messages, temperature=0.2, max_tokens=16000)
+    """Solar 호출.
+
+    JSON 모드와 reasoning_effort 를 함께 시도하고, 게이트웨이가 거부하면 하나씩 빼면서
+    되돌린다. 어느 조합으로 통했는지와 추론 토큰을 몇 개 썼는지는 manifest 에 남긴다.
+    문서로는 이 게이트웨이가 무엇을 받아 주는지 알 수 없어서, 실제 응답을 기록으로 남긴다.
+    """
+    base = dict(model=solar.model_name(), messages=messages, temperature=0.2,
+                max_tokens=solar.max_output_tokens())
+    effort = solar.reasoning_effort()
+    manifest[key + "_requested_reasoning_effort"] = effort
+    jsonmode = {"response_format": {"type": "json_object"}}
+
+    plans = []
+    if effort:
+        plans.append(("json+reasoning", dict(base, reasoning_effort=effort, **jsonmode)))
+        plans.append(("reasoning", dict(base, reasoning_effort=effort)))
+    plans.append(("json", dict(base, **jsonmode)))
+    plans.append(("plain", dict(base)))
+
     opts = client.with_options(timeout=300, max_retries=0)
-    try:
-        response = opts.chat.completions.create(response_format={"type": "json_object"}, **kw)
-        manifest[key + "_json_mode"] = True
-    except Exception as exc:
-        manifest[key + "_json_mode"] = False
-        manifest[key + "_json_mode_error"] = type(exc).__name__
-        response = opts.chat.completions.create(**kw)
+    refused = {}
+    response = None
+    for name, kw in plans:
+        try:
+            response = opts.chat.completions.create(**kw)
+            manifest[key + "_mode"] = name
+            break
+        except Exception as exc:
+            refused[name] = "%s: %s" % (type(exc).__name__, str(exc)[:200])
+    if response is None:
+        raise RuntimeError("Solar refused every call shape: %s" % refused)
+    if refused:
+        manifest[key + "_refused"] = refused
+
     manifest[key + "_model"] = response.model
     manifest[key + "_id"] = response.id
     manifest[key + "_finish_reason"] = response.choices[0].finish_reason
+    usage = getattr(response, "usage", None)
+    if usage is not None:
+        detail = getattr(usage, "completion_tokens_details", None)
+        manifest[key + "_usage"] = {
+            "prompt_tokens": getattr(usage, "prompt_tokens", None),
+            "completion_tokens": getattr(usage, "completion_tokens", None),
+            # 추론을 실제로 했는지는 이 값으로만 확인된다. 0 이면 설정이 먹지 않은 것이다.
+            "reasoning_tokens": getattr(detail, "reasoning_tokens", None) if detail else None,
+        }
     return response
 
 

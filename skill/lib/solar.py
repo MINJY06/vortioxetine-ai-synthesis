@@ -48,6 +48,35 @@ def model_name() -> str:
     return os.environ.get("SOLAR_MODEL", "solar-pro4")
 
 
+# Upstage 문서가 쓰는 값. minimal·low 는 추론을 끄고 medium·high 가 켠다.
+# "max" 는 Upstage 문서에 없다. 게이트웨이가 받아 주는지는 check_reasoning.py 로 확인한다.
+REASONING_LEVELS = ("minimal", "low", "medium", "high")
+
+
+def reasoning_effort() -> str | None:
+    """.env 의 SOLAR_REASONING_EFFORT. 비어 있으면 모델 기본값으로 둔다.
+
+    값을 여기서 막지 않는다. 게이트웨이가 무엇을 받아 주는지는 문서가 아니라
+    실제 호출로만 알 수 있어서, 모르는 값도 일단 보내 보고 거부되면 빼고 다시 건다
+    (generate_report._ask 가 그 되돌리기를 한다).
+    """
+    load_env()
+    value = os.environ.get("SOLAR_REASONING_EFFORT", "").strip()
+    return value or None
+
+
+def max_output_tokens(default: int = 16000) -> int:
+    """.env 의 SOLAR_MAX_OUTPUT_TOKENS.
+
+    추론을 켜면 추론 토큰도 출력 쪽에서 깎이므로, 높은 단계를 쓸 때는 올려야 한다.
+    """
+    load_env()
+    try:
+        return int(os.environ.get("SOLAR_MAX_OUTPUT_TOKENS", "").strip() or default)
+    except ValueError:
+        return default
+
+
 def ask(prompt: str, system: str | None = None, **kw) -> str:
     """한 번 호출하고 본문 텍스트만 돌려준다."""
     msgs = ([{"role": "system", "content": system}] if system else []) + [
