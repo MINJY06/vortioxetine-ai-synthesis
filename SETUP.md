@@ -22,7 +22,7 @@
 |---|---|---|---|---|
 | 합성 경로 | AiZynthFinder 4.4.1 | MolecularAI/aizynthfinder | Windows conda `aizynth` (py3.10) | 공개 모델은 `models/aizynthfinder`에 다운로드 |
 | 합성 경로 | SynthEx (`submission` 브랜치) | schwallergroup/synthex | Windows conda `synthesis-main` (py3.11) | 오프라인 데모는 키 불필요, 라이브는 Gemini 키 필요 |
-| 합성 조건 | ASKCOS context_recommender | gitlab.com/mlpds_mit/askcosv2/context_recommender | Docker (CPU 서비스, :9901) | 모델은 Dropbox에서 `scripts/download_trained_models.sh`로 받음 |
+| 합성 조건 | ASKCOS context_recommender | gitlab.com/mlpds_mit/askcosv2/context_recommender | Docker (CPU 서비스, :9901) | 모델은 Dropbox에서 ASKCOS 저장소 안의 `scripts/download_trained_models.sh` 로 받음 (우리 저장소 파일이 아니다) |
 | 합성 조건 | Parrot | wangxr0526/Parrot | WSL Ubuntu conda `parrot` (py3.7) | Linux 전용, 모델은 Google Drive(gdown) |
 | 산출율 | rxn_yields (Yield-BERT) | rxn4chemistry/rxn_yields | WSL Ubuntu conda `yields` (py3.6) | 저장소가 1.2GB라 `data/`, `trained_models/`, `nbs/` 제외 sparse 클론 |
 | 산출율 | DRFP | reymond-group/drfp | `synthesis-main`에 pip -e | 지문(fingerprint) 생성기 |
@@ -163,7 +163,7 @@ curl.exe -s http://127.0.0.1:9901/health
 
 `core.autocrlf=true`(Windows git 기본값)면 클론할 때 텍스트 파일이 CRLF로 바뀐다. 두 군데서 터졌다.
 
-- ASKCOS `scripts/download_trained_models.sh`가 Linux에서 문법 오류로 실패
+- ASKCOS 저장소의 `scripts/download_trained_models.sh` 가 Linux 에서 문법 오류로 실패
 - SynthEx가 JSON 체크포인트 digest 검증에 실패
 
 클론 후 저장소마다 아래를 실행해 LF로 되돌렸다.

@@ -216,8 +216,11 @@ class DocsPointAtRealFiles(unittest.TestCase):
     """
 
     DOCS = ("README.md", "SETUP.md", "report/README.md")
+    # PowerShell 예시는 역슬래시를 쓴다. 원래 틀렸던 것이 바로 그 형태(`scripts\check_solar.py`)
+    # 였으므로 두 모양을 다 본다.
     PATH_RE = re.compile(
-        r"((?:skill|report|results)/[A-Za-z0-9_./-]+\.(?:py|json|sh|ps1|md|png|txt|patch))")
+        r"((?:skill|report|results|scripts)[/\\][A-Za-z0-9_./\\-]+"
+        r"\.(?:py|json|sh|ps1|md|png|txt|patch))")
 
     def test_no_control_characters(self):
         for name in self.DOCS:
@@ -232,7 +235,9 @@ class DocsPointAtRealFiles(unittest.TestCase):
             for p in sorted(set(self.PATH_RE.findall(raw))):
                 if "<" in p or "*" in p:
                     continue
-                self.assertTrue((SKILL.parent / p).exists(),
+                if "저장소" in raw[max(0, raw.index(p) - 60):raw.index(p)]:
+                    continue        # 남의 저장소 안의 파일이라고 밝힌 것
+                self.assertTrue((SKILL.parent / p.replace("\\", "/")).exists(),
                                 "%s 가 %s 를 가리키는데 그런 파일이 없다" % (name, p))
 
 if __name__ == "__main__":
