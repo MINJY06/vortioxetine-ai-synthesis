@@ -202,5 +202,38 @@ class ReadmeMatchesCode(unittest.TestCase):
                     "%d행에서 표가 끊긴다. 바로 위가 빈 줄인데 머리글 줄이 아니다: %s"
                     % (i + 1, lines[i][:60]))
 
+
+class DocsPointAtRealFiles(unittest.TestCase):
+    """문서가 가리키는 파일이 실제로 있는지 본다.
+
+    SETUP.md 가 `scripts/check_solar.py` 라고 적어 두었는데 실제로는 skill/scripts 아래에
+    있었고, patches/ 를 skill/patches/ 로 옮긴 뒤에도 옛 경로를 가리켰다. 없는 근거 파일
+    이름(`..._v3.json`)과 없는 폴더(`harnessA_v3/`)도 명령 예시에 남아 있었다.
+
+    그리고 SETUP.md 안에 BEL(0x07) 문자가 둘 있었다. 어딘가에서 `D:\\ai_...` 를 쓰며 `\\a` 가
+    이스케이프로 해석된 것이다. 경로가 `D:<BEL>i_organic_synthesis` 가 되어 그대로 붙여
+    넣으면 실패한다. 눈으로는 보이지 않는다.
+    """
+
+    DOCS = ("README.md", "SETUP.md", "report/README.md")
+    PATH_RE = re.compile(
+        r"((?:skill|report|results)/[A-Za-z0-9_./-]+\.(?:py|json|sh|ps1|md|png|txt|patch))")
+
+    def test_no_control_characters(self):
+        for name in self.DOCS:
+            raw = (SKILL.parent / name).read_text(encoding="utf-8")
+            for ch in "\x00\x07\x08\x0b\x0c\x1b":
+                self.assertNotIn(ch, raw,
+                                 "%s 에 제어문자 %r 가 있다. 경로가 깨져 있다." % (name, ch))
+
+    def test_every_repo_path_exists(self):
+        for name in self.DOCS:
+            raw = (SKILL.parent / name).read_text(encoding="utf-8")
+            for p in sorted(set(self.PATH_RE.findall(raw))):
+                if "<" in p or "*" in p:
+                    continue
+                self.assertTrue((SKILL.parent / p).exists(),
+                                "%s 가 %s 를 가리키는데 그런 파일이 없다" % (name, p))
+
 if __name__ == "__main__":
     unittest.main()

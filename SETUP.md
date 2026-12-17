@@ -51,7 +51,7 @@
 
    넣은 뒤 확인:
    ```powershell
-   python scripts\check_solar.py
+   python skill\scripts\check_solar.py
    ```
 2. (선택) SynthEx 라이브 실행용 `GEMINI_API_KEY`
 3. Discovery Studio 에서 CPK 직접 보기 — **이미 수행했습니다.** 결과는
@@ -83,13 +83,14 @@ python -c "import zipfile; zipfile.ZipFile('episetup_v411_3.exe').extractall('ms
 
 ```powershell
 # 3. 설치 대신 MSI 관리자 추출 (권한 상승 불필요)
-msiexec /a msi\epiwebsetup.msi /qn TARGETDIR="D:i_organic_synthesis\_downloads\episuite\extracted"
+msiexec /a msi\epiwebsetup.msi /qn TARGETDIR="D:\ai_organic_synthesis\_downloads\episuite\extracted"
 ```
 
 ```powershell
 # 4. 끓는점·녹는점 받아오기 (GUI 창 제어로 실행된다)
-powershell -ExecutionPolicy Bypass -STA -File skill\scripts
-un_episuite_mpbp.ps1 -EpiDir "D:i_organic_synthesis\_downloads\episuite\extracted" -Out results\episuite_20261216\mpbp_raw.json
+powershell -ExecutionPolicy Bypass -STA -File skill\scripts\run_episuite_mpbp.ps1 `
+  -EpiDir "D:\ai_organic_synthesis\_downloads\episuite\extracted" `
+  -Out results\episuite_20261216\mpbp_raw.json
 ```
 
 MPBPWIN 은 명령행 출력을 지원하지 않아 창을 띄워 제어한다. 창은 화면 밖으로 옮기므로
@@ -108,14 +109,30 @@ MPBPWIN 은 명령행 출력을 지원하지 않아 창을 띄워 제어한다. 
 오류 메시지에서 키 값을 가린다.
 
 ```
-skill/lib/solar.py     load_env() / get_client() / ask()
-skill/scripts/check_solar.py 연결 확인 (키 값은 출력하지 않음)
+skill/lib/solar.py     load_env() / get_client() / model_name() / ask()
+                       reasoning_effort() / context_tokens() / max_output_tokens()
+skill/scripts/check_solar.py      연결 확인 (키 값은 출력하지 않음)
+skill/scripts/check_reasoning.py  추론 강도가 실제로 먹는지 확인
 ```
+
+`.env` 로 정하는 호출 설정은 셋이다. 자세한 뜻은 `skill/SKILL.md` 의 「Solar 호출 설정」에 있다.
+
+| 변수 | 기본값 | 뜻 |
+|---|---|---|
+| `SOLAR_CONTEXT_TOKENS` | 500000 | 이 모델이 한 번에 받는 입력+출력 토큰 수 |
+| `SOLAR_MAX_OUTPUT_TOKENS` | 32768 | 응답 길이 상한 |
+| `SOLAR_REASONING_EFFORT` | (비움) | 추론 강도. 비우면 모델 기본값 |
+
+**OpenCode 로 돌릴 때는 이 값들이 쓰이지 않는다.** 저장소 루트 `opencode.json` 의
+`provider.aimy-solar.models.solar-pro4` 안에 `body.reasoning_effort` 로 따로 적어 두었다.
+파이썬이 API 를 직접 부르는 길과 OpenCode 로 가는 길이 서로 다르므로 둘 다 둔다.
+`opencode.json` 에는 `skills.paths` 와 기본 `model` 도 있어야 한다. `skills.paths` 가 없으면
+OpenCode 가 스킬을 아예 읽지 않는다.
 
 ## 점검
 
 ```powershell
-C:\Users\AMOS\miniforge3\envs\synthesis-main\python.exe scripts\check_env.py
+C:\Users\AMOS\miniforge3\envs\synthesis-main\python.exe skill\scripts\check_env.py
 ```
 
 `check_env.py`는 import와 파일 존재만 본다. 실제 동작은 아래 표로 따로 확인했다.
@@ -169,7 +186,7 @@ macOS/Ubuntu뿐이라 Windows에서만 발생한다.
 `skill/patches/synthex-windows-newline.patch`로 `write_text(..., newline="\n")` 2곳을 고쳤다. 적용:
 
 ```powershell
-git -C external\synthex apply ..\..\patches\synthex-windows-newline.patch
+git -C external\synthex apply ..\..\skill\patches\synthex-windows-newline.patch
 ```
 
 ### 3. Zenodo 다운로드가 반복해서 끊김
@@ -291,10 +308,16 @@ opencode run --model aimy-solar/solar-pro4 "Reply with exactly: HARNESS_OK"
 opencode run --model aimy-solar/solar-pro4 "skill/inputs/harness_task.md 를 읽고 거기 적힌 대로 수행하라."
 ```
 
-4. 두 결과를 비교합니다.
+4. 두 결과를 비교합니다. 2026-12-16 에 쓴 `..._v3.json` 과 `harnessA_v3/` 는 지금 저장소에
+   없습니다. 보고서는 돌릴 때마다 새로 만들고 지우기 때문입니다(`report/README.md`).
+   그때의 비교 결과만 `results/harness_20261216/comparison.json` 에 남아 있습니다.
 
 ```powershell
-python skill/scripts/compare_harness.py --evidence report/vortioxetine_evidence_v3.json --a report/harnessA_v3/report.json --a-label "generate_report.py" --b report/harnessB_v3/report.json --b-label "opencode" --out results/harness_20261216/comparison.json
+python skill/scripts/compare_harness.py `
+  --evidence report/vortioxetine_evidence.json `
+  --a <A 하네스 출력 폴더>/report.json --a-label "generate_report.py" `
+  --b <B 하네스 출력 폴더>/report.json --b-label "opencode" `
+  --out results/harness_20261216/comparison.json
 ```
 
 ## 학교 AIMy 크레딧 소진 시
@@ -302,9 +325,36 @@ python skill/scripts/compare_harness.py --evidence report/vortioxetine_evidence_
 게이트웨이가 HTTP **402**를 돌려주면 크레딧이 없는 것입니다. 이미 받아 둔 Solar 응답이
 있다면 사람이 본문을 고치지 않고도 검증·렌더링할 수 있습니다.
 
+이미 받아 둔 Solar 응답의 형태에 따라 길이 둘입니다.
+
 ```powershell
-python skill/scripts/generate_report.py --evidence report/vortioxetine_evidence_v4.json --output-dir report/<폴더> --adopt report/<폴더>/solar_response.txt
+# (가) 채워진 양식(마크다운)을 받아 둔 경우 — 지금 쓰는 길
+python skill/scripts/finish_report.py <받아 둔 양식.md>
+
+# (나) 문단 48 개가 담긴 JSON 을 받아 둔 경우 — 예전 길
+python skill/scripts/generate_report.py `
+  --evidence report/vortioxetine_evidence.json `
+  --output-dir report/<폴더> --adopt <받아 둔 응답.json>
 ```
 
-`--adopt`는 형식 계약 검사를 그대로 통과시켜야 하고, 통과하지 못하면 아무것도 쓰지 않습니다.
-본문을 사람이 손으로 고치는 경로는 어디에도 없습니다.
+`--adopt` 는 **JSON** 을 읽습니다(`json.loads`). 확장자가 `.txt` 라도 안에 든 것이 JSON 이어야
+합니다. 둘 다 형식 계약 검사를 그대로 통과시켜야 하고, 통과하지 못하면 아무것도 쓰지
+않습니다. 본문을 사람이 손으로 고치는 경로는 어디에도 없습니다.
+
+## 보고서를 만드는 길
+
+환경이 다 되었으면 보고서는 세 걸음이다. 자세한 것은 `report/README.md` 에 있다.
+
+```powershell
+# 1. 양식 만들기 (이미 report/report_template.md 에 있다)
+python skill/scripts/make_template.py `
+  --evidence report/vortioxetine_evidence.json `
+  --output   report/report_template.md
+
+# 2. Solar 에게 report/report_template.md 의 【작성: …】 48 개를 채운
+#    전체 파일을 그대로 출력하게 하고, 받은 글을 파일로 저장한다.
+#    Solar 는 저장소를 웹으로 읽으므로 파이썬을 돌리지도, 그림을 넣지도 못한다.
+
+# 3. 검사하고 그림 11 장·표 10 개를 넣어 docx 를 만든다
+python skill/scripts/finish_report.py <저장한.md>
+```
