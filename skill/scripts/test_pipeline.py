@@ -162,5 +162,45 @@ class SkillDocMatchesCode(unittest.TestCase):
             self.assertIn(name, code,
                           "SKILL.md 가 %s 를 가리키는데 스킬 코드 어디에도 없다" % name)
 
+
+class ReadmeMatchesCode(unittest.TestCase):
+    """README 가 코드·근거와 어긋나지 않는지 본다.
+
+    README 의 그림 목록이 보고서가 실제로 쓰는 11 장과 달랐다. 보고서에 안 들어가는 그림
+    다섯 장을 보고서의 그림인 양 적어 두고, 들어가는 일곱 장은 빠져 있었다. 그리고 우리가
+    철회한 "Ullmann" 이 본문에 그대로 남아 있었다.
+    """
+
+    def setUp(self):
+        self.doc = (SKILL.parent / "README.md").read_text(encoding="utf-8")
+        self.ev = json.loads(
+            (SKILL.parent / "report" / "vortioxetine_evidence.json").read_text(encoding="utf-8"))
+
+    def _report_figures(self):
+        used = [b[1] for sid in L.SECTIONS for b in L.LAYOUT[sid] if b[0] == "fig"]
+        return [self.ev["figures"][k]["file"] for k in used]
+
+    def test_readme_lists_every_figure_the_report_uses(self):
+        for path in self._report_figures():
+            self.assertIn("`%s`" % path, self.doc,
+                          "보고서가 쓰는 그림 %s 가 README 에 없다" % path)
+
+    def test_readme_does_not_use_retracted_wording(self):
+        """계산으로 철회한 말이 README 에 되살아나지 않아야 한다."""
+        for phrase in L.rules_from(self.ev)["forbidden_phrases"]:
+            self.assertNotIn(phrase, self.doc,
+                             "README 에 철회한 표현 '%s' 가 있다" % phrase)
+
+    def test_readme_tables_are_not_broken_by_blank_lines(self):
+        """표 한가운데 빈 줄이 있으면 마크다운이 거기서 표를 끊는다."""
+        lines = self.doc.split("\n")
+        for i in range(1, len(lines) - 1):
+            if lines[i].startswith("|") and not lines[i - 1].strip():
+                nxt = lines[i + 1] if i + 1 < len(lines) else ""
+                self.assertTrue(
+                    nxt.startswith("|-") or nxt.startswith("|:") or "---" in nxt,
+                    "%d행에서 표가 끊긴다. 바로 위가 빈 줄인데 머리글 줄이 아니다: %s"
+                    % (i + 1, lines[i][:60]))
+
 if __name__ == "__main__":
     unittest.main()

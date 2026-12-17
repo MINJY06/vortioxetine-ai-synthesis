@@ -20,8 +20,8 @@
 | `report/figures/` | 보고서에 들어가는 그림 11장 |
 | `results/` | 각 모델의 원본 출력 (실행별 폴더, 덮어쓰지 않음) |
 | `skill/configs/` | 프로젝트 범위, 적용범위 차단기 명부 |
-
 | `skill/inputs/` | 대상 물질 후보 목록 |
+| `skill/references/` | 다른 약물의 문헌 근거 |
 
 > **스킬 폴더 구성** — 모델 호출 코드(`skill/scripts/`), 적용범위 차단기 명부
 > (`skill/configs/`), 후보 목록(`skill/inputs/`)이 전부 `skill/` 안에 있습니다.
@@ -63,7 +63,7 @@ rank 1은 피페라진이 이미 붙은 원료를 사오는 1단계 경로라 '�
 
 ```
 2-브로모티오페놀 + 1-요오도-2,4-다이메틸벤젠
-    --(1단계: C-S, Ullmann)-->  브로모 싸이오에터 중간체
+    --(1단계: C-S 결합 형성)-->  브로모 싸이오에터 중간체
     --(2단계: C-N, Buchwald-Hartwig, + 피페라진)-->  보티옥세틴
 ```
 
@@ -179,14 +179,24 @@ DRFP 쪽에는 USPTO로 학습된 모델이 없어(`buchwald-hartwig-xgb-model.j
 
 | 파일 | 내용 |
 |---|---|
-| `report/figures/fig_route_tree.png` | 역합성 경로 트리 (분기 포함) |
-| `report/figures/fig_route_forward.png` | 정방향 2단계 흐름 + 단계별 조건 + 수율 판정 |
-| `report/figures/fig_mech_step1_CS.png` | 1단계 메커니즘 — Cu(I)/Cu(III) 사이클, 전자쌍 이동, 형식전하 |
-| `report/figures/fig_mech_step2_CN.png` | 2단계 메커니즘 — Pd(0)/Pd(II) 사이클, 전자쌍 이동, 형식전하 |
-| `report/figures/fig_electron_sites.png` | MOPAC PM7 부분전하로 본 반응 자리 |
-| `report/figures/fig_frontier_homo_lumo.png` | HOMO/LUMO 에너지 자리와 궤도가 몰린 원자 |
-| `report/figures/fig_steric_3d.png` | 두 질소의 ball-and-stick vs CPK 비교 |
-| `report/figures/fig_amine_scope.png` | 수율 모델이 학습한 아민 vs 실제로 필요한 아민 |
+| `report/figures/fig_structure.png` | 이 보고서가 만들려는 목표 물질, 보티옥세틴의 구조 |
+| `report/figures/fig_route_tree.png` | AiZynthFinder rank 6 역합성 트리 |
+| `report/figures/fig_routes_literature.png` | 보티옥세틴 공정 경로 3 종과 AI 예측 경로의 대조 |
+| `report/figures/fig_conditions_vs_patent.png` | AI 조건 예측과 공정 특허 조건의 대조 |
+| `report/figures/fig_amine_scope.png` | 수율 모델이 학습한 아민과 이번 반응의 아민 비교 |
+| `report/figures/fig_yield_models.png` | 수율 모델의 적용범위 |
+| `report/figures/fig_step1_panel.png` | 1 단계 C–S 결합 형성 |
+| `report/figures/fig_step2_panel.png` | 2 단계 C–N 결합 형성(Buchwald-Hartwig) |
+| `report/figures/fig_electron_sites.png` | 어느 원자가 전자를 내놓는지 PM7 계산 전하로 표시한 그림 |
+| `report/figures/fig_frontier_homo_lumo.png` | MOPAC PM7 로 계산한 HOMO/LUMO 자리 |
+| `report/figures/fig_sasa.png` | 반응 전후 두 질소의 접근 가능 표면적 |
+
+보고서에 들어가는 그림은 이 **11 장**이며, 자리와 캡션은 `skill/scripts/report_layout.py` 의
+`LAYOUT` 과 근거 파일의 `figures` 가 정합니다. 번호는 렌더러가 매깁니다.
+
+`report/figures/` 에는 보고서에 쓰지 않는 그림도 있습니다 — `fig_route_forward.png`,
+`fig_mech_step1_CS.png`, `fig_mech_step2_CN.png`, `fig_steric_3d.png`, `fig_ds_cpk.png` 는
+검토용으로 그린 것이고 지금 보고서에는 들어가지 않습니다.
 
 메커니즘 그림의 δ 표기는 MOPAC 계산값으로 검증했습니다. 아릴 할라이드의 탄소는
 흔히 δ+로 그리지만 실제 계산값은 C–I –0.12, C–Br –0.03으로 **δ+가 아니며**,
@@ -272,13 +282,16 @@ B는 `opencode`에 같은 과제를 파일로 준 것입니다.
 
 | 항목 | A: generate_report.py | B: opencode |
 |---|---|---|
-| 섹션 계약(11개·순서·중복 없음) | 지킴 | 어김 |
+| 섹션 계약(11개·순서·중복 없음)※ | 지킴 | 어김 |
 | 낸 섹션 개수 | 11 | 15 |
 | 문단 수 | 41 | 53 |
 | 본문 글자 수 | 10,734 | 8,791 |
 | 근거에서 인용한 수치 종류 | 114 | 69 |
 | 근거에 없는 숫자 | 0 | 0 |
 | 걸린 시간(초, 아래 교란 요인 참고) | 32.3 | 150.0 |
+
+※ 이 비교를 돌린 2026-12-16 당시의 레이아웃은 11 절이었습니다. 지금은 교수님 예시에
+맞춰 **요약 + 1~8 절 + 참고문헌**으로 바뀌었습니다. 위 표의 숫자는 그때의 기록입니다.
 
 두 하네스 모두 **근거에 없는 숫자를 지어내지 않았고**, 현재 대상이 아닌 약물 이름이나
 실행하지 않은 도구를 출처로 적지 않았습니다. 스킬에 적은 "하지 말 것"은 하네스가 달라도
@@ -335,7 +348,7 @@ B의 소요 시간에는 과제 파일·스킬·근거를 스스로 찾아 읽�
 | 6 | 거부 — 문단은 늘었으나 한 문장짜리, 본문이 절반으로 | **문단 길이·본문 글자수 하한** 추가 |
 | 7 | 거부 — 본문이 불어나 21쪽 | **본문 글자수 상한** 추가 |
 | 8 | 실패 — 문단 수 상한에 막히자 같은 id의 섹션을 또 만듦 | 상한을 넓히고 **섹션 id 중복 금지** 추가 |
-| 9 | **최종** | 그림 최대 크기를 5.1×4.0인치로 맞춰 20쪽 제한에 여유 확보. 이후 Discovery Studio CPK 캡처를 그림으로 추가(Solar 재호출 없이 렌더링만) |
+| 9 | **최종** | 그림 최대 크기를 5.1×4.0인치로 맞춰 20쪽 제한에 여유 확보(지금 값은 5.0×7.0인치입니다 — 글꼴을 맑은 고딕으로 바꾸며 다시 쟀습니다). 이후 Discovery Studio CPK 캡처를 그림으로 추가(Solar 재호출 없이 렌더링만) |
 | 10 | **현재** | 절 제목·문단 수·표와 그림의 자리를 Solar가 정하던 것을 `report_layout.py`로 옮김. 돌릴 때마다 모양이 달라지던 문제가 사라졌다. 교수님 예시의 차례(1~8절)에 맞추고 표를 4개→10개로, 그림을 11장으로 정리. 정책 확률을 손으로 옮겨 적다 틀린 것을 원본 트리에서 직접 읽도록 고침 |
 
 5~9회차는 사람이 문장을 고친 것이 아니라, **무엇이 좋은 보고서인가를 기계가 검사할 수 있는
