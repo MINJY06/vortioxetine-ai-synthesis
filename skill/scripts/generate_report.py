@@ -37,7 +37,9 @@ MIN_PARAGRAPH_CHARS = 110
 # 번호 목록 항목은 문단보다 짧아도 된다.
 MIN_LIST_ITEM_CHARS = 60
 # 쪽수 가드. 실제 20 쪽 판정은 verify_report.py 가 Word 로 세는 쪽수로 한다.
-MAX_BODY_CHARS = 16500
+# 제출본(18 쪽)의 본문이 11,755 자였다. 맑은 고딕은 바탕보다 넓어 같은 글자수가 더
+# 많은 쪽을 먹는다. 12,500 자가 그림 11 장·표 10 개와 함께 20 쪽에 들어가는 한계다.
+MAX_BODY_CHARS = 12500
 MAX_REPAIRS = 2          # 형식이 어긋나면 Solar 에게 다시 맡기는 횟수
 # 본문 48 문단에 7,000~10,000 토큰쯤 든다. 추론을 켜면 추론 토큰도 여기서 깎이므로
 # 이보다 적게 남으면 보내 봐야 중간에 잘린다. 보내기 전에 끊는다.
@@ -50,6 +52,12 @@ _HANGUL = re.compile(r"[\uac00-\ud7a3]")
 _LONG_HASH = re.compile(r"\b[0-9a-f]{16,}\b")
 _ISO_TIME = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}")
 _NUMBER = re.compile(r"(?<![A-Za-z0-9])-?\d+(?:,\d{3})*(?:\.\d+)?")
+
+# 문서 전체 글꼴. 한글은 w:eastAsia 로 따로 지정해야 Word 가 제대로 쓴다.
+# 라틴 문자까지 맑은 고딕으로 두는 이유: 그림 안 글씨가 맑은 고딕이라 본문만 세리프면
+# 같은 쪽에서 글씨가 두 벌로 보인다.
+KFONT_LATIN = "Malgun Gothic"
+KFONT_HANGUL = "\ub9d1\uc740 \uace0\ub515"
 
 DARK = RGBColor(0x1C, 0x3A, 0x3A)
 GREY = RGBColor(0x5A, 0x6A, 0x6A)
@@ -430,8 +438,8 @@ def _caption(doc, text, size=9):
     cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
     cap.paragraph_format.space_before = Pt(2)
     run = cap.runs[0]
-    run.font.name = "Malgun Gothic"
-    run._element.rPr.rFonts.set(qn("w:eastAsia"), "\ub9d1\uc740 \uace0\ub515")
+    run.font.name = KFONT_LATIN
+    run._element.rPr.rFonts.set(qn("w:eastAsia"), KFONT_HANGUL)
     run.font.size = Pt(size)
     run.font.color.rgb = GREY
     return cap
@@ -442,7 +450,9 @@ def _add_figure(doc, item):
     from PIL import Image
     with Image.open(item["file"]) as im:
         w, h = im.size
-    max_w, max_h = 6.0, 7.0   # 본문 폭. 그림을 이 폭에 맞춰 그리므로 줄이지 않는다
+    # 그림 11 장의 높이를 다 더하면 본문 영역으로 여러 쪽이 된다. 폭을 본문 폭(6.0in)까지
+    # 키우면 20 쪽을 넘긴다. 5.0in 이 글씨가 아직 읽히면서 20 쪽에 들어가는 폭이다.
+    max_w, max_h = 5.0, 7.0
     natural_w = w / 150.0
     width = min(max_w, max(natural_w, 2.2))
     if (h / w) * width > max_h:
@@ -491,22 +501,24 @@ def _references(doc, ev):
 
 def render_docx(report, evidence, path):
     doc = Document()
-    # 논문 관례: 본문은 명조(세리프), 제목은 고딕, 그림 안 글씨는 고딕.
+    # 본문·제목·캡션·표를 모두 맑은 고딕으로 맞춘다. 그림 안 글씨도 맑은 고딕이라
+    # 문서 전체가 한 글꼴로 읽힌다. 섞어 쓰면 그림과 본문의 글씨가 따로 논다.
     style = doc.styles["Normal"]
-    _set_font(style, latin="Times New Roman", hangul="\ubc14\ud0d5")
+    _set_font(style, latin=KFONT_LATIN, hangul=KFONT_HANGUL)
     style.font.size = Pt(10)
-    style.paragraph_format.line_spacing = 1.28
+    style.paragraph_format.line_spacing = 1.15
     style.paragraph_format.space_after = Pt(6)
     style.paragraph_format.space_before = Pt(0)
     style.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-    for name in ("Title", "Heading 1", "Heading 2", "Heading 3"):
+    for name in ("Title", "Heading 1", "Heading 2", "Heading 3",
+                 "List Number", "List Bullet"):
         try:
-            _set_font(doc.styles[name], latin="Malgun Gothic", hangul="\ub9d1\uc740 \uace0\ub515")
+            _set_font(doc.styles[name], latin=KFONT_LATIN, hangul=KFONT_HANGUL)
         except KeyError:
             pass
     for sec in doc.sections:
         sec.top_margin = sec.bottom_margin = Inches(0.75)
-        sec.left_margin = sec.right_margin = Inches(0.87)
+        sec.left_margin = sec.right_margin = Inches(0.75)
 
     doc.add_heading(report["title"], 0)
     figures = evidence.get("figures") or {}
