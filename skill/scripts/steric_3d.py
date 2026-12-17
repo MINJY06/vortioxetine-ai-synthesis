@@ -180,7 +180,22 @@ def frame(mol, i_a, i_b):
     return [(dot(p, u), dot(p, v), dot(p, d)) for p in pos]
 
 
-def draw(ax, mol, pts, style, i_a, i_b, title):
+def limits(mol, pts, i_a, i_b):
+    """두 칸이 쓸 공통 눈금 범위. 같은 분자를 나란히 두는 그림이므로 범위가 달라지면
+    왼쪽과 오른쪽의 크기가 달라져 비교가 안 된다. 그래서 한 번만 잡아 둘 다 쓴다.
+
+    여백은 거기 실제로 무엇이 있는지 보고 잡는다. 전에는 위쪽을 원자 중심에서 3.6 만큼
+    무조건 비웠는데, 이름표는 분자 한가운데 있는 질소 위에 붙으므로 그 띠가 통째로
+    빈칸이 되어 분자가 종이에서 작아졌다.
+    """
+    pad = max(PT.GetRvdw(a.GetSymbol()) for a in mol.GetAtoms())   # 제일 큰 CPK 공
+    xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
+    top = max(max(ys) + pad, max(pts[i_a][1], pts[i_b][1]) + 3.4 + 0.55)
+    return ((min(xs) - pad - 0.3, max(xs) + pad + 0.3),
+            (min(ys) - pad - 0.2, top))
+
+
+def draw(ax, mol, pts, style, i_a, i_b, title, lims):
     order = sorted(range(len(pts)), key=lambda i: pts[i][2])  # 뒤에서 앞으로
     if style == "stick":
         for bd in mol.GetBonds():
@@ -194,33 +209,39 @@ def draw(ax, mol, pts, style, i_a, i_b, title):
                             facecolor=CPK.get(s, "#a1a1aa"),
                             edgecolor="#18181b", lw=0.6,
                             zorder=2 + pts[i][2], alpha=1.0))
+    # 이름표는 CPK 칸에서 흰 수소 공 위에 떨어진다. 흰 바탕을 깔아야 글자가 읽힌다.
     for i, tag, col in [(i_a, "N(아릴)", "#1d4ed8"), (i_b, "N(자유)", "#15803d")]:
         ax.annotate(tag, (pts[i][0], pts[i][1]),
                     xytext=(pts[i][0], pts[i][1] + 3.4),
-                    ha="center", fontsize=6.8, fontweight="bold", color=col,
-                    arrowprops=dict(arrowstyle="-", color=col, lw=1.4),
+                    ha="center", va="center", fontsize=6.8, fontweight="bold", color=col,
+                    arrowprops=dict(arrowstyle="-", color=col, lw=1.4,
+                                    shrinkA=4, shrinkB=0),
+                    bbox=dict(boxstyle="round,pad=0.22", facecolor="white",
+                              edgecolor=col, lw=0.7, alpha=0.95),
                     zorder=100)
-    ax.set_title(title, fontsize=7.2, pad=10)
+    ax.set_title(title, fontsize=7.2, pad=6)
     ax.set_aspect("equal"); ax.axis("off")
-    xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
-    ax.set_xlim(min(xs) - 2.2, max(xs) + 2.2)
-    ax.set_ylim(min(ys) - 1.6, max(ys) + 3.6)
+    ax.set_xlim(*lims[0]); ax.set_ylim(*lims[1])
 
 
 pts = frame(mol, i_aryl, i_free)
-fig, axes = plt.subplots(1, 2, figsize=(6.0, 2.95))
+lims = limits(mol, pts, i_aryl, i_free)
+fig, axes = plt.subplots(1, 2, figsize=(6.0, 3.15))
 draw(axes[0], mol, pts, "stick", i_aryl, i_free,
-     "ball-and-stick — 두 질소 모두 열려 보인다")
+     "ball-and-stick — 두 질소 모두 열려 보인다", lims)
 draw(axes[1], mol, pts, "cpk", i_aryl, i_free,
-     "CPK (실제 원자 반지름) — 아릴 쪽 질소는 가려진다")
-fig.suptitle("보티옥세틴의 두 질소: 같은 전하, 다른 접근성", fontsize=10.0, fontweight="bold", y=0.98)
+     "CPK (실제 원자 반지름) — 아릴 쪽 질소는 가려진다", lims)
+# 큰 제목과 칸 제목이 한 줄 차이로 붙어 글자가 겹쳤다. 큰 제목을 맨 위로 올리고
+# 그림판 자체를 내려서 두 줄 사이를 벌린다.
+fig.suptitle("보티옥세틴의 두 질소: 같은 전하, 다른 접근성",
+             fontsize=10.0, fontweight="bold", y=0.985, va="top")
 cap = (f"PM7 전하  N(아릴) {sites['N_aryl']['pm7_charge']:+.3f} / "
        f"N(자유) {sites['N_free']['pm7_charge']:+.3f}      "
        f"SASA(탐침 2.0 Å)  N(아릴) {sites['N_aryl']['sasa_probe_2.0_A2']:.2f} Å$^2$ / "
        f"N(자유) {sites['N_free']['sasa_probe_2.0_A2']:.2f} Å$^2$\n"
        "RDKit 3차원 좌표를 직접 투영해 그린 그림이다. Discovery Studio 출력이 아니다.")
 fig.text(0.5, 0.045, cap, ha="center", fontsize=6.2, color="#3f3f46")
-fig.subplots_adjust(top=0.86, bottom=0.20, wspace=0.02, left=0.02, right=0.98)
+fig.subplots_adjust(top=0.80, bottom=0.19, wspace=0.02, left=0.02, right=0.98)
 fig.savefig(FIGDIR / "fig_steric_3d.png", dpi=300)
 plt.close(fig)
 print("\n그림:", FIGDIR / "fig_steric_3d.png")

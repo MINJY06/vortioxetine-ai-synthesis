@@ -224,33 +224,104 @@ def _ds_cpk_png():
 def _ds_capture_to_print(src, dst):
     """DS 화면 캡처를 종이에 얹을 수 있는 그림으로 바꾼다.
 
-    DS 는 검은 배경에 분자를 그린다. 캡처를 그대로 보고서에 넣으면 한 쪽의 절반이
-    검은 사각형이 되고, 흑백으로 인쇄하면 분자가 배경에 묻힌다. 실제로 한 번 그렇게
-    나왔다. 그래서 두 가지만 한다. 배경의 검은색을 흰색으로 바꾸고, 분자 둘레의 빈
-    자리를 잘라낸다. 분자 자체의 색과 모양은 건드리지 않는다.
+    DS 는 검은 배경에 분자를 그린다. 캡처를 그대로 넣으면 한 쪽의 절반이 검은 사각형이
+    된다. 한 번 그렇게 나왔다. 그래서 전에는 검은 화소를 흰색으로 바꿨는데, 그러면
+    이번에는 반대 문제가 생겼다. DS 의 수소 공은 밝은 회색이라 흰 바탕에서 사라지고
+    탄소만 남아, 공 하나하나가 구별되지 않는 회색 덩어리가 된다.
 
-    전에는 사람이 그림판으로 해 두고 결과만 두었다. 그러면 파일을 지우고 다시 돌릴 때
-    검은 원본이 그 자리에 들어간다.
+    그래서 배경색은 DS 가 그린 대로 둔다. 대신
+      - 분자 둘레의 빈 검은 자리를 잘라내 화면이 종이를 덜 먹게 하고,
+      - 무엇을 보라는 그림인지 옆에 흰 바탕으로 적는다.
+    캡처 화소 자체는 색도 모양도 건드리지 않는다. 화살표와 글자는 바깥에 둔다.
+
+    사람이 그림판으로 손봐 결과만 두면, 파일을 지우고 다시 돌릴 때 손본 것이 사라진다.
+    그래서 다듬는 일을 전부 여기에 적어 둔다.
     """
-    from PIL import Image, ImageChops
+    import json as _json
+
+    import numpy as np
+    from PIL import Image
+
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    plt.rcParams["font.family"] = "Malgun Gothic"
+    plt.rcParams["axes.unicode_minus"] = False
+
     im = Image.open(src).convert("RGB")
-    # 배경(검정)을 흰색으로 뒤집는다. 분자는 회색~흰색이므로 반전하면 어두워진다.
-    # 대신 어두운 화소만 흰색으로 바꾸고 나머지는 그대로 둔다.
-    px = im.load()
-    w, h = im.size
-    for y in range(h):
-        for x in range(w):
-            r, g, bl = px[x, y]
-            if r < 24 and g < 24 and bl < 24:
-                px[x, y] = (255, 255, 255)
-    # 둘레의 흰 여백을 잘라낸다.
-    bg = Image.new("RGB", im.size, (255, 255, 255))
-    box = ImageChops.difference(im, bg).convert("L").point(lambda v: 255 if v > 12 else 0).getbbox()
-    if box:
-        pad = 8
-        im = im.crop((max(0, box[0] - pad), max(0, box[1] - pad),
-                      min(w, box[2] + pad), min(h, box[3] + pad)))
-    im.save(dst)
+    a = np.asarray(im).astype(int)
+
+    # 분자가 차지한 자리만 남기고 검은 여백을 잘라낸다.
+    ys, xs = np.where(a.sum(2) > 36)
+    pad = 10
+    x0, x1 = max(0, xs.min() - pad), min(a.shape[1], xs.max() + 1 + pad)
+    y0, y1 = max(0, ys.min() - pad), min(a.shape[0], ys.max() + 1 + pad)
+    crop = a[y0:y1, x0:x1]
+    ch, cw = crop.shape[:2]
+
+    # 눈에 보이는 질소를 찾는다. DS 의 질소 색은 파랑이고, 이 화면에는 한 덩어리만 있다.
+    blue = (crop[:, :, 2] - np.maximum(crop[:, :, 0], crop[:, :, 1])) > 35
+    bys, bxs = np.where(blue)
+    n_xy = (float(bxs.mean()), float(bys.mean())) if len(bxs) > 200 else None
+
+    st = _json.loads((ROOT / "results" / "steric_20261216" / "steric_3d.json")
+                     .read_text(encoding="utf-8"))["sites"]
+    s_free = st["N_free"]["sasa_probe_2.0_A2"]
+    s_aryl = st["N_aryl"]["sasa_probe_2.0_A2"]
+
+    FW, FH = 6.0, 3.30
+    fig = plt.figure(figsize=(FW, FH), dpi=300)
+    fig.patch.set_facecolor("white")
+
+    fig.text(0.5, 0.975, "Discovery Studio Visualizer 2025  —  Display Style: CPK",
+             ha="center", va="top", fontsize=9.5, fontweight="bold", color="#18181b")
+
+    # 캡처를 넣을 자리. 자른 그림의 가로세로 비를 그대로 지켜야 공이 찌그러지지 않는다.
+    ax_h = 0.745
+    ax_w = ax_h * FH / FW * (cw / ch)
+    ax = fig.add_axes([0.035, 0.115, ax_w, ax_h])
+    ax.imshow(crop.astype("uint8"), interpolation="lanczos")
+    ax.set_xticks([]); ax.set_yticks([])
+    for sp in ax.spines.values():
+        sp.set_color("#a1a1aa"); sp.set_linewidth(0.8)
+
+    tx = 0.035 + ax_w + 0.045           # 오른쪽 설명 칸의 왼쪽 끝
+    BLUE, GREY2 = "#1d4ed8", "#3f3f46"
+
+    fig.text(tx, 0.845, "● 화면에 보이는 질소  —  자유 N",
+             fontsize=7.6, fontweight="bold", color=BLUE, va="center")
+    fig.text(tx, 0.775, f"다음 반응이 일어날 자리다.\nSASA(탐침 2.0 Å) {s_free:.2f} Å$^2$",
+             fontsize=7.0, color=GREY2, va="top", linespacing=1.5)
+
+    fig.text(tx, 0.595, "● 화면에 없는 질소  —  아릴 N",
+             fontsize=7.6, fontweight="bold", color="#52525b", va="center")
+    fig.text(tx, 0.525,
+             "이미 아릴기가 붙은 자리다. 둘레의 탄소와\n"
+             "수소 공에 덮여 어느 쪽에서 돌려 봐도\n"
+             f"표면에 드러나지 않는다. SASA {s_aryl:.2f} Å$^2$",
+             fontsize=7.0, color=GREY2, va="top", linespacing=1.5)
+
+    fig.text(tx, 0.315,
+             "회색 = 탄소, 흰색 = 수소, 파란색 = 질소.\n"
+             "황 원자는 이 각도에서 가려져 보이지 않는다.",
+             fontsize=7.0, color="#71717a", va="top", linespacing=1.5)
+
+    # 보이는 질소를 가리킨다. 글자는 흰 바탕 쪽에 두고 화살표만 캡처 안으로 들어간다.
+    if n_xy is not None:
+        ax.annotate("", xy=n_xy, xycoords=ax.transData,
+                    xytext=(tx - 0.012, 0.845), textcoords=fig.transFigure,
+                    arrowprops=dict(arrowstyle="-|>", color=BLUE, lw=1.5,
+                                    shrinkA=2, shrinkB=3,
+                                    connectionstyle="arc3,rad=0.16"))
+
+    fig.text(0.5, 0.020,
+             "원본 캡처: results/ds_20261216/ds_cpk_vortioxetine_raw.png\n"
+             "화살표와 글자는 보고서에서 덧붙였다. 캡처 화면은 자르기 말고는 손대지 않았다.",
+             ha="center", va="bottom", fontsize=6.2, color="#71717a", linespacing=1.5)
+
+    fig.savefig(dst, dpi=300, facecolor="white")
+    plt.close(fig)
 
 
 def fig(name, caption, path=None):
