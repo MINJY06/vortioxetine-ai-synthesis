@@ -15,7 +15,7 @@
 
 쓰는 법
 -------
-    python skill/scripts/make_template.py --evidence <근거.json> --output report/report_template.md
+    python skill/scripts/make_template.py --evidence <근거.json> --output skill/report_template.md
 """
 import argparse
 import json
@@ -102,7 +102,7 @@ def build(evidence, out_dir=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--evidence", required=True, type=Path)
-    ap.add_argument("--output", type=Path, default=ROOT / "report" / "report_template.md")
+    ap.add_argument("--output", type=Path, default=ROOT / "skill" / "report_template.md")
     args = ap.parse_args()
     ev = json.loads(args.evidence.read_text(encoding="utf-8"))
     text = build(ev, args.output.resolve().parent)

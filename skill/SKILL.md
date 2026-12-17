@@ -9,7 +9,17 @@ description: 약물 구조를 입력받아 실제 합성 경로·조건·수율 
 
 이 아래로 28,000 자가 더 있지만 **네가 만들 파일은 하나뿐이다.**
 
-> `report/report_template.md` 의 `【작성: …】` 빈칸을 글로 바꾼 것.
+> `skill/report_template.md` 의 `【작성: …】` 빈칸을 글로 바꾼 것.
+
+**그 파일은 이 문서 바로 옆에 있다.** 같은 `skill/` 폴더다. 열어서 읽는다. 웹으로 읽고
+있다면 이 주소다.
+
+```
+https://raw.githubusercontent.com/MINJY06/vortioxetine-ai-synthesis/main/skill/report_template.md
+```
+
+**그 파일을 열기 전에는 한 글자도 쓰지 않는다.** 이 문서만 읽고 쓰기 시작하면 반드시
+시스템 설명서가 나온다. 실제로 세 번 그랬다.
 
 그 밖에는 아무 파일도 만들지 않는다. 특히 다음은 전부 **실패**다.
 
@@ -23,9 +33,20 @@ description: 약물 구조를 입력받아 실제 합성 경로·조건·수율 
 | 이 문서를 요약한다 | 이 문서는 너에 대한 설명서가 아니다 |
 | 폴더 구조·사용 모델 목록을 보고서에 옮긴다 | 그건 시스템 설명서지 분석 보고서가 아니다 |
 
-**실제로 두 번 어겼다.** 한 번은 `.docx` 를 직접 만들고 본문에 "그림 11장은 … 현재 텍스트
-버전에서는 생략되었다" 고 적어 그림 0 장짜리 파일이 나왔다. 또 한 번은 이 문서의 폴더 구조
-표를 「1.3 제출물 구성」으로 옮긴 15 쪽짜리 시스템 설명서를 냈다. 둘 다 0 점짜리다.
+**실제로 세 번 어겼다.** 전부 그림 0 장이었고 전부 0 점짜리다.
+
+| 언제 | 무엇을 냈나 |
+|---|---|
+| 1 | `.docx` 를 직접 만들고 본문에 "그림 11장은 … 현재 텍스트 버전에서는 생략되었다" 고 적었다 |
+| 2 | 이 문서의 폴더 구조 표를 「1.3 제출물 구성」으로 옮긴 15 쪽짜리 시스템 설명서 |
+| 3 | 「2. 스킬 폴더 구성」「8. SKILL.md 핵심 설계 원칙」「9. 보고서 그림 구성 — 13장」 으로 이 문서와 README 를 요약한 12 절짜리 "검토 보고서" |
+
+3 번이 특히 그럴듯했다. 절 번호도 있고 표도 14 개 있었다. 그런데 **보고서가 아니라 이
+저장소에 대한 설명**이었다. 읽는 사람이 알고 싶은 것은 보티옥세틴을 어떻게 만드는가이지
+이 코드가 어떻게 생겼는가가 아니다.
+
+세 번 다 공통점이 하나다. **양식 파일을 열지 않았다.** 열었다면 쓸 자리가 48 곳으로
+정해져 있고 절 제목이 이미 박혀 있다는 것을 봤을 것이다.
 
 아래의 실행 절차·그림 규칙·검증 절차는 **사람과 코드가 하는 일**이다. 네가 읽어 맥락을
 얻는 것은 좋지만, 네 손으로 실행하는 것은 양식 채우기 하나다.
@@ -50,13 +71,13 @@ description: 약물 구조를 입력받아 실제 합성 경로·조건·수율 
 
 ### 그래서 네가 내놓는 것은 이것 하나다
 
-`report/report_template.md` 를 읽고, `【작성: …】` 48 개를 글로 바꾼 **파일 전체를 그대로
+`skill/report_template.md` 를 읽고, `【작성: …】` 48 개를 글로 바꾼 **파일 전체를 그대로
 답변에 출력한다.** 처음부터 끝까지 전부다. 다음을 한 줄도 빠뜨리지 않는다.
 
 | 그대로 두는 줄 | 왜 |
 |---|---|
 | `<!-- slot: 절/자리 -->` | 어느 글이 어느 자리인지 이걸로 찾는다. 지우면 거부된다 |
-| `![설명](figures/…)` 11 줄 | 렌더러가 그림을 넣는 자리. 개수를 세어 확인한다 |
+| `![설명](figures/…)` 13 줄 | 렌더러가 그림을 넣는 자리. 개수를 세어 확인한다 |
 | `[표: 이름]` 10 줄 | 표는 근거 파일에서 코드가 그린다 |
 | `# 제목`, `## 절 제목` | 차례는 이미 정해져 있다 |
 
@@ -67,11 +88,11 @@ description: 약물 구조를 입력받아 실제 합성 경로·조건·수율 
 ```
 1.  python skill/scripts/make_template.py \
         --evidence report/vortioxetine_evidence.json \
-        --output   report/report_template.md
+        --output   skill/report_template.md
     → 빈칸 48 개, 그림 줄 13 개, 표 줄 10 개가 든 양식이 생긴다.
       그림 파일이 하나라도 없으면 여기서 멈춘다.
 
-2.  ★ 네 차례 ★  report/report_template.md 를 읽고
+2.  ★ 네 차례 ★  skill/report_template.md 를 읽고
     【작성: …】 48 개를 지시대로 글로 바꾼 **파일 전체를 답변에 출력한다.**
     - 그 밖의 줄은 글자 그대로 옮긴다. ![설명](경로) 줄 13 개도 그대로.
     - 파일을 만들려 하지 않는다. 그림을 받으려 하지 않는다.
@@ -226,10 +247,10 @@ WSL의 yields 환경에서 실행한다. 수율은 **예측 전에 적용범위�
 ### 5. 보고서 생성 — 양식을 만들고, 채우고, 렌더링한다
 
 ```
-python skill/scripts/make_template.py   --evidence <파일> --output report/report_template.md
+python skill/scripts/make_template.py   --evidence <파일> --output skill/report_template.md
    ↓  모델이 【작성: …】 빈칸만 글로 바꾼다. 이것이 모델의 전부다.
 python skill/scripts/generate_report.py --evidence <파일> --output-dir <새 폴더> \
-       --from-template report/report_template.md
+       --from-template skill/report_template.md
 ```
 
 `--from-template` 없이 돌리면 `generate_report.py` 가 직접 Solar 를 부르고 문장만 JSON 으로
@@ -298,7 +319,7 @@ OpenAI 호환 chat completions 에는 컨텍스트를 키우는 인자가 없다
 백지에서 보고서를 만들게 하지 않는다. **양식을 먼저 만들고 빈칸만 채우게 한다.**
 
 ```
-python skill/scripts/make_template.py --evidence <근거.json> --output report/report_template.md
+python skill/scripts/make_template.py --evidence <근거.json> --output skill/report_template.md
    ↓  모델이 【작성: ...】 블록만 글로 바꾼다
 python skill/scripts/generate_report.py --evidence <근거.json> \
        --output-dir report/<폴더> --from-template <채운 양식.md>

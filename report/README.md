@@ -17,12 +17,12 @@ Solar 는 저장소를 **웹으로 읽는다.** 파이썬을 돌리지 못하고
 한 줄로 끝낸다.
 
 ```
-1. (양식은 이미 report/report_template.md 에 있다. 다시 만들려면)
+1. (양식은 이미 skill/report_template.md 에 있다. 다시 만들려면)
    python skill/scripts/make_template.py \
           --evidence report/vortioxetine_evidence.json \
-          --output   report/report_template.md
+          --output   skill/report_template.md
 
-2. Solar 에게 report/report_template.md 의 【작성: …】 48 개를 채운
+2. Solar 에게 skill/report_template.md 의 【작성: …】 48 개를 채운
    전체 파일을 그대로 출력하게 한다. 받은 글을 파일로 저장한다.
 
 3. python skill/scripts/finish_report.py <저장한.md>

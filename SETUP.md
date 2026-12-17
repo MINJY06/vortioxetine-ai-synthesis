@@ -346,12 +346,12 @@ python skill/scripts/generate_report.py `
 환경이 다 되었으면 보고서는 세 걸음이다. 자세한 것은 `report/README.md` 에 있다.
 
 ```powershell
-# 1. 양식 만들기 (이미 report/report_template.md 에 있다)
+# 1. 양식 만들기 (이미 skill/report_template.md 에 있다)
 python skill/scripts/make_template.py `
   --evidence report/vortioxetine_evidence.json `
-  --output   report/report_template.md
+  --output   skill/report_template.md
 
-# 2. Solar 에게 report/report_template.md 의 【작성: …】 48 개를 채운
+# 2. Solar 에게 skill/report_template.md 의 【작성: …】 48 개를 채운
 #    전체 파일을 그대로 출력하게 하고, 받은 글을 파일로 저장한다.
 #    Solar 는 저장소를 웹으로 읽으므로 파이썬을 돌리지도, 그림을 넣지도 못한다.
 
