@@ -114,13 +114,92 @@ def page_count(path):
         return None, None
 
 
+# 모델이 보고서 대신 "시스템 설명서" 를 내는 실패가 있었다. 15 쪽짜리 PDF 의 1 절이
+# 「프로젝트 개요 / 제출물 구성 / skill\u002f 폴더 내용」 이었다. 스킬 문서를 요약한 것이다.
+# 분석 보고서에는 나올 이유가 없는 말들을 적어 둔다.
+SYSTEM_MANUAL_WORDS = (
+    "제출물 구성", "스킬 폴더", "폴더 내용", "프로젝트 폴더는",
+    "SKILL.md", "generate_report.py", "build_evidence", "results/",
+    "보고서 생성 시스템", "자동화된 보고서",
+)
+
+
+def _pdf_report(path):
+    """모델이 PDF 로 낸 경우. 쪽수·이미지 수·본문을 보고 같은 잣대로 잰다."""
+    import pypdfium2 as pdfium
+    import pypdfium2.raw as raw
+    import report_layout as L
+
+    doc = pdfium.PdfDocument(str(path))
+    want_fig = len([b for sid in L.SECTIONS for b in L.LAYOUT[sid] if b[0] == "fig"])
+    got_fig = sum(1 for pg in doc for ob in pg.get_objects()
+                  if ob.type == raw.FPDF_PAGEOBJ_IMAGE)
+    text = "\n".join(pg.get_textpage().get_text_range() for pg in doc)
+
+    print("파일 %s" % path)
+    print("  %d 쪽, 이미지 %d 개 (계약 그림 %d 장)" % (len(doc), got_fig, want_fig))
+
+    bad = []
+    if got_fig == 0:
+        bad.append("이미지가 0 개다. 모델이 파일을 직접 만들고 그림을 건너뛴 것이다. "
+                   "generate_report.py 로 다시 낸다")
+    elif got_fig != want_fig:
+        bad.append("이미지가 %d 개다. 계약은 그림 %d 장이다" % (got_fig, want_fig))
+    bad += _content_faults(text)
+    return _verdict(bad)
+
+
+def _content_faults(text):
+    """본문 글만 보고 잡을 수 있는 것들. docx 와 pdf 가 함께 쓴다."""
+    import re
+    import report_layout as L
+
+    bad = []
+    m = re.search(r"(생략되었|삽입되어야|넣어야 한다|텍스트 버전)", text)
+    if m:
+        line = next((ln.strip() for ln in text.splitlines() if m.group(1) in ln), m.group(1))
+        bad.append("본문에 그림을 미루는 문구가 있다: %s" % line[:70])
+
+    hits = [w for w in SYSTEM_MANUAL_WORDS if w in text]
+    if hits:
+        bad.append("보고서가 아니라 시스템 설명서다. 스킬 문서를 요약한 흔적: %s. "
+                   "보고서는 약물의 분석 결과를 쓰는 것이지 이 프로젝트를 소개하는 글이 "
+                   "아니다" % ", ".join(hits[:4]))
+
+    ev = _EVIDENCE_CACHE.get("ev") or {}
+    banned = [p for p in L.rules_from(ev)["forbidden_phrases"] if p in text]
+    if banned:
+        bad.append("되돌린 주장이나 금지된 표현이 있다: %s" % ", ".join(banned[:4]))
+    return bad
+
+
+def _verdict(bad):
+    print()
+    if bad:
+        print("실패")
+        for b in bad:
+            print("  - " + b)
+        return 1
+    print("통과")
+    return 0
+
+
+_EVIDENCE_CACHE = {}
+
+
 def check_standalone_docx(path, evidence_path):
-    """아무 docx 나 레이아웃 계약과 대 본다.
+    """아무 docx/pdf 나 레이아웃 계약과 대 본다.
 
     generate_report.py 를 거치지 않고 모델이 직접 만든 파일을 잡으려고 둔다. 그런 파일은
     report.json 이 없어 평소 검사를 통과할 기회조차 없고, 그래서 아무도 안 본 채로 제출될
-    수 있다. 그림이 0 장인 docx 가 바로 그 경우다.
+    수 있다. 그림이 0 장인 docx 가 그 경우였고, 두 번째는 15 쪽짜리 PDF 시스템 설명서였다.
     """
+    import json as _json
+    if evidence_path and Path(evidence_path).exists():
+        _EVIDENCE_CACHE["ev"] = _json.loads(Path(evidence_path).read_text(encoding="utf-8"))
+    if str(path).lower().endswith(".pdf"):
+        return _pdf_report(path)
+
     from docx import Document
     from docx.oxml.ns import qn
     import report_layout as L
@@ -152,21 +231,10 @@ def check_standalone_docx(path, evidence_path):
     if font != KFONT_HANGUL:
         bad.append("본문 한글 글꼴이 %s 다. %s 여야 한다" % (font or "지정 없음", KFONT_HANGUL))
 
-    # 모델이 "그림은 나중에 넣어라" 같은 변명을 본문에 적어 두는 경우가 있다. 그건 본문이 아니다.
-    import re
-    for p in d.paragraphs:
-        if re.search(r"(생략되었|삽입되어야|넣어야 한다|텍스트 버전)", p.text):
-            bad.append("본문에 그림을 미루는 문구가 있다: %s" % p.text.strip()[:70])
-            break
-
-    print()
-    if bad:
-        print("실패")
-        for b in bad:
-            print("  - " + b)
-        return 1
-    print("통과")
-    return 0
+    body = "\n".join(p.text for p in d.paragraphs)
+    body += "\n" + "\n".join(c.text for t in d.tables for r in t.rows for c in r.cells)
+    bad += _content_faults(body)
+    return _verdict(bad)
 
 
 def main():
