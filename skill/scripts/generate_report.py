@@ -126,12 +126,21 @@ def validate_report(value, content_rules=True):
         # 예전 보고서가 틀리게 적었던 말이 되살아나지 않게 막는다.
         for sid, text in joined.items():
             for phrase in L.FORBIDDEN_PHRASES:
-                if phrase in text:
+                if phrase not in text:
+                    continue
+                # 두 가지는 원인이 달라 안내도 달라야 한다. 하나는 틀린 주장이 되살아난
+                # 것이고, 하나는 모델이 자기가 못 한 일을 본문에 변명으로 적은 것이다.
+                if phrase in L._DEFERRAL:
                     raise ValueError(
-                        "Section '%s' repeats the retracted claim '%s'. The SASA and charge "
-                        "calculations show the free nitrogen stays open, so the molecule does "
-                        "not block its own second arylation; excess piperazine does"
-                        % (sid, phrase))
+                        "Section '%s' defers work to someone else with '%s'. You write "
+                        "sentences only; figures and tables are placed by the renderer, "
+                        "so never mention inserting them. Write the paragraph as if the "
+                        "figure is already on the page" % (sid, phrase))
+                raise ValueError(
+                    "Section '%s' repeats the retracted claim '%s'. The SASA and charge "
+                    "calculations show the free nitrogen stays open, so the molecule does "
+                    "not block its own second arylation; excess piperazine does"
+                    % (sid, phrase))
         # 반드시 남아야 하는 판정이 빠지지 않았는지 본다.
         for sid, groups in L.REQUIRED_CLAIMS.items():
             for group in groups:
@@ -563,6 +572,82 @@ def render_docx(report, evidence, path):
 
 
 # ══════════════════════════════════════════════════════════════════════════
+# SKILL.md 중 보고서를 쓰는 모델이 받아야 할 절만 고른다.
+# 나머지(설치, 모델 실행, 그림 생성, 문서 조립, 검증)는 스킬을 고치는 쪽이 읽는 글이다.
+# 그걸 통째로 system 으로 보냈더니 모델이 "DOCX 에 이미지를 삽입한다" 를 자기 할 일로
+# 읽고 docx 를 직접 만들었다. 그림 0 장짜리 파일이 그렇게 나왔다.
+WRITER_SECTIONS = (
+    "### 다른 약물 사례의 취급 — 본문 유출 금지",
+    "### 전하 기반 해석의 주의 — 계산으로 확인한 뒤에 쓴다",
+    "### 계산 결과가 뒤집은 결론 — 되돌리지 않는다",
+    "## 보고서 내용과 문체",
+    "### 초안에 달린 메모에서 나온 규칙",
+)
+
+# 모델이 자기 할 일로 오해할 만한 말. 지침에 섞여 들어가면 멈춘다.
+_BUILDER_WORDS = ("DOCX", "docx", ".docx", "PDF로", "삽입한다", "저장한다", "렌더링",
+                  "generate_report.py", "build_evidence", "verify_report")
+
+WRITER_PREAMBLE = """당신이 하는 일은 하나다. **문장을 쓴다.**
+
+파일을 만들지 않는다. 표를 그리지 않는다. 그림을 넣지 않는다. 번호를 매기지 않는다.
+그 일은 전부 파이썬이 한다. 당신이 내놓는 것은 문단이 담긴 JSON 하나뿐이다.
+
+그림을 넣을 수 없다는 말을 본문에 적지 않는다. 그림은 당신 몫이 아니라서 적을 일이 없다.
+"그림은 나중에 삽입", "텍스트 버전에서는 생략" 같은 문장을 쓰면 그 응답은 버려진다.
+
+아래는 문장을 쓸 때 지켜야 할 규칙이다. 여기 없는 일은 당신 일이 아니다.
+
+---
+
+"""
+
+
+def _split_sections(text):
+    """마크다운을 제목 줄 기준으로 쪼갠다. 돌려주는 것은 (제목줄, 본문) 목록."""
+    out, head, buf = [], None, []
+    for line in text.splitlines(keepends=True):
+        if line.startswith("## ") or line.startswith("### "):
+            if head is not None:
+                out.append((head, "".join(buf)))
+            head, buf = line.rstrip("\n"), []
+        elif head is not None:
+            buf.append(line)
+    if head is not None:
+        out.append((head, "".join(buf)))
+    return out
+
+
+def build_system_prompt():
+    """모델에게 보낼 지침을 SKILL.md 에서 골라 만든다.
+
+    SKILL.md 를 복사해 두지 않고 그때그때 고르는 이유는, 복사본은 반드시 원본과 따로 놀기
+    때문이다. 규칙을 한 군데서만 고치게 한다.
+    """
+    text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+    found = dict(_split_sections(text))
+    parts = [WRITER_PREAMBLE]
+    missing = []
+    for want in WRITER_SECTIONS:
+        if want in found:
+            parts.append(want + "\n" + found[want])
+        else:
+            missing.append(want)
+    if missing:
+        raise ValueError(
+            "SKILL.md 에서 모델 지침 절을 찾지 못했다: %s. 제목을 바꿨다면 "
+            "generate_report.WRITER_SECTIONS 도 같이 고친다." % ", ".join(missing))
+
+    brief = "\n".join(parts)
+    leaked = [w for w in _BUILDER_WORDS if w in brief]
+    if leaked:
+        raise ValueError(
+            "모델 지침에 문서 조립을 시키는 말이 섞였다: %s. 그 절은 스킬을 고치는 쪽이 "
+            "읽는 글이므로 WRITER_SECTIONS 에서 빼거나 SKILL.md 에서 그 문장을 옮긴다."
+            % ", ".join(leaked))
+    return brief
+
+
 def _check_context(messages, out_cap, manifest, key):
     """보내기 전에 입력이 컨텍스트 안에 들어가는지 잰다.
 
@@ -691,7 +776,7 @@ def main():
     args = parser.parse_args()
     evidence_text = args.evidence.read_text(encoding="utf-8")
     evidence = json.loads(evidence_text)
-    skill = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+    skill = build_system_prompt()
 
     if args.adopt:
         raw = args.adopt.read_text(encoding="utf-8")
