@@ -1,3 +1,4 @@
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -6,6 +7,8 @@ from docx import Document
 import json
 
 import report_layout as L
+
+SKILL = Path(__file__).resolve().parents[1]   # 스킬 폴더
 from build_evidence import canonical_reaction, forward_steps
 from generate_report import SECTIONS, render_docx, validate_report
 
@@ -110,6 +113,54 @@ class PipelineTests(unittest.TestCase):
                 checked += 1
         self.assertTrue(checked, "적용범위 밖 단계가 하나도 없어 검사가 비었다")
 
+
+
+class SkillDocMatchesCode(unittest.TestCase):
+    """SKILL.md 가 코드와 어긋나지 않는지 본다.
+
+    문서와 코드가 따로 놀면 모델이 둘 다 맞추려다 어느 쪽도 못 맞춘다. 실제로 SKILL.md 가
+    없는 절 이름(`methods`, `limitations`)과 없는 검사기(`SECTION_PARAGRAPH_CAP`)를 가리키고,
+    그림 크기를 코드와 다르게 적어 둔 적이 있다. 기계로 잴 수 있는 것은 기계가 잡는다.
+    """
+
+    def setUp(self):
+        self.doc = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+
+    def test_skill_section_list_matches_the_code(self):
+        """절 구성 목록이 HEADINGS 와 같아야 한다."""
+        for sid in L.SECTIONS:
+            self.assertIn(L.HEADINGS[sid], self.doc,
+                          "SKILL.md 의 절 목록에 '%s' 가 없다. HEADINGS 를 바꾸고 문서를 "
+                          "안 고친 것이다." % L.HEADINGS[sid])
+
+    def test_skill_does_not_name_sections_that_do_not_exist(self):
+        """없는 절 이름을 가리키지 않아야 한다."""
+        for ghost in ("`methods`", "`limitations`"):
+            self.assertNotIn(ghost, self.doc,
+                             "SKILL.md 가 %s 절을 가리키는데 그런 절이 없다. 실제 절: %s"
+                             % (ghost, ", ".join(L.SECTIONS)))
+
+    def test_skill_figure_box_matches_the_renderer(self):
+        """그림 상자 크기가 코드와 같아야 한다. 문서가 '같아야 한다' 고 적어 둔 값이다."""
+        src = (SKILL / "scripts" / "generate_report.py").read_text(encoding="utf-8")
+        m = re.search(r"max_w, max_h = ([\d.]+), ([\d.]+)", src)
+        self.assertIsNotNone(m, "generate_report 에서 max_w, max_h 를 못 찾았다")
+        self.assertIn("폭 %s인치·높이 %s인치" % (m.group(1), m.group(2)), self.doc,
+                      "SKILL.md 의 그림 상자 크기가 코드(%s x %s)와 다르다"
+                      % (m.group(1), m.group(2)))
+
+    def test_skill_names_only_constants_that_exist(self):
+        """댄 상수·검사기 이름이 스킬 코드 어딘가에 실제로 있어야 한다.
+
+        한 파일만 보면 안 된다. MIN_PT 는 slide_style.py 에, MAX_BODY_CHARS 는
+        generate_report.py 에 있다. 어디든 있기만 하면 된다. 없으면 문서가 유령을 가리킨다.
+        """
+        code = "\n".join(
+            p.read_text(encoding="utf-8")
+            for p in list((SKILL / "scripts").glob("*.py")) + list((SKILL / "lib").glob("*.py")))
+        for name in sorted(set(re.findall(r"`(_[A-Z][A-Z_]{2,}|MAX_[A-Z_]+|MIN_[A-Z_]+)`", self.doc))):
+            self.assertIn(name, code,
+                          "SKILL.md 가 %s 를 가리키는데 스킬 코드 어디에도 없다" % name)
 
 if __name__ == "__main__":
     unittest.main()
