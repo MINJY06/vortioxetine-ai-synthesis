@@ -52,7 +52,7 @@ def band(ax, letter, head, y_title, mols, y_mol, y_name, note):
         ax.text(cx, y_name, m["name"], ha="center", va="top", fontsize=7.4,
                 fontweight="bold", color=S.TEAL, transform=ax.transAxes)
         ax.text(cx, y_name - 0.026, m["charge"], ha="center", va="top",
-                fontsize=6.6, color=S.GREY, transform=ax.transAxes)
+                fontsize=7.2, color=S.GREY, transform=ax.transAxes)
         x += w + pad
         if m.get("arrow_after"):
             ax.annotate("", xy=(x + aw - 0.004, y_mol), xytext=(x + 0.004, y_mol),
@@ -60,7 +60,7 @@ def band(ax, letter, head, y_title, mols, y_mol, y_name, note):
                         arrowprops=dict(arrowstyle="-|>", lw=1.5, color=S.TEAL,
                                         shrinkA=0, shrinkB=0, mutation_scale=10))
             ax.text(x + aw / 2.0, y_mol + 0.020, m["arrow_after"], ha="center",
-                    va="bottom", fontsize=6.6, color=S.INK, transform=ax.transAxes)
+                    va="bottom", fontsize=7.2, color=S.INK, transform=ax.transAxes)
             x += aw + pad
 
     # 설명 카드는 그리지 않는다. 같은 글이 본문 8.1 절의 A·B·C 문단으로 들어가므로

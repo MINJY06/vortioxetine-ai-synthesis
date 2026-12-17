@@ -38,7 +38,7 @@ for ax, (smi, name, role, bullets, color) in zip(axes, PANELS):
     ax.axis("off")
     ax.set_title(f"{name}\n{role}", fontsize=7.6, color=color, fontweight="bold", pad=6)
     ax.text(0.5, -0.05, "\n".join("· " + b for b in bullets), transform=ax.transAxes,
-            ha="center", va="top", fontsize=6.6, linespacing=1.6)
+            ha="center", va="top", fontsize=7.2, linespacing=1.6)
     for s in ("left", "right", "top", "bottom"):
         ax.spines[s].set_visible(True)
         ax.spines[s].set_color(color)
@@ -48,7 +48,7 @@ for ax, (smi, name, role, bullets, color) in zip(axes, PANELS):
 fig.suptitle("수율 예측 AI가 배운 아민 vs 우리가 쓸 아민", fontsize=10.5, fontweight="bold", y=0.985)
 fig.text(0.5, 0.025,
          "둘 다 '아민'이지만 질소의 환경이 완전히 다르다. 수율 모델(YieldBERT/DRFP)은 왼쪽 한 종류만 학습했다.",
-         ha="center", fontsize=6.5, color="#444")
+         ha="center", fontsize=7.2, color="#444")
 fig.tight_layout(rect=[0, 0.26, 1, 0.93])
 fig.savefig(OUT, dpi=300, facecolor="white")
 print(f"저장: {OUT}")

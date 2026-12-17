@@ -143,10 +143,10 @@ def panel(spec, out, fig_h):
                         arrowprops=dict(arrowstyle="-|>", lw=1.6, color=TEAL,
                                         shrinkA=0, shrinkB=0, mutation_scale=11))
             ax.text(x + arrow_w / 2.0, ymol + 0.028, spec["cond_top"],
-                    ha="center", va="bottom", fontsize=6.8, color=INK,
+                    ha="center", va="bottom", fontsize=7.2, color=INK,
                     transform=ax.transAxes)
             ax.text(x + arrow_w / 2.0, ymol - 0.030, spec["cond_bottom"],
-                    ha="center", va="top", fontsize=6.3, color=GREY,
+                    ha="center", va="top", fontsize=7.2, color=GREY,
                     linespacing=1.45, transform=ax.transAxes)
             x += arrow_w + pad
 
@@ -156,7 +156,7 @@ def panel(spec, out, fig_h):
         ax.text(c, yname, spec[key][2], ha="center", va="top", fontsize=8,
                 fontweight="bold", color=TEAL, transform=ax.transAxes)
         ax.text(c, yname - 0.038, spec[key][3], ha="center", va="top",
-                fontsize=6.6, color=GREY, linespacing=1.4, transform=ax.transAxes)
+                fontsize=7.2, color=GREY, linespacing=1.4, transform=ax.transAxes)
 
     # ── 번호 카드 3개를 가로로 ──────────────────────────────────
     ytop, ch = 0.455, 0.185
@@ -169,7 +169,7 @@ def panel(spec, out, fig_h):
                 "①②③"[i] + " " + head, ha="left", va="center",
                 fontsize=7.2, fontweight="bold", color=TEAL, transform=ax.transAxes)
         ax.text(cx + 0.014, ytop - 0.068, body, ha="left", va="top",
-                fontsize=6.6, color=INK, linespacing=1.55, transform=ax.transAxes)
+                fontsize=7.2, color=INK, linespacing=1.55, transform=ax.transAxes)
 
     # ── 아래 넓은 카드: 핵심 / 계산 / 역할 ───────────────────────
     btop, bh = 0.258, 0.176
@@ -178,7 +178,7 @@ def panel(spec, out, fig_h):
     for tag, text in spec["notes"]:
         ax.text(side + 0.018, y, tag, ha="left", va="center", fontsize=7.2,
                 fontweight="bold", color=TEAL, transform=ax.transAxes)
-        ax.text(side + 0.082, y, text, ha="left", va="center", fontsize=6.8,
+        ax.text(side + 0.082, y, text, ha="left", va="center", fontsize=7.2,
                 color=INK, transform=ax.transAxes)
         y -= 0.052
 
@@ -187,7 +187,7 @@ def panel(spec, out, fig_h):
     for col, text in spec["colorkey"]:
         ax.add_patch(plt.Circle((cx + 0.008, 0.030), 0.0078, transform=ax.transAxes,
                                 facecolor=hexof(col), edgecolor="none"))
-        ax.text(cx + 0.021, 0.030, text, ha="left", va="center", fontsize=6.2,
+        ax.text(cx + 0.021, 0.030, text, ha="left", va="center", fontsize=7.2,
                 color=GREY, transform=ax.transAxes)
         # 한글 한 글자가 6.2 pt 에서 약 0.013 축비율을 쓴다
         cx += 0.021 + 0.0125 * len(text) + 0.016

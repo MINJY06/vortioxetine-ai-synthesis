@@ -38,7 +38,10 @@ plt.rcParams["axes.unicode_minus"] = False
 FIG_W = 6.0             # 보고서 본문 폭(인치). report.docx 의 단 폭과 같다
 DPI = 300
 MOL_ZOOM = 72.0 / DPI   # 300 dpi 그림을 원래 크기로 놓는 배율
-MIN_PT = 6.0            # 이보다 작은 글자는 쓰지 않는다
+# 그림은 FIG_W 인치로 그리지만 문서에는 PLACED_W 인치로 들어간다. 글자도 같은 비율로
+# 줄어드므로, 인쇄될 크기가 6 pt 를 넘으려면 그릴 때 그보다 크게 잡아야 한다.
+PLACED_W = 5.0          # generate_report._add_figure 의 max_w 와 같아야 한다
+MIN_PT = 6.0 * FIG_W / PLACED_W   # = 7.2. 이보다 작은 글자는 쓰지 않는다
 
 TEAL = "#086d70"
 INK = "#18343b"

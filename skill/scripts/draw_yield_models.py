@@ -46,15 +46,15 @@ def panel(ax, title, subtitle, bars, ymax):
         ax.text(x, mae + ymax * 0.030, "%.2f %%p" % mae, ha="center", va="bottom",
                 fontsize=7.4, fontweight="bold", color=INK)
         ax.text(x, mae + ymax * 0.105, "R$^2$ %.3f" % r2, ha="center", va="bottom",
-                fontsize=6.4, color=GREY)
+                fontsize=7.2, color=GREY)
     ax.set_xticks(list(xs))
-    ax.set_xticklabels([b[0] for b in bars], fontsize=6.6)
+    ax.set_xticklabels([b[0] for b in bars], fontsize=7.2)
     ax.set_ylim(0, ymax)
-    ax.set_ylabel("평균 절대 오차 MAE (%p)", fontsize=6.8)
+    ax.set_ylabel("평균 절대 오차 MAE (%p)", fontsize=7.2)
     ax.tick_params(labelsize=6.4)
     ax.set_title(title, fontsize=8.2, fontweight="bold", color=INK, pad=14)
     ax.text(0.5, 1.012, subtitle, transform=ax.transAxes, ha="center", va="bottom",
-            fontsize=6.5, color=GREY)
+            fontsize=7.2, color=GREY)
     ax.grid(axis="y", color="#e3e8ec", lw=1.0, zorder=0)
     ax.set_axisbelow(True)
     for side in ("top", "right"):
