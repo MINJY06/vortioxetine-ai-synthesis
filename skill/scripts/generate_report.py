@@ -63,6 +63,66 @@ DARK = RGBColor(0x1C, 0x3A, 0x3A)
 GREY = RGBColor(0x5A, 0x6A, 0x6A)
 
 
+def read_template(path, evidence):
+    """채워진 양식을 읽어 보고서 구조로 바꾼다.
+
+    `<!-- slot: 절/자리 -->` 바로 다음 덩어리가 그 자리의 글이다. 자리를 주석으로 박아
+    두었으므로 모델이 문단 차례를 흔들어도 어느 글이 어느 자리인지 잃지 않는다.
+
+    `【작성` 이 하나라도 남아 있으면 거부한다. 양식을 반쯤 채운 파일이 보고서가 되는
+    일을 막는다. 그림 줄과 표 줄이 양식에 이미 있으므로 모델이 그림을 빠뜨릴 수 없다.
+    """
+    raw = Path(path).read_text(encoding="utf-8")
+    # 주석은 세지 않는다. 양식 머리말이 규칙을 설명하며 이 표시를 쓰기 때문이다.
+    body_only = re.sub(r"<!--.*?-->", "", raw, flags=re.S)
+    left = body_only.count("\u3010작성")
+    if left:
+        raise ValueError(
+            "양식의 빈칸 \u3010작성...\u3011 이 %d 곳 남아 있다. 모두 글로 바꾼 뒤 다시 "
+            "실행한다. 반쯤 채운 양식은 보고서가 아니다." % left)
+
+    filled, cur, buf = {}, None, []
+    for line in raw.splitlines():
+        m = re.match(r"\s*<!--\s*slot:\s*([A-Za-z0-9_]+)/([A-Za-z0-9_]+)\s*-->\s*$", line)
+        if m:
+            if cur:
+                filled[cur] = "\n".join(buf).strip()
+            cur, buf = (m.group(1), m.group(2)), []
+            continue
+        if cur is None:
+            continue
+        t = line.strip()
+        # 다음 구조 줄을 만나면 그 자리는 끝난 것이다.
+        if t.startswith(("#", "[표:", "[그림:", "[기록:", "[참고문헌")) or t.startswith("<!--"):
+            filled[cur] = "\n".join(buf).strip()
+            cur, buf = None, []
+            continue
+        buf.append(line)
+    if cur:
+        filled[cur] = "\n".join(buf).strip()
+
+    sections, missing = [], []
+    for sid in SECTIONS:
+        paras = []
+        for _kind, slot in L.paragraph_slots(sid):
+            text = filled.get((sid, slot), "").strip()
+            if not text:
+                missing.append("%s/%s" % (sid, slot))
+            paras.append(" ".join(text.split()))
+        sections.append({"id": sid, "paragraphs": paras})
+    if missing:
+        raise ValueError(
+            "양식에서 내용을 찾지 못한 자리: %s. `<!-- slot: 절/자리 -->` 주석을 지우지 "
+            "않았는지 본다." % ", ".join(missing[:8]))
+
+    title = ""
+    for line in raw.splitlines():
+        if line.startswith("# "):
+            title = line[2:].strip()
+            break
+    return {"title": title, "sections": sections}
+
+
 def validate_report(value, evidence=None, content_rules=True):
     """Solar 응답이 계약을 지키는지 본다.
 
@@ -790,12 +850,23 @@ def main():
     parser.add_argument("--output-dir", required=True, type=Path)
     parser.add_argument("--render-only", action="store_true",
                         help="Solar 를 호출하지 않고 기존 report.json 으로 docx 만 다시 그린다")
+    parser.add_argument("--from-template", type=Path,
+                        help="채워진 양식 마크다운을 읽어 보고서를 만든다")
     parser.add_argument("--adopt", type=Path,
                         help="이미 받아 둔 Solar 응답 파일을 검증해 report.json 과 docx 로 만든다.")
     args = parser.parse_args()
     evidence_text = args.evidence.read_text(encoding="utf-8")
     evidence = json.loads(evidence_text)
     skill = build_system_prompt(evidence)
+
+    if args.from_template:
+        report = validate_report(read_template(args.from_template, evidence), evidence)
+        args.output_dir.mkdir(parents=True, exist_ok=True)
+        (args.output_dir / "report.json").write_text(
+            json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        render_docx(report, evidence, args.output_dir / "report.docx")
+        print("양식 %s 를 읽어 만들었다. Solar 를 부르지 않았다." % args.from_template)
+        return
 
     if args.adopt:
         raw = args.adopt.read_text(encoding="utf-8")
