@@ -9,7 +9,7 @@ from mech_common import (blank, species, label, cyc_arrow, epush, charge, legend
                          NU, EL, ARROW, METAL, GREY)
 
 sys.stdout.reconfigure(encoding="utf-8")
-OUT = Path(__file__).resolve().parents[2] / "figures" / "fig_mech_step2_CN.png"
+OUT = Path(__file__).resolve().parents[2] / "report" / "figures" / "fig_mech_step2_CN.png"
 
 fig = plt.figure(figsize=(12.5, 16.2))
 gs = fig.add_gridspec(3, 1, height_ratios=[1.46, 0.80, 0.92], hspace=0.14)

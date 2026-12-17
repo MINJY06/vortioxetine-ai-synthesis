@@ -9,7 +9,7 @@ from mech_common import (blank, species, label, cyc_arrow, epush, charge, legend
                          NU, EL, ARROW, METAL, GREY)
 
 sys.stdout.reconfigure(encoding="utf-8")
-OUT = Path(__file__).resolve().parents[2] / "figures" / "fig_mech_step1_CS.png"
+OUT = Path(__file__).resolve().parents[2] / "report" / "figures" / "fig_mech_step1_CS.png"
 CU = "#b26500"   # 구리색
 
 fig = plt.figure(figsize=(12.5, 16.6))

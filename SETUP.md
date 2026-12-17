@@ -32,7 +32,7 @@
 | 도구 | 상태 |
 |---|---|
 | MOPAC 23.2.5 | 설치됨: `C:\Users\AMOS\miniforge3\envs\mopac-env\Library\bin\mopac.exe` |
-| Discovery Studio Visualizer 2025 | 설치됨: `C:\Program Files\BIOVIA\Discovery Studio 2025\bin\DiscoveryStudio2025.exe`. GUI 전용이며 자동 실행용 COM 클래스(`Accelrys.DiscoveryStudio`)는 ProgID 만 있고 CLSID 가 비어 있어 스크립트로 돌릴 수 없다. **CPK 화면은 손으로 띄워 캡처했다** (`figures/fig_ds_cpk.png`). 아래 절차 참고. |
+| Discovery Studio Visualizer 2025 | 설치됨: `C:\Program Files\BIOVIA\Discovery Studio 2025\bin\DiscoveryStudio2025.exe`. GUI 전용이며 자동 실행용 COM 클래스(`Accelrys.DiscoveryStudio`)는 ProgID 만 있고 CLSID 가 비어 있어 스크립트로 돌릴 수 없다. **CPK 화면은 손으로 띄워 캡처했다** (`report/figures/fig_ds_cpk.png`). 아래 절차 참고. |
 | EPI Suite 4.11 (MPBPWIN) | 사용 가능: `D:\ai_organic_synthesis\_downloads\episuite\extracted`. 관리자 권한이 없어 정식 설치 대신 MSI 관리자 추출을 썼다. 아래 재현 절차 참고. |
 | opencode | 설치됨. pi, feynman은 미설치 (하네스 비교용) |
 
@@ -55,7 +55,7 @@
    ```
 2. (선택) SynthEx 라이브 실행용 `GEMINI_API_KEY`
 3. Discovery Studio 에서 CPK 직접 보기 — **이미 수행했습니다.** 결과는
-   `figures/fig_ds_cpk.png`(보고서용, 검은 여백만 잘라냄)과
+   `report/figures/fig_ds_cpk.png`(보고서용, 검은 여백만 잘라냄)과
    `results/ds_20261216/ds_cpk_vortioxetine_raw.png`(원본 722×616)에 있습니다.
    다시 떠 보려면:
 
@@ -63,7 +63,7 @@
    구조 위에서 **우클릭 → Display Style → CPK → Apply**.
    원자 번호 13번이 아릴기에 붙은 질소, 16번이 남아 있는 자유 질소다.
    보고서의 CPK 그림은 RDKit 으로 그린 것이므로, DS 화면을 쓰려면
-   그림을 따로 저장해 `figures/` 에 넣고 근거 JSON 의 출처 표기를 바꿔야 한다.
+   그림을 따로 저장해 `report/figures/` 에 넣고 근거 JSON 의 출처 표기를 바꿔야 한다.
 4. ASKCOS 쓰기 전 `docker start context_recommender`
 
 ## EPI Suite 재현 절차
@@ -166,7 +166,7 @@ git -C <repo> reset --hard
 `\r\n`으로 저장된다. 그래서 다시 읽을 때 해시가 달라진다. 저장소 README에 적힌 검증 환경이
 macOS/Ubuntu뿐이라 Windows에서만 발생한다.
 
-`patches/synthex-windows-newline.patch`로 `write_text(..., newline="\n")` 2곳을 고쳤다. 적용:
+`skill/patches/synthex-windows-newline.patch`로 `write_text(..., newline="\n")` 2곳을 고쳤다. 적용:
 
 ```powershell
 git -C external\synthex apply ..\..\patches\synthex-windows-newline.patch

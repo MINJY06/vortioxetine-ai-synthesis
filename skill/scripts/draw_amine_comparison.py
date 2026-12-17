@@ -20,7 +20,7 @@ for f in ("Malgun Gothic", "NanumGothic", "Gulim"):
 rcParams["axes.unicode_minus"] = False
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "figures" / "fig_amine_scope.png"
+OUT = ROOT / "report" / "figures" / "fig_amine_scope.png"
 
 PANELS = [
     ("Cc1ccc(N)cc1", "4-메틸아닐린", "학습 데이터의 유일한 아민",

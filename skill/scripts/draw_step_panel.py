@@ -19,7 +19,7 @@
     11 pt 글자가 4.3 pt 로 찍혀 읽을 수 없다. 그래서 처음부터 본문 폭에 맞춰
     그리고, 글자 크기는 문서에 찍힐 크기 그대로 적는다.
 
-출력: figures/fig_step1_panel.png, figures/fig_step2_panel.png
+출력: report/figures/fig_step1_panel.png, report/figures/fig_step2_panel.png
 """
 import io
 import sys
@@ -45,7 +45,7 @@ except AttributeError:
     pass
 
 ROOT = Path(__file__).resolve().parents[2]
-FIGDIR = ROOT / "figures"
+FIGDIR = ROOT / "report" / "figures"
 
 plt.rcParams["font.family"] = "Malgun Gothic"
 plt.rcParams["axes.unicode_minus"] = False

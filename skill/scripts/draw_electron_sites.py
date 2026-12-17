@@ -22,7 +22,7 @@ except AttributeError:
     pass
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "figures" / "fig_electron_sites.png"
+OUT = ROOT / "report" / "figures" / "fig_electron_sites.png"
 Q = json.loads((ROOT / "results" / "charges_20261216" / "mopac_charges.json")
                .read_text(encoding="utf-8"))
 

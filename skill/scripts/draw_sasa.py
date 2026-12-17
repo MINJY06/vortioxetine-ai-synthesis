@@ -30,7 +30,7 @@ Q1 = _before[0]["pm7_charge"]
 Q2 = _before[1]["pm7_charge"]
 Q_ARYL = _after["N_aryl"]["pm7_charge"]
 Q_FREE = _after["N_free"]["pm7_charge"]
-OUT = ROOT / "figures" / "fig_sasa.png"
+OUT = ROOT / "report" / "figures" / "fig_sasa.png"
 
 TEAL = "#0F7F7F"
 RED = "#C0392B"

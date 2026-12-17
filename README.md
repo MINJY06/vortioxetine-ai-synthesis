@@ -17,7 +17,7 @@
 | `skill/` | `SKILL.md` (Solar Pro 4용 지시문) + `lib/solar.py` (모델 호출) |
 | `skill/scripts/` | 모델 6종 호출·분석·그림 생성 코드 |
 | `report/` | 최종 보고서 (생성 방법은 `report/README.md`) |
-| `figures/` | 보고서에 들어가는 그림 6장 |
+| `report/figures/` | 보고서에 들어가는 그림 11장 |
 | `results/` | 각 모델의 원본 출력 (실행별 폴더, 덮어쓰지 않음) |
 | `skill/configs/` | 프로젝트 범위, 적용범위 차단기 명부 |
 
@@ -179,14 +179,14 @@ DRFP 쪽에는 USPTO로 학습된 모델이 없어(`buchwald-hartwig-xgb-model.j
 
 | 파일 | 내용 |
 |---|---|
-| `figures/fig_route_tree.png` | 역합성 경로 트리 (분기 포함) |
-| `figures/fig_route_forward.png` | 정방향 2단계 흐름 + 단계별 조건 + 수율 판정 |
-| `figures/fig_mech_step1_CS.png` | 1단계 메커니즘 — Cu(I)/Cu(III) 사이클, 전자쌍 이동, 형식전하 |
-| `figures/fig_mech_step2_CN.png` | 2단계 메커니즘 — Pd(0)/Pd(II) 사이클, 전자쌍 이동, 형식전하 |
-| `figures/fig_electron_sites.png` | MOPAC PM7 부분전하로 본 반응 자리 |
-| `figures/fig_frontier_homo_lumo.png` | HOMO/LUMO 에너지 자리와 궤도가 몰린 원자 |
-| `figures/fig_steric_3d.png` | 두 질소의 ball-and-stick vs CPK 비교 |
-| `figures/fig_amine_scope.png` | 수율 모델이 학습한 아민 vs 실제로 필요한 아민 |
+| `report/figures/fig_route_tree.png` | 역합성 경로 트리 (분기 포함) |
+| `report/figures/fig_route_forward.png` | 정방향 2단계 흐름 + 단계별 조건 + 수율 판정 |
+| `report/figures/fig_mech_step1_CS.png` | 1단계 메커니즘 — Cu(I)/Cu(III) 사이클, 전자쌍 이동, 형식전하 |
+| `report/figures/fig_mech_step2_CN.png` | 2단계 메커니즘 — Pd(0)/Pd(II) 사이클, 전자쌍 이동, 형식전하 |
+| `report/figures/fig_electron_sites.png` | MOPAC PM7 부분전하로 본 반응 자리 |
+| `report/figures/fig_frontier_homo_lumo.png` | HOMO/LUMO 에너지 자리와 궤도가 몰린 원자 |
+| `report/figures/fig_steric_3d.png` | 두 질소의 ball-and-stick vs CPK 비교 |
+| `report/figures/fig_amine_scope.png` | 수율 모델이 학습한 아민 vs 실제로 필요한 아민 |
 
 메커니즘 그림의 δ 표기는 MOPAC 계산값으로 검증했습니다. 아릴 할라이드의 탄소는
 흔히 δ+로 그리지만 실제 계산값은 C–I –0.12, C–Br –0.03으로 **δ+가 아니며**,
@@ -356,7 +356,7 @@ B의 소요 시간에는 과제 파일·스킬·근거를 스스로 찾아 읽�
 - 화학적 타당성에 대한 전문가 검토
 - Synthex 경로 생성 — 보티옥세틴으로 시도했으나 Gemini 무료 할당량이 0이라 차단. 경로 모델 2종 비교는 미완
 - Discovery Studio **자동 실행** — COM 클래스가 등록돼 있지 않아 스크립트로는 못 띄웁니다.
-  CPK 화면은 사람이 직접 띄워 캡처했습니다(`figures/fig_ds_cpk.png`)
+  CPK 화면은 사람이 직접 띄워 캡처했습니다(`report/figures/fig_ds_cpk.png`)
 - 학교 AIMy 크레딧이 소진되어(게이트웨이가 402 반환) 그 뒤로는 Solar를 더 호출하지
   못했습니다. 최종본은 소진 직전에 받은 응답을 `--adopt`로 검증·렌더링한 것이며,
   본문은 Solar가 쓴 그대로입니다

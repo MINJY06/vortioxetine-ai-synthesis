@@ -18,7 +18,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "results/frontier_20261216/mopac_frontier.json"
-OUTFILE = ROOT / "figures" / "fig_frontier_homo_lumo.png"
+OUTFILE = ROOT / "report" / "figures" / "fig_frontier_homo_lumo.png"
 
 f = json.loads(DATA.read_text(encoding="utf-8"))
 

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """보티옥세틴 공정 경로 3 종과 AI 예측 경로의 대조.
 
-보고서 2 절 에 쓰는 그림이다. figures/ 에 바로 쓴다.
+보고서 2 절 에 쓰는 그림이다. report/figures/ 에 바로 쓴다.
 """
 # -*- coding: utf-8 -*-
 
@@ -21,7 +21,7 @@ plt.rcParams["font.family"] = "Malgun Gothic"
 plt.rcParams["axes.unicode_minus"] = False
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
-NEW = ROOT / "figures"
+NEW = ROOT / "report" / "figures"
 NEW.mkdir(exist_ok=True)
 
 TEAL = "#0F7F7F"

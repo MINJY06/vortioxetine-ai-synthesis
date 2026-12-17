@@ -19,6 +19,7 @@
 ("fig", 그림이름)                            그림 — 파이썬이 붙인다
 표와 그림의 번호는 render 가 나오는 차례대로 매긴다. 번호를 손으로 적지 않는다.
 """
+from pathlib import Path
 
 # 절 차례. 참고문헌은 Solar 가 쓰지 않고 파이썬이 그대로 찍는다.
 SECTIONS = ["summary", "selection", "route", "conditions", "yield",
@@ -212,3 +213,24 @@ def briefs_from(evidence):
             "근거 파일에 문단 지시문이 없다: %s. 근거 생성기의 LAYOUT_BRIEFS 를 "
             "report_layout.LAYOUT 과 맞춘다." % ", ".join(missing[:8]))
     return got
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def figure_path(info):
+    """근거 파일의 그림 경로를 실제 파일로 바꾼다.
+
+    상대 경로면 저장소 뿌리에 붙인다. 옛 근거 파일에는 절대 경로가 들어 있으므로 그것도
+    받아 준다. 어느 쪽이든 없는 파일이면 바로 말하고 멈춘다. 그림을 못 찾은 채로 보고서를
+    만들면 그림 없는 보고서가 나온다.
+    """
+    raw = (info or {}).get("file", "")
+    if not raw:
+        raise FileNotFoundError("그림 경로가 비어 있다: %r" % (info,))
+    p = Path(raw)
+    if not p.is_absolute():
+        p = ROOT / p
+    if not p.is_file():
+        raise FileNotFoundError(
+            "그림 파일이 없다: %s (근거 파일에는 %r 로 적혀 있다). 그림을 먼저 그린다." % (p, raw))
+    return p

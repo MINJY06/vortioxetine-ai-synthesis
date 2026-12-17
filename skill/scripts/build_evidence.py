@@ -69,7 +69,7 @@ def main():
         image_path = figures / (step["id"] + ".png")
         image.save(image_path)
         step["figure"] = str(image_path.resolve())
-    references = ROOT / "references" / (args.target + ".json")
+    references = ROOT / "skill" / "references" / (args.target + ".json")
     bundle = {"target": target, "route_rank": args.rank, "is_stock_connected": route["is_solved"], "steps": steps, "raw_route_file": str((args.run / (args.target + "_routes.json")).resolve()), "model_manifest": json.loads((args.run / "manifest.json").read_text(encoding="utf-8")), "yield_scale_warning": yields["limitation"], "references": json.loads(references.read_text(encoding="utf-8")) if references.exists() else {"status": "not_verified"}, "limitations": ["Stock-connected route is not proof of synthetic feasibility.", "Parrot scores are ranking scores, not yield or calibrated probability.", "Blank predicted reagent slots do not prove that no additional reagents are needed.", "Yield percentages are withheld pending inverse scaling verification.", "One target cannot establish general model accuracy."]}
     path = args.run / (args.target + "_evidence.json")
     path.write_text(json.dumps(bundle, ensure_ascii=False, indent=2), encoding="utf-8")

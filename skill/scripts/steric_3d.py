@@ -44,7 +44,7 @@ plt.rcParams["axes.unicode_minus"] = False
 
 ROOT = Path(__file__).resolve().parents[2]
 OUTDIR = ROOT / "results" / "steric_20261216"
-FIGDIR = ROOT / "figures"
+FIGDIR = ROOT / "report" / "figures"
 MOPAC = Path(r"C:/Users/AMOS/miniforge3/envs/mopac-env/Library/bin/mopac.exe")
 
 VORTIOXETINE = "Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1"
@@ -232,11 +232,11 @@ payload = {
     "sasa_method": "RDKit rdFreeSASA (Shrake-Rupley), Bondi vdW 반지름",
     "sites": sites,
     "piperazine_before_reaction": pip_cmp,
-    "figure": "figures/fig_steric_3d.png",
+    "figure": "report/figures/fig_steric_3d.png",
     "tool_note": ("Discovery Studio Visualizer 2025 는 설치되어 있으나 GUI 전용이고 자동 실행용 "
                   "COM 클래스가 등록되어 있지 않아 스크립트로 돌리지 못했다. 보고서의 CPK 그림은 "
                   "RDKit 좌표를 직접 투영해 그린 것이며 Discovery Studio 출력이 아니다. "
-                  "Discovery Studio 화면은 사람이 직접 띄워 따로 캡처했고 figures/fig_ds_cpk.png 에 있다. "
+                  "Discovery Studio 화면은 사람이 직접 띄워 따로 캡처했고 report/figures/fig_ds_cpk.png 에 있다. "
                   "DS 로 같은 것을 보려면 results/ds_20261216/vortioxetine_3d.mol 을 열고 "
                   "우클릭 -> Display Style -> CPK -> Apply 를 누른다."),
     "ds_input_file": "results/ds_20261216/vortioxetine_3d.mol",

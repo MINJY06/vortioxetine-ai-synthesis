@@ -19,6 +19,7 @@
 """
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -49,7 +50,17 @@ HEADER = """<!-- 이 파일은 make_template.py 가 만든 양식이다. 손으�
 TITLE = "Vortioxetine: AI-Predicted Synthetic Route, Reaction Conditions, and Yield Applicability"
 
 
-def build(evidence):
+def _rel(path, out_dir):
+    """양식 파일이 놓이는 자리에서 본 그림 경로."""
+    if out_dir is None:
+        return path.as_posix()
+    try:
+        return os.path.relpath(path, out_dir).replace("\\", "/")
+    except ValueError:          # 다른 드라이브면 상대 경로가 없다
+        return path.as_posix()
+
+
+def build(evidence, out_dir=None):
     briefs = L.briefs_from(evidence)
     figs = evidence.get("figures") or {}
     out = [HEADER.format(title=TITLE)]
@@ -70,14 +81,17 @@ def build(evidence):
             elif kind == "fig":
                 info = figs.get(block[1]) or {}
                 cap = info.get("caption", "")
-                path = Path(info.get("file", ""))
-                if not path.is_file():
+                try:
+                    path = L.figure_path(info)
+                except FileNotFoundError as exc:
                     raise FileNotFoundError(
-                        "그림 파일이 없다: %s -> %s. 그림을 먼저 그린 뒤 양식을 만든다. "
-                        "그림 없는 양식은 그림 없는 보고서가 된다." % (block[1], path))
+                        "그림 '%s' 를 찾지 못해 양식을 만들지 않는다. %s "
+                        "그림 없는 양식은 그림 없는 보고서가 된다." % (block[1], exc)) from exc
                 # 죽은 표시가 아니라 진짜 마크다운 이미지 줄로 적는다. 렌더러는 LAYOUT 을 보고
                 # 넣지만, 양식을 다른 도구로 변환해도 그림이 따라오게 하려는 것이다.
-                out.append("![%s](%s)\n" % (cap, path.as_posix()))
+                # 경로는 **양식 파일에서 본 상대 경로**다. 절대 경로를 적으면 저장소를 옮긴
+                # 순간 그림을 못 찾는다. 모델이 그림을 하나도 못 찾은 일이 실제로 있었다.
+                out.append("![%s](%s)\n" % (cap, _rel(path, out_dir)))
             elif kind == "note":
                 out.append("[기록: %s]\n" % block[1])
     out.append("## %s\n" % L.HEADINGS.get("references", "참고문헌"))
@@ -91,7 +105,7 @@ def main():
     ap.add_argument("--output", type=Path, default=ROOT / "report" / "report_template.md")
     args = ap.parse_args()
     ev = json.loads(args.evidence.read_text(encoding="utf-8"))
-    text = build(ev)
+    text = build(ev, args.output.resolve().parent)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(text, encoding="utf-8")
     slots = sum(L.expected_paragraphs(s) for s in L.SECTIONS)

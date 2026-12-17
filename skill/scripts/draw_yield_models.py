@@ -67,7 +67,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--evidence", required=True, type=Path)
     ap.add_argument("--output", type=Path,
-                    default=ROOT / "figures" / "fig_yield_models.png")
+                    default=ROOT / "report" / "figures" / "fig_yield_models.png")
     args = ap.parse_args()
 
     y = json.loads(args.evidence.read_text(encoding="utf-8"))["yield"]

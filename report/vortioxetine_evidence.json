@@ -1585,47 +1585,47 @@
   },
   "figures": {
     "structure": {
-      "file": "D:\\ai_organic_synthesis\\final-project\\results\\screen_20261215T073042872281Z\\vortioxetine_structure.png",
+      "file": "report/figures/fig_structure.png",
       "caption": "이 보고서가 만들려는 목표 물질, 보티옥세틴의 구조."
     },
     "route_tree": {
-      "file": "D:\\ai_organic_synthesis\\final-project\\figures\\fig_route_tree.png",
+      "file": "report/figures/fig_route_tree.png",
       "caption": "AiZynthFinder rank 6 역합성 트리. 목표 물질에서 시작해 구입 가능한 출발물질까지 분해된다."
     },
     "routes_literature": {
-      "file": "D:\\ai_organic_synthesis\\final-project\\figures\\fig_routes_literature.png",
+      "file": "report/figures/fig_routes_literature.png",
       "caption": "보티옥세틴 공정 경로 3 종과 AI 예측 경로의 대조. 위 두 줄은 같은 중간체에 이르는 서로 다른 출발물질 조합이며, 모델이 찾은 분해는 WO 2013/102573 과 같다. 맨 아래는 교차 커플링을 쓰지 않는 경로로, 25 개 예측 경로에 나타나지 않았다."
     },
     "conditions_vs_patent": {
-      "file": "D:\\ai_organic_synthesis\\final-project\\figures\\fig_conditions_vs_patent.png",
+      "file": "report/figures/fig_conditions_vs_patent.png",
       "caption": "AI 조건 예측과 공정 특허 조건의 대조. 1 단계는 촉매 금속부터 빗나갔고 2 단계는 다섯 항목이 모두 일치했다."
     },
     "yield_models": {
-      "file": "D:\\ai_organic_synthesis\\final-project\\figures\\fig_yield_models.png",
+      "file": "report/figures/fig_yield_models.png",
       "caption": "수율 모델의 적용범위. 왼쪽은 같은 모델을 범위 안과 밖에서 쓴 결과이고, 오른쪽은 피페라진 전용 모델과 평균값 찍기의 비교다. 시험 집합이 다른 일반 USPTO 모델은 같은 축에 세우지 않았다."
     },
     "amine_scope": {
-      "file": "D:\\ai_organic_synthesis\\final-project\\figures\\fig_amine_scope.png",
+      "file": "report/figures/fig_amine_scope.png",
       "caption": "수율 모델이 학습한 아민과 이번 반응의 아민 비교. 왼쪽은 Buchwald-Hartwig 체크포인트가 학습한 유일한 아민이고 오른쪽이 이번 반응의 피페라진이다. 적용범위 밖 판정의 근거다."
     },
     "step1_panel": {
-      "file": "D:\\ai_organic_synthesis\\final-project\\figures\\fig_step1_panel.png",
+      "file": "report/figures/fig_step1_panel.png",
       "caption": "1 단계 C–S 결합 형성. 색은 작용기 종류가 아니라 반응에서의 역할을 뜻한다. 그림의 Cu 조건은 ASKCOS 예측이며, 공정 특허는 이 단계에 팔라듐을 사용한다."
     },
     "step2_panel": {
-      "file": "D:\\ai_organic_synthesis\\final-project\\figures\\fig_step2_panel.png",
+      "file": "report/figures/fig_step2_panel.png",
       "caption": "2 단계 C–N 결합 형성(Buchwald-Hartwig). 같은 형식이며 보라는 두 번째로 생기는 새 결합이다."
     },
     "electron_sites": {
-      "file": "D:\\ai_organic_synthesis\\final-project\\figures\\fig_electron_sites.png",
+      "file": "report/figures/fig_electron_sites.png",
       "caption": "어느 원자가 전자를 내놓는지 PM7 계산 전하로 표시한 그림. 세 묶음의 설명은 아래와 같다."
     },
     "frontier": {
-      "file": "D:\\ai_organic_synthesis\\final-project\\figures\\fig_frontier_homo_lumo.png",
+      "file": "report/figures/fig_frontier_homo_lumo.png",
       "caption": "MOPAC PM7 로 계산한 HOMO/LUMO 자리. 왼쪽이 전자를 내주는 궤도, 오른쪽이 받는 궤도이다."
     },
     "sasa": {
-      "file": "D:\\ai_organic_synthesis\\final-project\\figures\\fig_sasa.png",
+      "file": "report/figures/fig_sasa.png",
       "caption": "반응 전후 두 질소의 접근 가능 표면적. 0.00 Å² 는 이미 아릴기가 붙어 N–H 가 없어진 자리의 값이며, 다음 반응이 일어날 자유 질소는 반응 전과 같은 정도로 열려 있다."
     }
   },
@@ -1790,7 +1790,7 @@
     "한 개의 목표 물질로 모델 일반 성능을 결론지을 수 없다.",
     "MOPAC PM7 은 반경험적 계산이며 전하의 절대값보다 상대적 크기를 비교하는 용도로만 사용했다. 계산은 모두 기체 상태 단일 분자이고 용매와 금속 촉매는 들어 있지 않다. 전이상태는 계산하지 않아 활성화 에너지는 모른다.",
     "pKa 보정식은 중성 산 9종으로만 맞춘 것이며(R2 0.86, 평균오차 0.93), 피페라진의 N-H 는 보정 범위 밖이어서 추정 pKa 숫자 자체는 쓰지 않고 대소 관계만 썼다.",
-    "Discovery Studio Visualizer 2025 는 자동 실행용 COM 클래스가 등록돼 있지 않아 스크립트로 돌리지 못했다. 그래서 figures/fig_steric_3d.png 는 Discovery Studio 가 아니라 RDKit 좌표를 직접 투영해 그린 것이다. 별도로 사람이 DS 를 띄워 results/ds_20261216/vortioxetine_3d.mol 을 열고 CPK 로 바꿔 캡처한 화면이 figures/fig_ds_cpk.png 이며, 원본은 results/ds_20261216/ds_cpk_vortioxetine_raw.png 에 있다. 두 그림은 출처가 다르므로 바꿔 적지 않는다.",
+    "Discovery Studio Visualizer 2025 는 자동 실행용 COM 클래스가 등록돼 있지 않아 스크립트로 돌리지 못했다. 그래서 report/figures/fig_steric_3d.png 는 Discovery Studio 가 아니라 RDKit 좌표를 직접 투영해 그린 것이다. 별도로 사람이 DS 를 띄워 results/ds_20261216/vortioxetine_3d.mol 을 열고 CPK 로 바꿔 캡처한 화면이 report/figures/fig_ds_cpk.png 이며, 원본은 results/ds_20261216/ds_cpk_vortioxetine_raw.png 에 있다. 두 그림은 출처가 다르므로 바꿔 적지 않는다.",
     "입체구조는 MMFF94 로 최적화한 한 개의 형태이며 여러 형태를 모은 평균이 아니다. 형태가 바뀌면 접근 표면적도 달라진다.",
     "EPI Suite 의 끓는점 추정 기능은 이번 용매들에서 평균 23.25 °C 어긋났다. 그래서 대조에는 추정값이 아니라 EPI Suite 의 실험 데이터베이스 값만 썼다.",
     "Synthex 는 보티옥세틴으로 직접 실행했으나 Gemini 무료 등급 할당량이 0이라 전략 생성 단계에서 실패했다. 따라서 경로 모델 2종 비교는 미완이다."

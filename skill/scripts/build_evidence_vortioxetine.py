@@ -180,10 +180,17 @@ def jload(p):
 
 
 def fig(name, caption, path=None):
-    p = Path(path) if path else (ROOT / "figures" / name)
+    """그림 한 장을 근거에 적는다. 경로는 **저장소 기준 상대 경로**로 적는다.
+
+    전에는 절대 경로를 적었다. 그러면 `D:/ai_organic_synthesis/final-project/...` 가 근거
+    파일에 박혀, 저장소를 다른 곳에 두거나 다른 사람이 받으면 그림을 못 찾는다. 실제로
+    모델이 그림 파일을 하나도 찾지 못한 적이 있다. 읽는 쪽에서 저장소 뿌리에 붙인다.
+    """
+    p = Path(path) if path else (ROOT / "report" / "figures" / name)
     if not p.is_file():
         raise FileNotFoundError(p)
-    return {"file": str(p.resolve()), "caption": caption}
+    rel = p.resolve().relative_to(ROOT.resolve()).as_posix()
+    return {"file": rel, "caption": caption}
 
 
 def charge_of(block, idx):
@@ -658,8 +665,9 @@ def main():
     # 그림은 report_layout.LAYOUT 이 부르는 이름을 열쇠로 둔다.
     # 번호는 보고서를 그릴 때 나오는 차례대로 매기므로 여기에 적지 않는다.
     figures = {
-        "structure": fig("", "이 보고서가 만들려는 목표 물질, 보티옥세틴의 구조.",
-                         path=SCREEN / "vortioxetine_structure.png"),
+        # 원본은 results/screen_.../vortioxetine_structure.png 이지만, 보고서가 쓰는 그림은
+        # 전부 report/figures/ 한곳에 둔다. 모델이 그림을 찾아 두 폴더를 헤매지 않게 한다.
+        "structure": fig("fig_structure.png", "이 보고서가 만들려는 목표 물질, 보티옥세틴의 구조."),
         "route_tree": fig("fig_route_tree.png",
                           "AiZynthFinder rank 6 역합성 트리. 목표 물질에서 시작해 구입 가능한 "
                           "출발물질까지 분해된다."),
@@ -753,7 +761,7 @@ def main():
             "한 개의 목표 물질로 모델 일반 성능을 결론지을 수 없다.",
             "MOPAC PM7 은 반경험적 계산이며 전하의 절대값보다 상대적 크기를 비교하는 용도로만 사용했다. 계산은 모두 기체 상태 단일 분자이고 용매와 금속 촉매는 들어 있지 않다. 전이상태는 계산하지 않아 활성화 에너지는 모른다.",
             "pKa 보정식은 중성 산 9종으로만 맞춘 것이며(R2 0.86, 평균오차 0.93), 피페라진의 N-H 는 보정 범위 밖이어서 추정 pKa 숫자 자체는 쓰지 않고 대소 관계만 썼다.",
-            "Discovery Studio Visualizer 2025 는 자동 실행용 COM 클래스가 등록돼 있지 않아 스크립트로 돌리지 못했다. 그래서 figures/fig_steric_3d.png 는 Discovery Studio 가 아니라 RDKit 좌표를 직접 투영해 그린 것이다. 별도로 사람이 DS 를 띄워 results/ds_20261216/vortioxetine_3d.mol 을 열고 CPK 로 바꿔 캡처한 화면이 figures/fig_ds_cpk.png 이며, 원본은 results/ds_20261216/ds_cpk_vortioxetine_raw.png 에 있다. 두 그림은 출처가 다르므로 바꿔 적지 않는다.",
+            "Discovery Studio Visualizer 2025 는 자동 실행용 COM 클래스가 등록돼 있지 않아 스크립트로 돌리지 못했다. 그래서 report/figures/fig_steric_3d.png 는 Discovery Studio 가 아니라 RDKit 좌표를 직접 투영해 그린 것이다. 별도로 사람이 DS 를 띄워 results/ds_20261216/vortioxetine_3d.mol 을 열고 CPK 로 바꿔 캡처한 화면이 report/figures/fig_ds_cpk.png 이며, 원본은 results/ds_20261216/ds_cpk_vortioxetine_raw.png 에 있다. 두 그림은 출처가 다르므로 바꿔 적지 않는다.",
             "입체구조는 MMFF94 로 최적화한 한 개의 형태이며 여러 형태를 모은 평균이 아니다. 형태가 바뀌면 접근 표면적도 달라진다.",
             "EPI Suite 의 끓는점 추정 기능은 이번 용매들에서 평균 23.25 °C 어긋났다. 그래서 대조에는 추정값이 아니라 EPI Suite 의 실험 데이터베이스 값만 썼다.",
             "Synthex 는 보티옥세틴으로 직접 실행했으나 Gemini 무료 등급 할당량이 0이라 전략 생성 단계에서 실패했다. 따라서 경로 모델 2종 비교는 미완이다.",

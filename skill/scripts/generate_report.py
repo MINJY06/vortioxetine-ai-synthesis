@@ -529,7 +529,8 @@ def _caption(doc, text, size=9):
 def _add_figure(doc, item):
     """그림을 쪽에 맞게 넣는다. 세로로 긴 그림은 높이를 기준으로 줄인다."""
     from PIL import Image
-    with Image.open(item["file"]) as im:
+    src = L.figure_path(item)
+    with Image.open(src) as im:
         w, h = im.size
     # 그림 11 장의 높이를 다 더하면 본문 영역으로 여러 쪽이 된다. 폭을 본문 폭(6.0in)까지
     # 키우면 20 쪽을 넘긴다. 5.0in 이 글씨가 아직 읽히면서 20 쪽에 들어가는 폭이다.
@@ -538,7 +539,7 @@ def _add_figure(doc, item):
     width = min(max_w, max(natural_w, 2.2))
     if (h / w) * width > max_h:
         width = max_h * w / h
-    doc.add_picture(item["file"], width=Inches(width))
+    doc.add_picture(str(src), width=Inches(width))
     pic = doc.paragraphs[-1]
     pic.alignment = WD_ALIGN_PARAGRAPH.CENTER
     pic.paragraph_format.keep_with_next = True      # 캡션이 다음 쪽으로 떨어지지 않게

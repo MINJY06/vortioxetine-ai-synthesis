@@ -13,7 +13,7 @@ from mol_common import (full_axes, place_mol, caption,
                         TARGET, INTER, STOCK, ACCENT, GREY)
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "figures" / "fig_route_tree.png"
+OUT = ROOT / "report" / "figures" / "fig_route_tree.png"
 
 FIG_W, FIG_H = 6.0, 5.95
 fig = plt.figure(figsize=(FIG_W, FIG_H), facecolor="white")
