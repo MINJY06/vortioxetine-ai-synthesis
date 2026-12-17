@@ -63,8 +63,11 @@ DARK = RGBColor(0x1C, 0x3A, 0x3A)
 GREY = RGBColor(0x5A, 0x6A, 0x6A)
 
 
-def validate_report(value, content_rules=True):
+def validate_report(value, evidence=None, content_rules=True):
     """Solar 응답이 계약을 지키는지 본다.
+
+    약물별 규칙(필수 판정, 금지어)은 evidence 의 report_rules 에서 읽는다. evidence 가
+    없으면 그 검사는 건너뛰고 구조 검사만 한다 — 틀은 약물과 무관하기 때문이다.
 
     content_rules=False 는 --render-only 전용이다. 이미 받아 둔 본문을 그림만 바꿔
     다시 그릴 때까지 내용 규칙으로 막을 이유는 없다. 구조 검사는 그대로 한다.
@@ -99,12 +102,12 @@ def validate_report(value, content_rules=True):
                 "one per slot and in the given order"
                 % (sid, len(paragraphs), want))
         slots = L.paragraph_slots(sid)
-        for para, slot in zip(paragraphs, slots):
-            floor = MIN_LIST_ITEM_CHARS if slot[0] == "li" else MIN_PARAGRAPH_CHARS
+        for para, (kind, slot) in zip(paragraphs, slots):
+            floor = MIN_LIST_ITEM_CHARS if kind == "li" else MIN_PARAGRAPH_CHARS
             if len(para.strip()) < floor:
                 raise ValueError(
                     "Section '%s' slot '%s' is only %d characters; it needs at least %d"
-                    % (sid, slot[1], len(para.strip()), floor))
+                    % (sid, slot, len(para.strip()), floor))
             # 메모 12: 한 문단에 숫자를 몰아 넣으면 읽는 사람이 따라가지 못한다.
             count = len(_NUMBER.findall(para))
             if content_rules and count > MAX_NUMBERS_PER_PARAGRAPH:
@@ -124,8 +127,9 @@ def validate_report(value, content_rules=True):
     if content_rules:
         joined = {s["id"]: "\n".join(s["paragraphs"]) for s in sections}
         # 예전 보고서가 틀리게 적었던 말이 되살아나지 않게 막는다.
+        rules = L.rules_from(evidence)
         for sid, text in joined.items():
-            for phrase in L.FORBIDDEN_PHRASES:
+            for phrase in rules["forbidden_phrases"]:
                 if phrase not in text:
                     continue
                 # 두 가지는 원인이 달라 안내도 달라야 한다. 하나는 틀린 주장이 되살아난
@@ -137,12 +141,11 @@ def validate_report(value, content_rules=True):
                         "so never mention inserting them. Write the paragraph as if the "
                         "figure is already on the page" % (sid, phrase))
                 raise ValueError(
-                    "Section '%s' repeats the retracted claim '%s'. The SASA and charge "
-                    "calculations show the free nitrogen stays open, so the molecule does "
-                    "not block its own second arylation; excess piperazine does"
+                    "Section '%s' repeats '%s', which the evidence file lists as a "
+                    "retracted claim. Check report_rules.corrections for what replaced it"
                     % (sid, phrase))
         # 반드시 남아야 하는 판정이 빠지지 않았는지 본다.
-        for sid, groups in L.REQUIRED_CLAIMS.items():
+        for sid, groups in rules["required_claims"].items():
             for group in groups:
                 if not any(word in joined.get(sid, "") for word in group):
                     raise ValueError(
@@ -579,7 +582,6 @@ def render_docx(report, evidence, path):
 WRITER_SECTIONS = (
     "### 다른 약물 사례의 취급 — 본문 유출 금지",
     "### 전하 기반 해석의 주의 — 계산으로 확인한 뒤에 쓴다",
-    "### 계산 결과가 뒤집은 결론 — 되돌리지 않는다",
     "## 보고서 내용과 문체",
     "### 초안에 달린 메모에서 나온 규칙",
 )
@@ -618,8 +620,11 @@ def _split_sections(text):
     return out
 
 
-def build_system_prompt():
+def build_system_prompt(evidence=None):
     """모델에게 보낼 지침을 SKILL.md 에서 골라 만든다.
+
+    약물별 교정(근거 파일의 report_rules.corrections)은 여기에 덧붙인다. 스킬에 적어 두면
+    다른 약물에도 그 약물의 결론이 따라붙기 때문이다.
 
     SKILL.md 를 복사해 두지 않고 그때그때 고르는 이유는, 복사본은 반드시 원본과 따로 놀기
     때문이다. 규칙을 한 군데서만 고치게 한다.
@@ -637,6 +642,14 @@ def build_system_prompt():
         raise ValueError(
             "SKILL.md 에서 모델 지침 절을 찾지 못했다: %s. 제목을 바꿨다면 "
             "generate_report.WRITER_SECTIONS 도 같이 고친다." % ", ".join(missing))
+
+    corrections = L.rules_from(evidence)["corrections"]
+    if corrections:
+        parts.append(
+            "\n### 계산과 문헌이 초안을 뒤집은 것 — 되돌리지 않는다\n\n"
+            "아래는 이 약물의 근거 파일에 기록된 교정이다. 표현이 달라져도 뜻은 남아야 하며,\n"
+            "뒤집히기 전의 말을 다시 쓰면 응답이 반려된다.\n\n"
+            + "\n".join("%d. %s" % (i, c) for i, c in enumerate(corrections, 1)) + "\n")
 
     brief = "\n".join(parts)
     leaked = [w for w in _BUILDER_WORDS if w in brief]
@@ -726,15 +739,20 @@ def _ask(client, messages, manifest, key):
     return response
 
 
-def build_prompt(evidence_text):
-    """문단 자리마다 무엇을 쓸지 적어 준다. 뼈대는 이미 파이썬이 정했다."""
+def build_prompt(evidence_text, evidence=None):
+    """문단 자리마다 무엇을 쓸지 적어 준다. 뼈대는 이미 파이썬이 정했다.
+
+    지시문은 근거 파일에서 온다. 약물이 바뀌면 지시문도 같이 바뀌어야 하기 때문이다.
+    """
+    briefs = L.briefs_from(evidence if evidence is not None else json.loads(evidence_text))
     lines = []
     for sid in SECTIONS:
         lines.append("\n[%s] %s \u2014 문단 %d 개"
                      % (sid, L.HEADINGS[sid], L.expected_paragraphs(sid)))
-        for i, slot in enumerate(L.paragraph_slots(sid), start=1):
+        for i, (kind, slot) in enumerate(L.paragraph_slots(sid), start=1):
             lines.append("  %d) %s%s"
-                         % (i, "(번호 목록 항목) " if slot[0] == "li" else "", slot[2]))
+                         % (i, "(번호 목록 항목) " if kind == "li" else "",
+                            briefs[sid][slot]))
     plan = "\n".join(lines)
     schema = {"title": "영어 제목",
               "sections": [{"id": s, "paragraphs": ["..."] * L.expected_paragraphs(s)}
@@ -776,11 +794,11 @@ def main():
     args = parser.parse_args()
     evidence_text = args.evidence.read_text(encoding="utf-8")
     evidence = json.loads(evidence_text)
-    skill = build_system_prompt()
+    skill = build_system_prompt(evidence)
 
     if args.adopt:
         raw = args.adopt.read_text(encoding="utf-8")
-        report = validate_report(json.loads(raw))
+        report = validate_report(json.loads(raw), evidence)
         args.output_dir.mkdir(parents=True, exist_ok=True)
         (args.output_dir / "report.json").write_text(
             json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -802,7 +820,7 @@ def main():
     if args.output_dir.exists():
         raise FileExistsError("Use a new report output directory")
     args.output_dir.mkdir(parents=True)
-    prompt = build_prompt(evidence_text)
+    prompt = build_prompt(evidence_text, evidence)
 
     manifest = {"started_utc": datetime.now(timezone.utc).isoformat(),
                 "requested_model": "solar-pro4",
@@ -827,7 +845,7 @@ def main():
         errors = []
         for attempt in range(MAX_REPAIRS + 1):
             try:
-                report = validate_report(json.loads(raw))
+                report = validate_report(json.loads(raw), evidence)
                 break
             except (json.JSONDecodeError, ValueError) as err:
                 errors.append("%s: %s" % (type(err).__name__, err))
