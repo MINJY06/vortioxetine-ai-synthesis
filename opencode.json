@@ -11,7 +11,7 @@
       "models": {
         "solar-pro4": {
           "name": "Solar Pro 4 (AIMy)",
-          "limit": { "context": 131072, "output": 32768 }
+          "limit": { "context": 500000, "output": 32768 }
         }
       }
     }
