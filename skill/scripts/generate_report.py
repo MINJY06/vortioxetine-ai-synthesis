@@ -9,6 +9,7 @@ from pathlib import Path
 
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml.ns import qn
 from docx.shared import Inches, Pt
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -144,7 +145,8 @@ def _add_figure(doc, item):
     cap = doc.add_paragraph(item["caption"])
     cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
     run = cap.runs[0]
-    run.italic = True
+    run.font.name = "Malgun Gothic"
+    run._element.rPr.rFonts.set(qn("w:eastAsia"), "\ub9d1\uc740 \uace0\ub515")
     run.font.size = Pt(9)
 
 
@@ -232,16 +234,34 @@ def _yield_models_table(doc, evidence):
             cell.paragraphs[0].runs[0].font.size = Pt(8.5)
 
 
+def _set_font(style, latin, hangul):
+    """글씨체를 지정한다. 한글은 w:eastAsia 를 따로 적어야 Word 가 제대로 쓴다."""
+    style.font.name = latin
+    rpr = style.element.get_or_add_rPr()
+    fonts = rpr.get_or_add_rFonts()
+    for attr in ("w:ascii", "w:hAnsi", "w:cs"):
+        fonts.set(qn(attr), latin)
+    fonts.set(qn("w:eastAsia"), hangul)
+
+
 def render_docx(report, evidence, path):
     doc = Document()
+    # 논문 관례: 본문은 명조(세리프), 제목은 고딕, 그림 안 글씨는 고딕.
+    # 한글은 바탕, 영문·숫자는 Times New Roman 으로 나누어 지정한다.
     style = doc.styles["Normal"]
-    style.font.name = "Malgun Gothic"
+    _set_font(style, latin="Times New Roman", hangul="\ubc14\ud0d5")
     style.font.size = Pt(10)
-    # 20쪽 제한을 지키려고 줄간격과 문단 간격을 조인다. 글자 크기는 그대로다.
+    # 국내 학회지의 줄간격(한글 160 %)에 해당하는 값. 20쪽 안에 들어온다.
     # 본문 글(Solar 가 쓴 문장)은 한 글자도 건드리지 않는다.
-    style.paragraph_format.line_spacing = 1.0
-    style.paragraph_format.space_after = Pt(4)
+    style.paragraph_format.line_spacing = 1.2
+    style.paragraph_format.space_after = Pt(6)
     style.paragraph_format.space_before = Pt(0)
+    # 제목 계열은 고딕으로 둔다.
+    for name in ("Title", "Heading 1", "Heading 2", "Heading 3"):
+        try:
+            _set_font(doc.styles[name], latin="Malgun Gothic", hangul="\ub9d1\uc740 \uace0\ub515")
+        except KeyError:
+            pass
     doc.add_heading(report["title"], 0)
     figures = evidence.get("figures", [])
     for section in report["sections"]:
