@@ -355,6 +355,6 @@ python skill/scripts/make_template.py `
 #    전체 파일을 그대로 출력하게 하고, 받은 글을 파일로 저장한다.
 #    Solar 는 저장소를 웹으로 읽으므로 파이썬을 돌리지도, 그림을 넣지도 못한다.
 
-# 3. 검사하고 그림 11 장·표 10 개를 넣어 docx 를 만든다
+# 3. 검사하고 그림 13 장·표 10 개를 넣어 docx 를 만든다
 python skill/scripts/finish_report.py <저장한.md>
 ```

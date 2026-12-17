@@ -11,6 +11,7 @@ import report_layout as L
 SKILL = Path(__file__).resolve().parents[1]   # 스킬 폴더
 from build_evidence import canonical_reaction, forward_steps
 from generate_report import SECTIONS, render_docx, validate_report
+import generate_report as G
 
 ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE = ROOT / "report" / "vortioxetine_evidence.json"
@@ -239,6 +240,47 @@ class DocsPointAtRealFiles(unittest.TestCase):
                     continue        # 남의 저장소 안의 파일이라고 밝힌 것
                 self.assertTrue((SKILL.parent / p.replace("\\", "/")).exists(),
                                 "%s 가 %s 를 가리키는데 그런 파일이 없다" % (name, p))
+
+
+class AssignmentRequirements(unittest.TestCase):
+    """ASSIGNMENT.md 가 명시적으로 요구한 것이 실제로 들어 있는지 본다.
+
+    이것들은 "있으면 좋은 것" 이 아니라 과제 안내가 못 박은 것이다. 레이아웃을 손보다가
+    조용히 빠지면 채점에서 바로 깎인다. 2026-12-18 대조에서 두 개가 빠져 있었다:
+    CPK 그림이 한 장도 안 들어갔고(안내 3-3 "반드시 CPK 모드로 볼 것"), 형식전하 검산이
+    모델에게 가는 글 어디에도 없었다(안내 2-1 "자가 검증 단계로 넣을 것").
+    """
+
+    def _evidence(self):
+        return json.loads(
+            (SKILL.parent / "report" / "vortioxetine_evidence.json").read_text(encoding="utf-8"))
+
+    def test_cpk_figure_is_in_the_report(self):
+        """안내 3-3: 접근성은 반드시 CPK 로 본다."""
+        ev = self._evidence()
+        figs = [b[1] for sid in L.SECTIONS for b in L.LAYOUT[sid] if b[0] == "fig"]
+        caps = " ".join(ev["figures"][f]["caption"] for f in figs)
+        self.assertIn("CPK", caps,
+                      "보고서 그림 중 CPK 로 그린 것이 없다. 과제 안내 3-3 이 "
+                      "'반드시 CPK 모드로 볼 것' 이라고 못 박았다.")
+
+    def test_charge_balance_check_reaches_the_writer(self):
+        """안내 2-1: 형식전하 합 검산을 자가 검증 단계로 넣는다."""
+        ev = self._evidence()
+        prompt = G.build_system_prompt(ev)
+        self.assertIn("형식전하 합", prompt,
+                      "형식전하 합 검산 지시가 모델에게 가는 글에 없다. "
+                      "Solar Pro 4 가 제일 틀리기 쉬운 부분이다.")
+
+    def test_boiling_point_comparison_is_demanded(self):
+        """안내 3-4: 반응 온도와 용매 끓는점을 비교한다."""
+        briefs = json.dumps(self._evidence()["layout_briefs"], ensure_ascii=False)
+        self.assertIn("끓는점", briefs)
+
+    def test_failures_are_reported_not_hidden(self):
+        """안내 2-4: 실패는 숨기지 않고 왜 실패했는지 쓴다."""
+        tables = [b[1] for sid in L.SECTIONS for b in L.LAYOUT[sid] if b[0] == "table"]
+        self.assertIn("failures", tables, "실패 사례 표가 레이아웃에 없다")
 
 if __name__ == "__main__":
     unittest.main()

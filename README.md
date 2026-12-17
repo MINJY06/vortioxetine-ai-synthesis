@@ -17,7 +17,7 @@
 | `skill/` | `SKILL.md` (Solar Pro 4용 지시문) + `lib/solar.py` (모델 호출) |
 | `skill/scripts/` | 모델 6종 호출·분석·그림 생성 코드 |
 | `report/` | 최종 보고서 (생성 방법은 `report/README.md`) |
-| `report/figures/` | 보고서에 들어가는 그림 11장 |
+| `report/figures/` | 보고서에 들어가는 그림 13장 |
 | `results/` | 각 모델의 원본 출력 (실행별 폴더, 덮어쓰지 않음) |
 | `skill/configs/` | 프로젝트 범위, 적용범위 차단기 명부 |
 | `skill/inputs/` | 대상 물질 후보 목록 |
@@ -189,14 +189,21 @@ DRFP 쪽에는 USPTO로 학습된 모델이 없어(`buchwald-hartwig-xgb-model.j
 | `report/figures/fig_step2_panel.png` | 2 단계 C–N 결합 형성(Buchwald-Hartwig) |
 | `report/figures/fig_electron_sites.png` | 어느 원자가 전자를 내놓는지 PM7 계산 전하로 표시한 그림 |
 | `report/figures/fig_frontier_homo_lumo.png` | MOPAC PM7 로 계산한 HOMO/LUMO 자리 |
+| `report/figures/fig_steric_3d.png` | ball-and-stick 과 CPK 를 나란히 둔 대조 |
+| `report/figures/fig_ds_cpk.png` | Discovery Studio 의 CPK 화면 |
 | `report/figures/fig_sasa.png` | 반응 전후 두 질소의 접근 가능 표면적 |
 
-보고서에 들어가는 그림은 이 **11 장**이며, 자리와 캡션은 `skill/scripts/report_layout.py` 의
+보고서에 들어가는 그림은 이 **13 장**이며, 자리와 캡션은 `skill/scripts/report_layout.py` 의
 `LAYOUT` 과 근거 파일의 `figures` 가 정합니다. 번호는 렌더러가 매깁니다.
 
+11 과 12 는 과제 안내 3-3 의 **"반드시 CPK 모드로 볼 것"** 에 대응합니다. ball-and-stick
+으로는 두 질소가 똑같이 열려 보이고 원자의 실제 반지름을 주어야 차이가 드러난다는 것이
+요점이라 둘을 나란히 둡니다. 11 은 RDKit 좌표를 투영한 것이고 12 는 Discovery Studio 의
+실제 출력입니다. 출처가 다르므로 바꿔 적지 않습니다.
+
 `report/figures/` 에는 보고서에 쓰지 않는 그림도 있습니다 — `fig_route_forward.png`,
-`fig_mech_step1_CS.png`, `fig_mech_step2_CN.png`, `fig_steric_3d.png`, `fig_ds_cpk.png` 는
-검토용으로 그린 것이고 지금 보고서에는 들어가지 않습니다.
+`fig_mech_step1_CS.png`, `fig_mech_step2_CN.png` 는 검토용으로 그린 것이고 지금 보고서에는
+들어가지 않습니다.
 
 메커니즘 그림의 δ 표기는 MOPAC 계산값으로 검증했습니다. 아릴 할라이드의 탄소는
 흔히 δ+로 그리지만 실제 계산값은 C–I –0.12, C–Br –0.03으로 **δ+가 아니며**,
@@ -329,7 +336,7 @@ B의 소요 시간에는 과제 파일·스킬·근거를 스스로 찾아 읽�
 쌓여 있으면 어느 것이 제출본인지 헷갈리고, 스킬을 고친 뒤에도 옛 결론이 남은 파일을
 열어 보게 되기 때문입니다. 만드는 방법은 `report/README.md`에 있습니다.
 
-지금 스킬이 내는 보고서는 **18쪽**, 요약 + 1~8절 + 참고문헌, 그림 11장, 표 10개입니다.
+지금 스킬이 내는 보고서는 **18쪽**, 요약 + 1~8절 + 참고문헌, 그림 13장, 표 10개입니다.
 절 차례·번호·표·그림의 자리는 `skill/scripts/report_layout.py`가 정하므로 다시 돌려도
 같게 나오고, 달라지는 것은 문단의 문장 표현뿐입니다.
 
@@ -349,7 +356,7 @@ B의 소요 시간에는 과제 파일·스킬·근거를 스스로 찾아 읽�
 | 7 | 거부 — 본문이 불어나 21쪽 | **본문 글자수 상한** 추가 |
 | 8 | 실패 — 문단 수 상한에 막히자 같은 id의 섹션을 또 만듦 | 상한을 넓히고 **섹션 id 중복 금지** 추가 |
 | 9 | **최종** | 그림 최대 크기를 5.1×4.0인치로 맞춰 20쪽 제한에 여유 확보(지금 값은 5.0×7.0인치입니다 — 글꼴을 맑은 고딕으로 바꾸며 다시 쟀습니다). 이후 Discovery Studio CPK 캡처를 그림으로 추가(Solar 재호출 없이 렌더링만) |
-| 10 | **현재** | 절 제목·문단 수·표와 그림의 자리를 Solar가 정하던 것을 `report_layout.py`로 옮김. 돌릴 때마다 모양이 달라지던 문제가 사라졌다. 교수님 예시의 차례(1~8절)에 맞추고 표를 4개→10개로, 그림을 11장으로 정리. 정책 확률을 손으로 옮겨 적다 틀린 것을 원본 트리에서 직접 읽도록 고침 |
+| 10 | **현재** | 절 제목·문단 수·표와 그림의 자리를 Solar가 정하던 것을 `report_layout.py`로 옮김. 돌릴 때마다 모양이 달라지던 문제가 사라졌다. 교수님 예시의 차례(1~8절)에 맞추고 표를 4개→10개로, 그림을 13장으로 정리. 정책 확률을 손으로 옮겨 적다 틀린 것을 원본 트리에서 직접 읽도록 고침 |
 
 5~9회차는 사람이 문장을 고친 것이 아니라, **무엇이 좋은 보고서인가를 기계가 검사할 수 있는
 규칙으로 옮겨 적고** 어기면 Solar에게 되돌려보낸 기록입니다. 규칙은
@@ -369,7 +376,9 @@ B의 소요 시간에는 과제 파일·스킬·근거를 스스로 찾아 읽�
 - 화학적 타당성에 대한 전문가 검토
 - Synthex 경로 생성 — 보티옥세틴으로 시도했으나 Gemini 무료 할당량이 0이라 차단. 경로 모델 2종 비교는 미완
 - Discovery Studio **자동 실행** — COM 클래스가 등록돼 있지 않아 스크립트로는 못 띄웁니다.
-  CPK 화면은 사람이 직접 띄워 캡처했습니다(`report/figures/fig_ds_cpk.png`)
+  CPK 화면은 사람이 한 번 직접 띄워 캡처했고, 그 원본
+  (`results/ds_20261216/ds_cpk_vortioxetine_raw.png`)을 근거 생성기가 보고서 자리로
+  옮깁니다. 그림 자체는 보고서에 들어갑니다(그림 12)
 - 학교 AIMy 크레딧이 소진되어(게이트웨이가 402 반환) 그 뒤로는 Solar를 더 호출하지
   못했습니다. 최종본은 소진 직전에 받은 응답을 `--adopt`로 검증·렌더링한 것이며,
   본문은 Solar가 쓴 그대로입니다

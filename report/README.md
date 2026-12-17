@@ -26,7 +26,7 @@ Solar 는 저장소를 **웹으로 읽는다.** 파이썬을 돌리지 못하고
    전체 파일을 그대로 출력하게 한다. 받은 글을 파일로 저장한다.
 
 3. python skill/scripts/finish_report.py <저장한.md>
-   → 검사하고, 그림 11 장·표 10 개를 넣어 docx 를 만들고, 다시 검사한다.
+   → 검사하고, 그림 13 장·표 10 개를 넣어 docx 를 만들고, 다시 검사한다.
 ```
 
 그림은 전부 `report/figures/` 에 있고, 근거 파일에는 저장소 뿌리 기준 상대 경로로
@@ -53,7 +53,7 @@ python skill/scripts/verify_report.py --report report/<새 폴더> --evidence re
 | `skill/scripts/generate_report.py` | 표의 내용, 서식, 검사 규칙 |
 | `skill/SKILL.md` | 문체, 금지 서술, 계산으로 바로잡은 결론 |
 
-절 차례·번호·표 10 개·그림 11 장은 `report_layout.py` 가 정하므로 다시 돌려도 같다.
+절 차례·번호·표 10 개·그림 13 장은 `report_layout.py` 가 정하므로 다시 돌려도 같다.
 달라지는 것은 문단의 문장 표현뿐이다.
 
 ## 생성 뒤 남는 것
