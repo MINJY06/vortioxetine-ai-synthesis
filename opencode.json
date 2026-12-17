@@ -1,5 +1,11 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "skills": {
+    "paths": [
+      "./skill"
+    ]
+  },
+  "model": "aimy-solar/solar-pro4",
   "provider": {
     "aimy-solar": {
       "npm": "@ai-sdk/openai-compatible",
@@ -14,6 +20,20 @@
           "limit": {
             "context": 500000,
             "output": 32768
+          },
+          "capabilities": {
+            "reasoning": {
+              "supported": true,
+              "toggle": true,
+              "effort": [
+                "low",
+                "medium",
+                "high"
+              ]
+            }
+          },
+          "body": {
+            "reasoning_effort": "high"
           }
         }
       }
