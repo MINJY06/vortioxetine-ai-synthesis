@@ -65,7 +65,36 @@ def reasoning_effort() -> str | None:
     return value or None
 
 
-def max_output_tokens(default: int = 16000) -> int:
+def context_tokens(default: int = 500_000) -> int:
+    """.env 의 SOLAR_CONTEXT_TOKENS. 이 모델이 한 번에 받는 입력+출력 토큰 수.
+
+    이 값은 API 에 보내는 파라미터가 아니다. OpenAI 호환 chat completions 에는 컨텍스트를
+    키우는 인자가 없다. 컨텍스트는 모델이 정하는 값이고, 여기 적는 것은 '우리가 아는 그 모델의
+    한도' 다. generate_report 가 프롬프트를 보내기 전에 이 값과 재 보고, 넘치면 호출하지 않고
+    멈춘다. 적어 두지 않으면 한도를 넘겼을 때 게이트웨이가 400 을 던지거나 앞을 잘라낸 채
+    답을 주는데, 뒤쪽이 잘린 답은 겉으로 멀쩡해 보여서 알아채기 어렵다.
+
+    기본값 500,000 은 opencode.json 에 적힌 값과 맞춘 것이다. 출처에 따라 512K(524,288) 로도,
+    실측 384K 로도 적혀 있어 보수적인 쪽을 쓴다.
+    """
+    load_env()
+    try:
+        return int(os.environ.get("SOLAR_CONTEXT_TOKENS", "").strip() or default)
+    except ValueError:
+        return default
+
+
+def estimate_tokens(text: str) -> int:
+    """토큰 수를 넉넉하게 어림한다.
+
+    Solar 의 토크나이저가 없으므로 글자 수를 그대로 토큰 수로 본다. 한글은 글자당 1 토큰에
+    가깝고 영문·기호는 그보다 적으므로, 이 어림은 실제보다 크거나 같다. 한도 검사에 쓰는
+    값이니 작게 잡는 것보다 크게 잡는 쪽이 안전하다.
+    """
+    return len(text)
+
+
+def max_output_tokens(default: int = 32_768) -> int:
     """.env 의 SOLAR_MAX_OUTPUT_TOKENS.
 
     추론을 켜면 추론 토큰도 출력 쪽에서 깎이므로, 높은 단계를 쓸 때는 올려야 한다.

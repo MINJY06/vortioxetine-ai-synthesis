@@ -39,6 +39,9 @@ MIN_LIST_ITEM_CHARS = 60
 # 쪽수 가드. 실제 20 쪽 판정은 verify_report.py 가 Word 로 세는 쪽수로 한다.
 MAX_BODY_CHARS = 16500
 MAX_REPAIRS = 2          # 형식이 어긋나면 Solar 에게 다시 맡기는 횟수
+# 본문 48 문단에 7,000~10,000 토큰쯤 든다. 추론을 켜면 추론 토큰도 여기서 깎이므로
+# 이보다 적게 남으면 보내 봐야 중간에 잘린다. 보내기 전에 끊는다.
+MIN_OUTPUT_ROOM = 12_000
 
 # 아래는 보고서 초안에 사람이 직접 단 메모에서 나온 제약이다.
 # 프롬프트로만 적어 두면 모델이 흘려버리므로 검사기에서도 막는다.
@@ -548,6 +551,32 @@ def render_docx(report, evidence, path):
 
 
 # ══════════════════════════════════════════════════════════════════════════
+def _check_context(messages, out_cap, manifest, key):
+    """보내기 전에 입력이 컨텍스트 안에 들어가는지 잰다.
+
+    컨텍스트는 입력과 출력이 **함께** 쓰는 칸이다. 입력이 커지면 쓸 수 있는 출력이 줄어든다.
+    한도를 넘긴 채 보내면 게이트웨이가 400 을 던지거나 앞쪽을 잘라낸 채 답을 주는데, 잘린
+    답은 겉으로 멀쩡해 보여서 알아채기 어렵다. 그래서 보내기 전에 끊는다.
+    """
+    ctx = solar.context_tokens()
+    prompt = sum(solar.estimate_tokens(m["content"]) for m in messages)
+    room = ctx - prompt
+    if room < MIN_OUTPUT_ROOM:
+        raise ValueError(
+            "프롬프트가 약 %s 토큰인데 컨텍스트 한도는 %s 토큰이라 응답에 쓸 칸이 %s 토큰뿐이다. "
+            "근거 파일을 줄이거나 .env 의 SOLAR_CONTEXT_TOKENS 를 이 모델의 실제 한도로 "
+            "맞춰라." % (format(prompt, ","), format(ctx, ","), format(max(room, 0), ",")))
+    # 출력 상한이 남은 칸보다 크면 남은 칸에 맞춘다. 요청만 크게 해도 늘어나지 않는다.
+    max_tokens = min(out_cap, room)
+    manifest[key + "_context"] = {
+        "context_tokens": ctx,
+        "prompt_tokens_estimated": prompt,
+        "room_for_output": room,
+        "max_tokens_sent": max_tokens,
+    }
+    return {"max_tokens": max_tokens}
+
+
 def _ask(client, messages, manifest, key):
     """Solar 호출.
 
@@ -555,8 +584,10 @@ def _ask(client, messages, manifest, key):
     되돌린다. 어느 조합으로 통했는지와 추론 토큰을 몇 개 썼는지는 manifest 에 남긴다.
     문서로는 이 게이트웨이가 무엇을 받아 주는지 알 수 없어서, 실제 응답을 기록으로 남긴다.
     """
+    out_cap = solar.max_output_tokens()
+    budget = _check_context(messages, out_cap, manifest, key)
     base = dict(model=solar.model_name(), messages=messages, temperature=0.2,
-                max_tokens=solar.max_output_tokens())
+                max_tokens=budget["max_tokens"])
     effort = solar.reasoning_effort()
     manifest[key + "_requested_reasoning_effort"] = effort
     jsonmode = {"response_format": {"type": "json_object"}}
@@ -682,6 +713,9 @@ def main():
                 "evidence_sha256": hashlib.sha256(evidence_text.encode()).hexdigest(),
                 "layout_sha256": hashlib.sha256(
                     (SKILL / "scripts" / "report_layout.py").read_bytes()).hexdigest(),
+                "context_tokens": solar.context_tokens(),
+                "max_output_tokens": solar.max_output_tokens(),
+                "reasoning_effort": solar.reasoning_effort(),
                 "status": "requesting", "page_count_verified": False,
                 "layout_verified": False}
     try:
