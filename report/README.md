@@ -12,9 +12,20 @@
 
 ## 보고서 만들기
 
-Solar 는 저장소를 **웹으로 읽는다.** 파이썬을 돌리지 못하고 그림 파일을 문서에 넣지도
-못한다. 그래서 Solar 의 몫은 양식을 **글로 채워 주는 것**까지이고, 나머지는 여기에서
-한 줄로 끝낸다.
+돌리는 방법이 둘이다. **OpenCode 로 돌리면 Solar 가 끝까지 혼자 한다.**
+
+```
+# OpenCode 를 저장소 뿌리에서 띄우고 이렇게 시킨다.
+opencode
+> skill/report_template.md 의 【작성: …】 48 개를 채워 work/filled.md 에 쓰고
+  python skill/scripts/finish_report.py work/filled.md 를 돌려줘.
+```
+
+OpenCode 는 Solar 에게 파일을 읽고 쓰는 도구와 명령을 돌리는 도구를 준다. 그래서 세 걸음
+전부 Solar 가 한다. **그냥 "보고서 써줘" 라고만 하면 안 된다.** 그러면 양식을 열지 않고
+SKILL.md 를 요약한 시스템 설명서가 나온다. 실제로 세 번 그랬다.
+
+명령을 돌릴 수 없는 자리(웹 채팅 등)에서 받았다면 사람이 셋째 걸음을 한다.
 
 ```
 1. (양식은 이미 skill/report_template.md 에 있다. 다시 만들려면)
