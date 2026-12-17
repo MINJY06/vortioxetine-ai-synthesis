@@ -36,6 +36,7 @@ HEADER = """<!-- 이 파일은 make_template.py 가 만든 양식이다. 손으�
 <!-- 채우는 사람(모델)에게: 아래 규칙만 지킨다.                              -->
 <!--   1. 【작성: ...】 블록을 그 안의 지시대로 글로 바꾼다.                 -->
 <!--   2. 그 밖의 줄은 한 글자도 건드리지 않는다. 제목·표 줄·그림 줄 모두.  -->
+<!--      그림은 ![설명](경로) 줄로 이미 들어 있다. 지우거나 옮기지 않는다. -->
 <!--   3. 표와 그림의 번호를 적지 않는다. 렌더러가 매긴다.                  -->
 <!--      가리킬 때는 "아래 표", "그림에 있다" 처럼 쓴다.                   -->
 <!--   4. 새 줄을 끼워 넣지 않는다. 문단을 쪼개거나 합치지 않는다.          -->
@@ -67,8 +68,16 @@ def build(evidence):
                 out.append("[표: %s]  <!-- 렌더러가 근거 파일에서 그린다. 내용을 쓰지 않는다 -->\n"
                            % block[1])
             elif kind == "fig":
-                cap = (figs.get(block[1]) or {}).get("caption", "")
-                out.append("[그림: %s]  <!-- %s -->\n" % (block[1], cap[:60]))
+                info = figs.get(block[1]) or {}
+                cap = info.get("caption", "")
+                path = Path(info.get("file", ""))
+                if not path.is_file():
+                    raise FileNotFoundError(
+                        "그림 파일이 없다: %s -> %s. 그림을 먼저 그린 뒤 양식을 만든다. "
+                        "그림 없는 양식은 그림 없는 보고서가 된다." % (block[1], path))
+                # 죽은 표시가 아니라 진짜 마크다운 이미지 줄로 적는다. 렌더러는 LAYOUT 을 보고
+                # 넣지만, 양식을 다른 도구로 변환해도 그림이 따라오게 하려는 것이다.
+                out.append("![%s](%s)\n" % (cap, path.as_posix()))
             elif kind == "note":
                 out.append("[기록: %s]\n" % block[1])
     out.append("## %s\n" % L.HEADINGS.get("references", "참고문헌"))

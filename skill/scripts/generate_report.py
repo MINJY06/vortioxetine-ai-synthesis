@@ -93,13 +93,22 @@ def read_template(path, evidence):
             continue
         t = line.strip()
         # 다음 구조 줄을 만나면 그 자리는 끝난 것이다.
-        if t.startswith(("#", "[표:", "[그림:", "[기록:", "[참고문헌")) or t.startswith("<!--"):
+        if t.startswith(("#", "![", "[표:", "[그림:", "[기록:", "[참고문헌")) or t.startswith("<!--"):
             filled[cur] = "\n".join(buf).strip()
             cur, buf = None, []
             continue
         buf.append(line)
     if cur:
         filled[cur] = "\n".join(buf).strip()
+
+    # 그림 줄이 양식에 그대로 있는지 센다. 모델이 지웠다면 렌더러는 LAYOUT 대로 넣겠지만,
+    # 지웠다는 것은 지시를 안 지켰다는 뜻이므로 그대로 두고 넘어가지 않는다.
+    want_figs = [b[1] for sid in SECTIONS for b in L.LAYOUT[sid] if b[0] == "fig"]
+    got_figs = len(re.findall(r"^!\[", raw, flags=re.M))
+    if got_figs != len(want_figs):
+        raise ValueError(
+            "양식의 그림 줄이 %d 개다. %d 개여야 한다. `![설명](경로)` 줄을 지우거나 "
+            "옮기지 않는다. 그림은 코드가 넣는다." % (got_figs, len(want_figs)))
 
     sections, missing = [], []
     for sid in SECTIONS:

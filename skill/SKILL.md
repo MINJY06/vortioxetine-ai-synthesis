@@ -30,6 +30,45 @@ description: 약물 구조를 입력받아 실제 합성 경로·조건·수율 
 아래의 실행 절차·그림 규칙·검증 절차는 **사람과 코드가 하는 일**이다. 네가 읽어 맥락을
 얻는 것은 좋지만, 네 손으로 실행하는 것은 양식 채우기 하나다.
 
+### 순서는 이렇다 — 네 차례는 2 번 하나뿐이다
+
+```
+1.  python skill/scripts/make_template.py \
+        --evidence report/vortioxetine_evidence.json \
+        --output   report/report_template.md
+    → 빈칸 48 개, 그림 줄 11 개, 표 줄 10 개가 든 양식이 생긴다.
+      그림 파일이 하나라도 없으면 여기서 멈춘다.
+
+2.  ★ 네 차례 ★  report/report_template.md 를 열어
+    【작성: …】 48 개를 각각 그 안의 지시대로 글로 바꾼다.
+    - 그 밖의 줄은 건드리지 않는다. ![설명](경로) 줄 11 개도 그대로 둔다.
+    - 파일을 새로 만들지 않는다. 이 파일을 고쳐서 저장한다.
+    - 다 채웠으면 끝이다. 여기서 멈춘다.
+
+3.  python skill/scripts/generate_report.py \
+        --evidence      report/vortioxetine_evidence.json \
+        --from-template report/report_template.md \
+        --output-dir    report/<새 폴더>
+    → 그림 11 장과 표 10 개를 넣어 report.docx 를 만든다. 코드가 한다.
+
+4.  python skill/scripts/verify_report.py \
+        --evidence report/vortioxetine_evidence.json \
+        --docx     report/<새 폴더>/report.docx
+    → 그림 수·표 수·글꼴·금지어를 계약과 대 본다.
+```
+
+**3 번을 네가 하지 않는다.** 2 번을 마치면 멈추고, 양식을 다 채웠다고 알린다.
+`.docx` 나 `.pdf` 를 네가 만들면 그림이 0 장으로 나온다. 실제로 두 번 그랬다.
+
+### 그림이 0 장으로 나오는 이유는 하나뿐이다
+
+그림을 넣는 코드는 `generate_report.py` 의 `_add_figure` 하나이고, 어디에 넣을지는
+`report_layout.py` 의 `LAYOUT` 이 정한다. **3 번을 거치면 그림은 반드시 11 장 들어간다.**
+들어가지 않았다면 3 번을 안 거친 것이다. 다른 원인은 없다.
+
+양식의 `![설명](경로)` 줄은 그림 파일의 실제 경로를 가리킨다. 지우지 않는다. 지우면
+3 번이 개수를 세어 거부한다.
+
 ## 스킬 폴더 구조
 
 <!-- 아래 표는 사람이 저장소를 찾아가라고 둔 것이다. 보고서 본문에 옮기지 않는다. -->
