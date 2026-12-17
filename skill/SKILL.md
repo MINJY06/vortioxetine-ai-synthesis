@@ -124,7 +124,7 @@ description: 약물 구조를 입력받아 실제 합성 경로·조건·수율 
 
 스크립트는 저장소 루트를 자기 위치에서 두 단계 위로 잡고(`skill/scripts/x.py` → 저장소 루트), 스킬 자체 데이터는 `skill/` 기준으로 찾는다. 따라서 `skill/`을 통째로 옮겨도 내부 데이터는 따라간다.
 
-스킬 밖에 두는 것은 저장소 루트의 `external/`(모델 소스·가중치 약 8 GB), `models/`(AiZynthFinder 설정·가중치), `.env`(API 키), 그리고 출력 폴더 `results/`·`figures/`·`report/`다. 설치 방법은 `SETUP.md`에 있다.
+스킬 밖에 두는 것은 저장소 루트의 `external/`(모델 소스·가중치 약 8 GB), `models/`(AiZynthFinder 설정·가중치), `.env`(API 키), 그리고 출력 폴더 `results/`·`report/`다. 설치 방법은 `SETUP.md`에 있다.
 
 ## 역할과 금지사항
 
@@ -194,9 +194,30 @@ WSL의 yields 환경에서 실행한다. 수율은 **예측 전에 적용범위�
 
 ### 4. 근거와 그림
 
-`references/<target>.json`에 선정 이유, 출처, 문헌 비교 및 해석을 기록한다. 문헌 값은 해당 단계에만 연결한다. 예를 들어 중간체 제조 수율을 최종 단계 수율로 옮기지 않는다. 특허의 'theoretical amount에 가깝다'는 문장을 임의로 99% 또는 100%로 수치화하지 않는다.
+선정 이유, 출처, 문헌 비교 및 해석을 기록한다. 문헌 값은 **해당 단계에만** 연결한다.
+예를 들어 중간체 제조 수율을 최종 단계 수율로 옮기지 않는다. 특허의 'theoretical amount
+에 가깝다' 는 문장을 임의로 99 % 또는 100 % 로 수치화하지 않는다.
 
-`build_evidence.py`로 원본 결과와 문헌을 연결하고 구조 그림을 생성한다.
+근거 파일을 만드는 스크립트는 **약물마다 다르다.**
+
+| 약물 | 스크립트 | 문헌을 적는 곳 |
+|---|---|---|
+| 보티옥세틴 | `build_evidence_vortioxetine.py` | 그 파일 안의 상수 (`REPORT_CORRECTIONS` 등) |
+| 그 밖 | `build_evidence.py` | `skill/references/<target>.json` |
+
+보티옥세틴은 `skill/references/vortioxetine.json` 이 **없다.** 특허 두 건과 교정 7 건이
+`build_evidence_vortioxetine.py` 안에 상수로 들어 있다. 거기를 고친다.
+
+**이 스크립트들은 그림을 그리지 않는다.** 그림의 출처는 셋으로 나뉜다.
+
+| 그림 | 어디서 오나 |
+|---|---|
+| 구조 그림 1 장 | 탐색을 돌릴 때 `results/screen_…/` 에 떨어진 것. 근거 파일을 만들 때 `report/figures/fig_structure.png` 로 옮긴다 |
+| 나머지 10 장 | `skill/scripts/draw_*.py` 를 각각 돌려 그린다 |
+| 전부 | `report/figures/` 한 곳에 모인다 |
+
+`build_evidence_vortioxetine.py` 가 하는 일은 원본 결과와 문헌을 이어 붙이고, **이미 있는
+그림 11 장을 `figures` 칸에 등록하는 것**이다. 없는 그림이 있으면 거기서 멈춘다.
 
 ### 5. 보고서 생성 — 양식을 만들고, 채우고, 렌더링한다
 
@@ -547,7 +568,7 @@ python skill/scripts/verify_report.py --docx <파일.docx>
    시작·종료 위치, 출처를 정한다.
 2. `skill/scripts/draw_*.py` 가 RDKit 좌표로 그린다. 곡선 화살표·전하·번호는 원자/결합
    좌표에 맞춘다. **이미지 생성 모델에 구조식을 그리게 맡기지 않는다.**
-3. `figures/` 에 PNG 로 저장하고 직접 열어 구조·화살표·잘림을 검수한다. 네모 글리프가
+3. `report/figures/` 에 PNG 로 저장하고 직접 열어 구조·화살표·잘림을 검수한다. 네모 글리프가
    있는 그림을 저장 성공으로 통과시키지 않는다.
 4. `build_evidence_vortioxetine.py` 가 `figures` 11 칸에 등록하고, `report_layout.LAYOUT`
    의 `("fig", 이름)` 자리에서 `render_docx` 가 쪽에 놓는다. 번호와 캡션도 그쪽이 매긴다.
@@ -599,7 +620,7 @@ python skill/scripts/verify_report.py --docx <파일.docx>
 | EPI Suite 끓는점 | 조건 모델이 낸 온도에서 그 용매가 액체로 남는지. 성립하지 않는 조합을 구체적으로 지목한다. |
 | 하네스 비교 | `bonus_analyses.harness_comparison` 이 있을 때만 쓴다. 모델·스킬·근거를 고정하고 하네스만 바꿨을 때 무엇이 같고 무엇이 달라졌는지 적는다. `findings` 의 사실만 쓰고, `confounders` 에 적힌 교란 요인을 반드시 함께 적는다. 한 번씩만 돌린 결과이므로 하네스의 우열로 일반화하지 않는다. |
 
-계산값의 절대 정확도를 주장하지 않는다. 보정 범위를 벗어난 값, 프로그램이 스스로 범위 밖이라고 경고한 값은 숫자를 쓰지 않고 그 사실을 적는다. 도구 이름을 바꿔 적지 않는다. 입체 장애 그림은 출처가 둘이다. figures/fig_steric_3d.png 는 RDKit 좌표를 직접 투영해 그린 것이고, figures/fig_ds_cpk.png 는 사람이 Discovery Studio Visualizer 2025 를 띄워 CPK 로 바꾼 뒤 캡처한 화면이다. 둘을 바꿔 적지 않는다.
+계산값의 절대 정확도를 주장하지 않는다. 보정 범위를 벗어난 값, 프로그램이 스스로 범위 밖이라고 경고한 값은 숫자를 쓰지 않고 그 사실을 적는다. 도구 이름을 바꿔 적지 않는다. 입체 장애 그림은 출처가 둘이다. report/figures/fig_steric_3d.png 는 RDKit 좌표를 직접 투영해 그린 것이고, report/figures/fig_ds_cpk.png 는 사람이 Discovery Studio Visualizer 2025 를 띄워 CPK 로 바꾼 뒤 캡처한 화면이다. 둘을 바꿔 적지 않는다.
 
 단계별 설명은 결과 → 근거 → 한계 순으로 작성한다. 친핵체·친전자체, 생성·절단 결합, 작용기의 역할, 촉매·용매의 역할, 경쟁 반응을 논의한다. 전기음성도만으로 반응을 확정하지 않는다. 가능 메커니즘은 모델 내부 사고 과정이나 실험 증명과 구분한다.
 

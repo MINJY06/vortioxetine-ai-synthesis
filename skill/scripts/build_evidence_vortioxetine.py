@@ -179,6 +179,25 @@ def jload(p):
     return json.loads(Path(p).read_text(encoding="utf-8"))
 
 
+def _structure_png():
+    """구조 그림을 report/figures/ 로 가져다 놓고 이름을 돌려준다.
+
+    이 그림만 다른 그림과 출처가 다르다. 나머지 열 장은 draw_*.py 가 그리지만 이것은
+    탐색을 돌릴 때 results/screen_.../ 에 떨어진 것이다. 전에는 사람이 손으로 복사해
+    두었는데, 그러면 그 파일을 지우고 다시 돌릴 때 재현되지 않는다. 없으면 여기서 옮긴다.
+    """
+    import shutil
+    dst = ROOT / "report" / "figures" / "fig_structure.png"
+    if not dst.is_file():
+        src = SCREEN / "vortioxetine_structure.png"
+        if not src.is_file():
+            raise FileNotFoundError("구조 그림 원본이 없다: %s" % src)
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, dst)
+        print("구조 그림을 옮겼다: %s -> %s" % (src, dst))
+    return dst.name
+
+
 def fig(name, caption, path=None):
     """그림 한 장을 근거에 적는다. 경로는 **저장소 기준 상대 경로**로 적는다.
 
@@ -667,7 +686,7 @@ def main():
     figures = {
         # 원본은 results/screen_.../vortioxetine_structure.png 이지만, 보고서가 쓰는 그림은
         # 전부 report/figures/ 한곳에 둔다. 모델이 그림을 찾아 두 폴더를 헤매지 않게 한다.
-        "structure": fig("fig_structure.png", "이 보고서가 만들려는 목표 물질, 보티옥세틴의 구조."),
+        "structure": fig(_structure_png(), "이 보고서가 만들려는 목표 물질, 보티옥세틴의 구조."),
         "route_tree": fig("fig_route_tree.png",
                           "AiZynthFinder rank 6 역합성 트리. 목표 물질에서 시작해 구입 가능한 "
                           "출발물질까지 분해된다."),
