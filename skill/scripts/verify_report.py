@@ -86,6 +86,8 @@ def known(value, bag, tol):
     return False
 
 
+KFONT_HANGUL = "\ub9d1\uc740 \uace0\ub515"
+
 def docx_stats(path):
     from docx import Document
     d = Document(str(path))
@@ -112,12 +114,74 @@ def page_count(path):
         return None, None
 
 
+def check_standalone_docx(path, evidence_path):
+    """아무 docx 나 레이아웃 계약과 대 본다.
+
+    generate_report.py 를 거치지 않고 모델이 직접 만든 파일을 잡으려고 둔다. 그런 파일은
+    report.json 이 없어 평소 검사를 통과할 기회조차 없고, 그래서 아무도 안 본 채로 제출될
+    수 있다. 그림이 0 장인 docx 가 바로 그 경우다.
+    """
+    from docx import Document
+    from docx.oxml.ns import qn
+    import report_layout as L
+
+    d = Document(str(path))
+    want_fig = len(L.FIGURE_ORDER) if hasattr(L, "FIGURE_ORDER") else \
+        len([b for sid in L.SECTIONS for b in L.LAYOUT[sid] if b[0] == "fig"])
+    want_tbl = len([b for sid in L.SECTIONS for b in L.LAYOUT[sid] if b[0] == "table"])
+    got_fig, got_tbl = len(d.inline_shapes), len(d.tables)
+
+    rpr = d.styles["Normal"].element.rPr
+    font = rpr.rFonts.get(qn("w:eastAsia")) if rpr is not None and rpr.rFonts is not None else None
+    size = d.styles["Normal"].font.size
+    size_pt = size.pt if size is not None else None
+
+    print("파일 %s" % path)
+    print("  그림 %d 장 (계약 %d)" % (got_fig, want_fig))
+    print("  표   %d 개 (계약 %d)" % (got_tbl, want_tbl))
+    print("  본문 글꼴 %s / %s pt" % (font or "지정 없음", size_pt))
+
+    bad = []
+    if got_fig == 0:
+        bad.append("그림이 0 장이다. 모델이 docx 를 직접 만들고 그림을 건너뛴 것이다. "
+                   "'텍스트 버전' 은 결과물이 아니다. generate_report.py 로 다시 낸다")
+    elif got_fig != want_fig:
+        bad.append("그림이 %d 장뿐이다. 계약은 %d 장이다" % (got_fig, want_fig))
+    if got_tbl != want_tbl:
+        bad.append("표가 %d 개다. 계약은 %d 개다" % (got_tbl, want_tbl))
+    if font != KFONT_HANGUL:
+        bad.append("본문 한글 글꼴이 %s 다. %s 여야 한다" % (font or "지정 없음", KFONT_HANGUL))
+
+    # 모델이 "그림은 나중에 넣어라" 같은 변명을 본문에 적어 두는 경우가 있다. 그건 본문이 아니다.
+    import re
+    for p in d.paragraphs:
+        if re.search(r"(생략되었|삽입되어야|넣어야 한다|텍스트 버전)", p.text):
+            bad.append("본문에 그림을 미루는 문구가 있다: %s" % p.text.strip()[:70])
+            break
+
+    print()
+    if bad:
+        print("실패")
+        for b in bad:
+            print("  - " + b)
+        return 1
+    print("통과")
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--report", required=True, type=Path, help="보고서 출력 폴더")
-    ap.add_argument("--evidence", required=True, type=Path)
+    ap.add_argument("--report", type=Path, help="보고서 출력 폴더")
+    ap.add_argument("--evidence", type=Path)
+    ap.add_argument("--docx", type=Path,
+                    help="report.json 없이 docx 하나만 레이아웃 계약과 대 본다")
     ap.add_argument("--skip-pages", action="store_true")
     args = ap.parse_args()
+
+    if args.docx:
+        sys.exit(check_standalone_docx(args.docx, args.evidence))
+    if not args.report or not args.evidence:
+        ap.error("--report 와 --evidence 가 필요하다 (또는 --docx 하나)")
 
     rep_dir = args.report if args.report.is_absolute() else ROOT / args.report
     ev_path = args.evidence if args.evidence.is_absolute() else ROOT / args.evidence
