@@ -34,15 +34,45 @@ def jload(p):
     return json.loads(Path(p).read_text(encoding="utf-8"))
 
 
-def fig(name, caption, section, path=None):
+def fig(name, caption, path=None):
     p = Path(path) if path else (ROOT / "figures" / name)
     if not p.is_file():
         raise FileNotFoundError(p)
-    return {"file": str(p.resolve()), "caption": caption, "section": section}
+    return {"file": str(p.resolve()), "caption": caption}
 
 
 def charge_of(block, idx):
     return next(a["charge"] for a in block["charges"] if a["idx"] == idx)
+
+
+def route_metadata(rank):
+    """채택한 경로의 반응마다 정책 확률과 템플릿 문헌 건수를 읽는다.
+
+    예전에는 이 값을 사람이 손으로 옮겨 적다가 틀렸다. 원본 트리에서 직접 읽는다.
+    트리는 목표 물질에서 아래로 내려가므로, 깊은 반응이 먼저 일어나는 단계(S01)다.
+    """
+    routes = jload(SCREEN / "vortioxetine_routes.json")
+    tree = [r for r in routes if r["rank"] == rank][0]["tree"]
+    found = []
+
+    def walk(node, depth=0):
+        if not isinstance(node, dict):
+            return
+        if node.get("type") == "reaction":
+            m = node.get("metadata") or {}
+            found.append((depth, {
+                "policy_probability": m.get("policy_probability"),
+                "policy_probability_rank": m.get("policy_probability_rank"),
+                "template_library_occurrences": m.get("library_occurence"),
+                "template_hash": m.get("template_hash"),
+            }))
+        for child in node.get("children") or []:
+            walk(child, depth + 1)
+
+    walk(tree)
+    # 깊은 것부터 = 먼저 일어나는 단계부터
+    found.sort(key=lambda x: -x[0])
+    return [meta for _, meta in found]
 
 
 def main():
@@ -89,15 +119,35 @@ def main():
 
     n_routes = len(analysis) if isinstance(analysis, list) else analysis.get("n_routes")
 
+    route_meta = route_metadata(6)
+    # 공정 특허와의 대조. 특허 쪽은 사람이 원문을 읽고 옮긴 값이라 여기에 적어 둔다.
+    patent_cmp = {
+        "S01": {
+            "patent_conditions": "Pd\u2082(dba)\u2083 \u00b7 DPEPhos \u00b7\n"
+                                 "KOtBu \u00b7 톨루엔 \u00b7 100 \u2103\n"
+                                 "(WO 2007/144005 Ex. 17)",
+            "verdict": "두 모델 모두 빗나감\n촉매 금속부터 다르고\n온도는 70 \u2103 높다",
+        },
+        "S02": {
+            "patent_conditions": "Pd(dba)\u2082 \u00b7 rac-BINAP \u00b7\n"
+                                 "NaOtBu \u00b7 톨루엔 \u00b7 100 \u2103\n"
+                                 "(WO 2013/102573 Ex. 1\u00b72)",
+            "verdict": "ASKCOS 적중\n다섯 항목 일치, 온도 1.5 \u2103 차\nParrot 은 불성립",
+        },
+    }
     steps = []
-    for s in cond["steps"]:
+    for i, s in enumerate(cond["steps"]):
         a1 = s["askcos_top3"][0]
         p1 = s["parrot_top3"][0]
+        sid = "S%02d" % s["n"]
+        meta = dict(route_meta[i]) if i < len(route_meta) else {}
+        meta["description"] = s["note"]
         steps.append({
-            "id": "S%02d" % s["n"],
+            "id": sid,
             "type": s["type"],
             "reaction_smiles": s["rxn"],
-            "model_note": s["note"],
+            "model_note": meta,
+            "patent_comparison": patent_cmp.get(sid, {}),
             "askcos_top1": {"agents": a1["agents"], "temperature_c": round(a1["temperature_c"], 1),
                             "score": a1["score"]},
             "askcos_top3": s["askcos_top3"],
@@ -177,6 +227,46 @@ def main():
         "final_statement": "계산은 되었으나, 정확한 모델은 이 반응을 학습하지 않았고 이 반응을 학습한 모델은 정확하지 않다. 전용 모델을 직접 만들어도 평균값 수준을 크게 넘지 못했다. 따라서 수율을 보고하지 않는다.",
     }
 
+    # 4 절 표. 단계마다 어느 수율 모델이 무엇을 냈고 왜 쓰지 않는지.
+    # 숫자는 위 축별 결과에서 그대로 끌어온다. 손으로 옮겨 적지 않는다.
+    def _drfp_target():
+        """DRFP 배포 모델이 이번 2 단계 반응에 낸 값. 마지막 예측이 실제 기질 조합이다."""
+        try:
+            preds = jload(YIELD_BH / "drfp_ood.json")["predictions"]
+        except Exception:
+            return "\u2014"
+        return "%.2f %%" % preds[-1]["yield_percent"]
+
+    def _uspto_for(keyword):
+        for p in yield_block["axis_2_accuracy"]["predictions_not_reported"]:
+            if keyword in p["label"]:
+                return "%.2f %%" % p["yield_percent"]
+        return "\u2014"
+
+    _blocked = [b for b in yield_block["axis_1_applicability"]["blocked_predictions"]
+                if b.get("yield_percent_withheld") is not None]
+    _target_bh = ("%.2f %%\n(gatekeeper 차단)" % _blocked[-1]["yield_percent_withheld"]
+                  if _blocked else "\u2014")
+    yield_block["per_step"] = {
+        "S01": {
+            "yieldbert_bh": "실행하지 않음\n(학습 반응 유형 아님)",
+            "yieldbert_uspto": _uspto_for("1단계"),
+            "drfp": "실행하지 않음\n(BH 전용 모델)",
+            "applicable": "아니오",
+            "reported": "없음",
+        },
+        "S02": {
+            "yieldbert_bh": _target_bh,
+            "yieldbert_uspto": _uspto_for("2단계 C-N, ASKCOS"),
+            "drfp": _drfp_target(),
+            "applicable": "아니오",
+            "reported": "없음",
+        },
+    }
+    yield_block["per_step_note"] = (
+        "세 값이 같은 반응에 대해 서로 다른 방향을 가리킨다는 점 자체가 판정의 근거다. "
+        "셋 중 하나를 고를 근거가 없으므로 모두 쓰지 않는다.")
+
     charges = {
         "method": "MOPAC PM7 (반경험적), 기하 최적화 후 NET ATOMIC CHARGES",
         "purpose": "어느 원자가 전자를 내놓는지 그림의 δ 표기를 계산으로 확인하기 위해 수행했다.",
@@ -201,25 +291,148 @@ def main():
         "correction_note": "초기 메커니즘 그림은 아릴 할라이드 탄소에 δ+ 를 표기했으나 PM7 계산 결과와 맞지 않아 실제 전하값으로 정정했다.",
     }
 
+    # 7 절 표. 역할 / 모델 / 저장소 / 버전·설정 / 실행 여부.
+    # 교수님 예시의 "사용한 모델과 설정" 표와 같은 칸을 쓴다. 저장소 주소를 반드시 적는다.
     models = [
-        {"용도": "합성경로", "모델": "AiZynthFinder 4.4.1", "상태": "성공",
-         "결과": "25개 경로, 22.6초", "비고": "USPTO expansion/filter policy, ZINC 재고"},
-        {"용도": "합성경로", "모델": "Synthex (submission 브랜치)", "상태": "실패",
-         "결과": "보티옥세틴 SMILES 로 stage strategies 를 직접 실행했으나 Gemini 429 RESOURCE_EXHAUSTED "
-                 "(gemini-3.1-pro 무료 등급 요청·입력토큰 할당량이 limit 0)로 전략 생성 단계에서 중단",
-         "비고": "synthex 를 거치지 않고 Gemini 를 직접 호출해도 같은 429 가 반환되는 것을 확인했다. "
-                 "모델을 임의로 바꾸거나 반복 재시도하지 않았고, AiZynthFinder 결과로 대체하지 않았다. "
-                 "경로가 없어 경로 모델 2종 비교는 수행할 수 없다."},
-        {"용도": "합성조건", "모델": "ASKCOS v2 context_recommender", "상태": "성공",
-         "결과": "2/2 단계, 온도까지 예측", "비고": "Docker CPU 서비스(:9901)"},
-        {"용도": "합성조건", "모델": "Parrot", "상태": "성공",
-         "결과": "30행", "비고": "온도는 예측하지 않는다(use_temperature=false)"},
-        {"용도": "수율", "모델": "rxn_yields (YieldBERT)", "상태": "성공했으나 미보고",
-         "결과": "BH 체크포인트 3/3 차단, USPTO 체크포인트 정확도 부족",
-         "비고": "적용범위와 정확도를 모두 만족하는 체크포인트가 없다"},
-        {"용도": "수율", "모델": "DRFP + XGBoost", "상태": "성공",
-         "결과": "BH 범위 교차검증용", "비고": "USPTO 학습 모델이 없어 넓은 범위 교차검증은 불가"},
+        {"용도": "합성 경로", "모델": "AiZynthFinder", "상태": "실행",
+         "저장소": "github.com/MolecularAI/\naizynthfinder",
+         "결과": "25 개 경로 발견, 확장 22.6 초",
+         "비고": "4.4.1, 커밋 21ff546d \u00b7 확장·필터 정책 uspto, 재고 목록 zinc \u00b7 "
+                 "iterations 100, seconds 300, seed 42"},
+        {"용도": "합성 경로", "모델": "Synthex", "상태": "실패\n(6 절)",
+         "저장소": "github.com/schwallergroup/\nsynthex (submission)",
+         "결과": "Gemini 429 RESOURCE_EXHAUSTED 로 전략 생성 단계에서 중단",
+         "비고": "공식 instructions.md 와 configs/synthex.manuscript.yml 의 기존 Gemini 설정 \u00b7 "
+                 "환경을 업그레이드하지 않음"},
+        {"용도": "합성 조건", "모델": "ASKCOS v2\ncontext_recommender", "상태": "실행",
+         "저장소": "gitlab.com/mlpds_mit/\naskcosv2/context_recommender",
+         "결과": "2/2 단계, 온도까지 예측",
+         "비고": "Docker CPU 서비스(:9901) \u00b7 후보 10 개 요청"},
+        {"용도": "합성 조건", "모델": "Parrot", "상태": "실행",
+         "저장소": "github.com/wangxr0526/\nParrot",
+         "결과": "30 행 출력",
+         "비고": "공개 USPTO 체크포인트 \u00b7 use_temperature=false 이므로 온도를 예측하지 않는다"},
+        {"용도": "산출율(수율)", "모델": "YieldBERT\n(rxn_yields)", "상태": "실행",
+         "저장소": "github.com/rxn4chemistry/\nrxn_yields",
+         "결과": "BH 체크포인트 3/3 차단, USPTO gram 체크포인트는 정확도 부족",
+         "비고": "체크포인트 2 종 \u00b7 Buchwald-Hartwig FullCV_01(보정 32.7096 / 27.1625) 과 "
+                 "USPTO gram(73.1893 / 20.9461) \u00b7 학습 명단 대조 \u00b7 SMARTS 구조 검사 \u00b7 "
+                 "Tanimoto 거리 임계 0.848 의 3 단계 gatekeeper"},
+        {"용도": "산출율(수율)", "모델": "DRFP + 회귀", "상태": "실행",
+         "저장소": "github.com/reymond-group/\ndrfp",
+         "결과": "BH 전용 배포 모델과 피페라진 전용 직접 학습 모델 2 종",
+         "비고": "2048 비트, 반경 3, rings \u00b7 DRFP 자체는 지문이며 수율 예측기가 아니다"},
+        {"용도": "전하 \u00b7 궤도", "모델": "MOPAC PM7", "상태": "실행",
+         "저장소": "openmopac.net",
+         "결과": "전하와 HOMO/LUMO 점유율",
+         "비고": "기하 최적화 후 NET ATOMIC CHARGES \u00b7 VECTORS 출력에서 한 원자의 계수 "
+                 "제곱합을 그 원자의 궤도 점유율로 해석"},
+        {"용도": "pKa", "모델": "MOPAC PM7 + COSMO", "상태": "실행",
+         "저장소": "openmopac.net",
+         "결과": "대소 관계만 사용",
+         "비고": "EPS=78.4 \u00b7 AH 에서 A\u207b 로 가는 생성열 차이 \u00b7 중성 산 9 종으로 보정"},
+        {"용도": "입체", "모델": "RDKit + rdFreeSASA", "상태": "실행",
+         "저장소": "github.com/rdkit/rdkit",
+         "결과": "반응 전후 두 질소의 접근 가능 표면적",
+         "비고": "3 차원 좌표 생성 후 탐침 2.0 \u212b 의 접근 가능 표면적 \u00b7 "
+                 "전하는 MOPAC PM7 을 함께 사용"},
+        {"용도": "용매 끓는점", "모델": "EPI Suite MPBPWIN", "상태": "실행",
+         "저장소": "epa.gov/tsca-screening-tools",
+         "결과": "조합 8 건 중 3 건이 상압에서 성립하지 않음",
+         "비고": "v4.11 의 MPBPWIN v1.43 \u00b7 추정값이 아니라 실험 데이터베이스 값을 사용"},
     ]
+
+    # 5 절 표. 모델 결과를 취합한 단계별 합성 계획.
+    synthesis_plan = [
+        {"id": "S01",
+         "reaction": "2-브로모티오페놀 +\n1-요오도-2,4-다이메틸벤젠\n\u2192 싸이오에터 중간체",
+         "conditions": "모델과 문헌이 갈린다. 두 조건 모델은 Cu \u00b7 KOH \u00b7 170.3 \u2103"
+                       "(ASKCOS 1 위, 용매는 Parrot 1 위 DMF)를 제시하고, 두 공정 특허는 모두 "
+                       "Pd\u2082(dba)\u2083 \u00b7 DPEPhos \u00b7 KOtBu \u00b7 톨루엔 \u00b7 "
+                       "100 \u2103 계열을 쓴다. 특허 조건을 기준으로 두고 구리 조건을 대조군으로 "
+                       "돌린다.",
+         "yield": "예측하지\n못함"},
+        {"id": "S02",
+         "reaction": "싸이오에터 중간체 + 피페라진\n\u2192 보티옥세틴",
+         "conditions": "두 모델과 문헌이 일치한다. Pd(dba)\u2082 \u00b7 비스포스핀 리간드"
+                       "(rac-BINAP) \u00b7 NaOtBu \u00b7 톨루엔 \u00b7 101.5 \u2103. 피페라진은 "
+                       "아릴 할라이드 1 당량에 대해 과량(특허 청구항 17 은 1~10 당량, "
+                       "Examples 1~3 은 약 2.5~3.0 당량)으로 넣어 이중 아릴화를 억제한다.",
+         "yield": "예측하지\n못함"},
+    ]
+
+    # 6 절 표. 예측이 빗나갔거나 결과를 쓸 수 없었던 경우.
+    # 모델이 숫자를 냈더라도 적용 판정이 "아니오" 이면 실패 사례로 넣는다.
+    failure_cases = [
+        {"model": "AiZynthFinder",
+         "case": "최상위 경로 rank 1 이 피페라진이 이미 붙은 중간체를 사 오는 1 단계 경로여서 "
+                 "합성 분석의 대상이 되지 못한다",
+         "value": "25 개 경로,\nrank 1 = 1 단계",
+         "handling": "2 단계 이상이면서 공정 특허와 반응 순서가 같은 rank 6 을 채택하고 기준을 밝혔다"},
+        {"model": "AiZynthFinder",
+         "case": "교차 커플링을 쓰지 않는 문헌 경로를 찾지 못한다",
+         "value": "Synthesis 2015,\n47, 1387",
+         "handling": "재고 목록(ZINC)에 피페라진이 있어 고리를 만드는 분해가 전개되지 않는 탓임을 "
+                     "밝히고, 경로 미제시를 불가능으로 읽지 않았다"},
+        {"model": "ASKCOS",
+         "case": "1 단계 1 위가 구리 촉매인데 두 공정 특허는 팔라듐이 필수라고 명시한다",
+         "value": "Cu, 170.3 \u2103\n점수 0.0843",
+         "handling": "특허 조건을 기준으로 두고 구리 조건은 실험 확인 대상으로 남겼다"},
+        {"model": "ASKCOS",
+         "case": "2 단계 3 위 1,4-다이옥산 104.1 \u2103 가 같은 후보 안에서 끓는점을 넘는다",
+         "value": "104.1 \u2103 /\n끓는점 101.5 \u2103",
+         "handling": "상압 불가로 판정하였다"},
+        {"model": "Parrot",
+         "case": "2 단계 1 위가 용매인 물 하나뿐으로 팔라듐·염기·리간드가 없다. 3 위까지 가도 "
+                 "팔라듐이 없다",
+         "value": "물, 점수 \u22122.246",
+         "handling": "Buchwald-Hartwig 성립 조건을 못 갖춰 채택하지 않았다"},
+        {"model": "Parrot",
+         "case": "온도를 예측하지 않는다",
+         "value": "온도 칸 없음",
+         "handling": "온도는 ASKCOS 값만 쓰고, 교차 조합한 행은 모델이 제시한 조건이 아님을 밝혔다"},
+        {"model": "YieldBERT\n(BH 체크포인트)",
+         "case": "학습 범위 밖 반응에도 수치를 낸다",
+         "value": "2.0 \u00b7 17.91 \u00b7\n8.48 %",
+         "handling": "gatekeeper 3 단계로 차단하고 값은 yield_percent_withheld 에만 남겼다"},
+        {"model": "YieldBERT\n(USPTO gram)",
+         "case": "적용범위 안인데도 제어 반응에서 크게 빗나간다",
+         "value": "실제 48.1 % \u2192\n예측 64.7 %",
+         "handling": "단일 반응의 수율로 쓰지 않았다"},
+        {"model": "DRFP + XGBoost",
+         "case": "입력 구성이 학습 입력과 달라 수치를 수율로 쓸 수 없다",
+         "value": "6.25 %",
+         "handling": "진단값으로만 두었다"},
+        {"model": "Synthex",
+         "case": "전략 생성 단계에서 실패하였다",
+         "value": "Gemini 할당량 0\n(429)",
+         "handling": "모델을 바꾸거나 AiZynthFinder 결과로 대체하지 않고 미수행으로 기록하였다"},
+    ]
+
+    references = {
+        "literature": [
+            "WO 2013/102573 A1 — H. Lundbeck A/S. Process for the manufacture of "
+            "vortioxetine. 원팟 공정, Pd(dba)\u2082 \u00b7 rac-BINAP \u00b7 NaOtBu \u00b7 톨루엔. "
+            "본 보고서가 채택한 rank 6 과 출발물질 조합이 같다.",
+            "WO 2007/144005 A1 — H. Lundbeck A/S. 싸이오에터 중간체를 분리하는 2 단계 공정. "
+            "1 단계에 Pd\u2082(dba)\u2083 \u00b7 DPEPhos \u00b7 KOtBu 를 쓴다.",
+            "WO 2003/029232 A1 — H. Lundbeck A/S. 보티옥세틴 물질 특허.",
+            "PubChem CID 9966051 — vortioxetine. 분자식·분자량·SMILES 의 출처.",
+            "Lowe, D. M. Chemical reactions from US patents (1976-Sep 2016). "
+            "USPTO 반응 데이터셋. 수율 모델의 학습·시험 데이터 출처.",
+        ],
+        "software": [
+            "AiZynthFinder 4.4.1 — github.com/MolecularAI/aizynthfinder",
+            "ASKCOS v2 context_recommender — gitlab.com/mlpds_mit/askcosv2/context_recommender",
+            "Parrot — github.com/wangxr0526/Parrot",
+            "rxn_yields (YieldBERT) — github.com/rxn4chemistry/rxn_yields",
+            "DRFP — github.com/reymond-group/drfp",
+            "MOPAC (PM7, COSMO) — openmopac.net",
+            "RDKit (rdFreeSASA) — github.com/rdkit/rdkit",
+            "EPI Suite v4.11 (MPBPWIN v1.43) — epa.gov/tsca-screening-tools",
+            "Synthex — github.com/schwallergroup/synthex",
+        ],
+    }
 
     bonus = {
         "frontier_orbitals": {
@@ -297,38 +510,48 @@ def main():
     if (HARNESS / "comparison.json").is_file():
         bonus["harness_comparison"] = jload(HARNESS / "comparison.json")
 
-    figures = [
-        fig("", "이 보고서가 만들려는 목표 물질, 보티옥세틴의 구조.", "summary",
-            SCREEN / "vortioxetine_structure.png"),
-        fig("fig_route_tree.png", "AiZynthFinder rank 6 역합성 트리. 목표 물질에서 시작해 구입 가능한 출발물질까지 분해된다.", "route"),
-        # 메모 8, 9: 두 단계를 한 장에 몰아 그리지 않고 단계마다 한 장씩 붙인다.
-        # 강의 슬라이드 68 구성(구조식 한 줄 -> 번호 단계 -> 핵심/계산/역할)을 따른다.
-        fig("fig_step1_panel.png",
-            "1단계 C-S 결합 형성. 반응물, 예측 조건, 생성물을 한 줄로 보이고 그 아래에 단계와 설명을 적었다. "
-            "색은 작용기 종류가 아니라 반응에서의 역할을 뜻한다 (파랑 = 전자쌍을 주는 원자, 빨강 = 받는 원자, "
-            "노랑 = 이탈기, 민트 = 새로 생긴 결합).", "mechanism"),
-        fig("fig_step2_panel.png",
-            "2단계 C-N 결합 형성(Buchwald-Hartwig). 같은 형식이며 보라는 두 번째로 생기는 새 결합이다.", "mechanism"),
-        fig("fig_electron_sites.png", "어느 원자가 전자를 내놓는지 PM7 계산 전하로 표시한 그림.", "mechanism"),
-        fig("fig_frontier_homo_lumo.png",
-            "MOPAC PM7 로 계산한 HOMO/LUMO 자리. 왼쪽이 전자를 내주는 궤도, 오른쪽이 받는 궤도이며 간격이 좁을수록 전자가 넘어가기 쉽다.",
-            "supplementary"),
-        fig("fig_steric_3d.png",
-            "보티옥세틴의 두 질소. 전하는 거의 같지만 실제 원자 반지름(CPK)으로 그리면 아릴 쪽 질소가 완전히 막혀 있다.",
-            "supplementary"),
-        fig("fig_ds_cpk.png",
-            "Discovery Studio Visualizer 2025 화면. 스크립트로는 띄울 수 없어 사람이 직접 열고 "
-            "CPK 로 바꾼 뒤 캡처했다. 질소는 둘인데 파랗게 보이는 덩어리는 하나뿐이다. "
-            "보이는 쪽은 수소가 하나 붙은 자유 질소(16번)이고, 수소가 없고 방향족 고리에 붙은 "
-            "아릴 쪽 질소(13번)는 화면에 전혀 드러나지 않는다. "
-            "RDKit 로 계산한 노출 면적(아릴 쪽 0.00 A², 자유 쪽 17.17 A²)과 같은 결론이다.",
-            "supplementary"),
-        fig("fig_yield_models.png",
-            "수율 모델을 어디까지 쓸 수 있는지. 왼쪽은 같은 모델을 적용범위 안과 밖에서 쓴 결과이고, "
-            "오른쪽은 피페라진 반응만 모은 같은 시험 집합에서 전용 모델과 평균값 찍기를 견준 것이다. "
-            "시험 집합이 다른 일반 USPTO 모델은 같은 축에 세우지 않았다.", "conditions_yield"),
-        fig("fig_amine_scope.png", "수율 모델이 학습한 아민과 이번 반응의 아민 비교. 적용범위 판정의 근거.", "limitations"),
-    ]
+    # 그림은 report_layout.LAYOUT 이 부르는 이름을 열쇠로 둔다.
+    # 번호는 보고서를 그릴 때 나오는 차례대로 매기므로 여기에 적지 않는다.
+    figures = {
+        "structure": fig("", "이 보고서가 만들려는 목표 물질, 보티옥세틴의 구조.",
+                         path=SCREEN / "vortioxetine_structure.png"),
+        "route_tree": fig("fig_route_tree.png",
+                          "AiZynthFinder rank 6 역합성 트리. 목표 물질에서 시작해 구입 가능한 "
+                          "출발물질까지 분해된다."),
+        "routes_literature": fig("fig_routes_literature.png",
+                                 "보티옥세틴 공정 경로 3 종과 AI 예측 경로의 대조. 위 두 줄은 같은 "
+                                 "중간체에 이르는 서로 다른 출발물질 조합이며, 모델이 찾은 분해는 "
+                                 "WO 2013/102573 과 같다. 맨 아래는 교차 커플링을 쓰지 않는 "
+                                 "경로로, 25 개 예측 경로에 나타나지 않았다."),
+        "conditions_vs_patent": fig("fig_conditions_vs_patent.png",
+                                    "AI 조건 예측과 공정 특허 조건의 대조. 1 단계는 촉매 금속부터 "
+                                    "빗나갔고 2 단계는 다섯 항목이 모두 일치했다."),
+        "yield_models": fig("fig_yield_models.png",
+                            "수율 모델의 적용범위. 왼쪽은 같은 모델을 범위 안과 밖에서 쓴 "
+                            "결과이고, 오른쪽은 피페라진 전용 모델과 평균값 찍기의 비교다. "
+                            "시험 집합이 다른 일반 USPTO 모델은 같은 축에 세우지 않았다."),
+        "amine_scope": fig("fig_amine_scope.png",
+                           "수율 모델이 학습한 아민과 이번 반응의 아민 비교. 왼쪽은 "
+                           "Buchwald-Hartwig 체크포인트가 학습한 유일한 아민이고 오른쪽이 이번 "
+                           "반응의 피페라진이다. 적용범위 밖 판정의 근거다."),
+        "step1_panel": fig("fig_step1_panel.png",
+                           "1 단계 C\u2013S 결합 형성. 색은 작용기 종류가 아니라 반응에서의 역할을 "
+                           "뜻한다. 그림의 Cu 조건은 ASKCOS 예측이며, 공정 특허는 이 단계에 "
+                           "팔라듐을 사용한다."),
+        "step2_panel": fig("fig_step2_panel.png",
+                           "2 단계 C\u2013N 결합 형성(Buchwald-Hartwig). 같은 형식이며 보라는 "
+                           "두 번째로 생기는 새 결합이다."),
+        "electron_sites": fig("fig_electron_sites.png",
+                              "어느 원자가 전자를 내놓는지 PM7 계산 전하로 표시한 그림. 세 묶음의 "
+                              "설명은 아래와 같다."),
+        "frontier": fig("fig_frontier_homo_lumo.png",
+                        "MOPAC PM7 로 계산한 HOMO/LUMO 자리. 왼쪽이 전자를 내주는 궤도, "
+                        "오른쪽이 받는 궤도이다."),
+        "sasa": fig("fig_sasa.png",
+                    "반응 전후 두 질소의 접근 가능 표면적. 0.00 \u212b\u00b2 는 이미 아릴기가 붙어 "
+                    "N\u2013H 가 없어진 자리의 값이며, 다음 반응이 일어날 자유 질소는 반응 전과 "
+                    "같은 정도로 열려 있다."),
+    }
 
     bundle = {
         "target": {
@@ -360,6 +583,14 @@ def main():
         "yield": yield_block,
         "charges": charges,
         "models": models,
+        "synthesis_plan": synthesis_plan,
+        "failure_cases": failure_cases,
+        "references": references,
+        "run_record": (
+            "재현 정보 \u2014 실행 created_utc %s, 커밋 %s / 후보 물질 목록 SHA256: %s / "
+            "모델 설정 SHA256: %s"
+            % (manifest.get("created_utc"), manifest.get("commit"),
+               manifest.get("candidates_sha256"), manifest.get("config_sha256"))),
         "bonus_analyses": bonus,
         "figures": figures,
         "synthex_execution": jload(ROOT / "results/synthex_vortioxetine_live_01/execution_status.json"),

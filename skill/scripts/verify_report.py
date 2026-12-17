@@ -191,9 +191,29 @@ def main():
     docx = rep_dir / "report.docx"
     if docx.is_file():
         result["docx"] = docx_stats(docx)
-        n_fig = len(evidence.get("figures", []))
+        n_fig = len(evidence.get("figures") or {})
         if result["docx"]["n_inline_images"] < n_fig:
             problems.append(f"그림 {n_fig}장 중 {result['docx']['n_inline_images']}장만 들어갔다")
+        # 뼈대가 정한 표 수와 절 제목이 그대로 나왔는지 본다.
+        import report_layout as _L
+        want_tbl = sum(1 for sid in _L.SECTIONS for b in _L.LAYOUT[sid] if b[0] == "table")
+        if result["docx"]["n_tables"] != want_tbl:
+            problems.append(f"표가 {want_tbl}개여야 하는데 {result['docx']['n_tables']}개다")
+        want_heads = [_L.HEADINGS[sid] for sid in _L.SECTIONS] + [_L.HEADINGS["references"]]
+        missing = [h for h in want_heads if h not in result["docx"]["headings"]]
+        if missing:
+            problems.append("절 제목이 빠졌다: " + ", ".join(missing))
+        # 번호가 1 부터 끊김 없이 이어지는지 본다.
+        import re as _re
+        body = "\n".join(p.text for p in __import__("docx").Document(str(docx)).paragraphs)
+        for label in ("그림", "표"):
+            got = [int(n) for n in _re.findall(label + r" (\d+)\.", body)]
+            if got != list(range(1, len(got) + 1)):
+                problems.append(f"{label} 번호가 이어지지 않는다: {got}")
+        # 계산으로 바로잡은 결론이 되살아나지 않았는지 본다.
+        for phrase in _L.FORBIDDEN_PHRASES:
+            if phrase in body:
+                problems.append(f"철회한 서술이 다시 들어갔다: {phrase}")
         if not args.skip_pages:
             pages, words = page_count(docx.resolve())
             result["pages"], result["words"] = pages, words

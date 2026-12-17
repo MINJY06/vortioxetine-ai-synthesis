@@ -64,14 +64,14 @@ ax.text(0.376, Y1,
         transform=ax.transAxes, ha="center", va="center", fontsize=6.6,
         color="#c62828", fontweight="bold", linespacing=1.8, bbox=BOX)
 ax.text(0.670, Y2,
-        "역합성 2단계\nC–S 결합 절단\n(Ullmann)\n\npolicy 0.933\n템플릿 문헌 290건",
+        "역합성 2단계\nC–S 결합 절단\n(아릴 싸이오에터화)\n\npolicy 0.933\n템플릿 문헌 290건",
         transform=ax.transAxes, ha="center", va="center", fontsize=6.6,
         color=ACCENT, fontweight="bold", linespacing=1.8, bbox=BOX)
 
 fig.text(0.5, 0.968, "보티옥세틴 역합성 경로 트리  ·  AiZynthFinder 25개 경로 중 rank 6",
          ha="center", fontsize=11.0, fontweight="bold")
 fig.text(0.5, 0.945,
-         "25개 경로 중 문헌/특허 공정과 일치하는 유일한 경로"
+         "공정 특허 WO 2013/102573 의 출발물질 조합과 일치하는 경로"
          " (rank 1은 원료를 사오는 1단계 경로라 제외)",
          ha="center", va="top", fontsize=6.6, color="#666666", linespacing=1.6)
 

@@ -80,7 +80,7 @@ def main():
     spec = a3["specialist"]
     base = a3["baseline_mean"]
 
-    fig, axes = plt.subplots(1, 2, figsize=(6.0, 4.35), dpi=300)
+    fig, axes = plt.subplots(1, 2, figsize=(6.0, 3.45), dpi=300)
     fig.patch.set_facecolor("white")
 
     panel(axes[0],
@@ -104,19 +104,10 @@ def main():
     fig.suptitle("수율 모델은 어디까지 쓸 수 있는가", fontsize=11,
                  fontweight="bold", color=INK, y=0.980)
 
-    gain = a3["gain_over_guessing_mean_pp"]
-    fig.text(0.5, 0.098,
-             "왼쪽  적용범위 안에서는 평균 %.2f %%p 로 정확하지만, 범위를 벗어나면\n"
-             "R$^2$ 가 음수가 되어 평균값을 찍는 것보다 못하다.\n"
-             "오른쪽  피페라진 반응 %s건을 모아 전용 모델을 학습시켜도\n"
-             "평균값 찍기보다 MAE 가 %.2f %%p 나은 데 그친다. 범위를 좁혀도 풀리지 않는다.\n"
-             "일반 USPTO 모델(MAE %.2f %%p, 시험 %s건)은 시험 집합이 달라 같은 축에 세우지 않았다."
-             % (ind["mae_percentage_points"], format(a3["n_reactions"], ","),
-                gain, a2["test_performance"]["mae_percentage_points"],
-                format(a2["test_performance"]["n"], ",")),
-             ha="center", va="center", fontsize=6.4, color=INK, linespacing=1.7)
-
-    fig.subplots_adjust(left=0.105, right=0.980, top=0.850, bottom=0.350, wspace=0.30)
+    # 그림 아래에 설명 줄을 달지 않는다. 같은 내용이 보고서 4 절 본문과 캡션에
+    # 들어가므로, 그림 안에 또 적으면 읽는 사람이 같은 말을 세 번 읽게 된다.
+    # (초안 메모: "그림에 설명이 되어 있으면 아래 글은 핵심만")
+    fig.subplots_adjust(left=0.105, right=0.980, top=0.745, bottom=0.145, wspace=0.30)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(args.output, dpi=300, facecolor="white")
     plt.close(fig)

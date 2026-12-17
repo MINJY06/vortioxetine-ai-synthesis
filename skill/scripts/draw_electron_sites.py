@@ -63,14 +63,14 @@ def band(ax, letter, head, y_title, mols, y_mol, y_name, note):
                     va="bottom", fontsize=6.6, color=S.INK, transform=ax.transAxes)
             x += aw + pad
 
-    top = y_name - 0.048          # 전하 줄 아래로 충분히 내린다
-    S.card(ax, 0.035, top - 0.058, 0.930, 0.058)
-    ax.text(0.052, top - 0.029, note, ha="left", va="center", fontsize=6.5,
-            color=S.INK, linespacing=1.70, transform=ax.transAxes)
+    # 설명 카드는 그리지 않는다. 같은 글이 본문 8.1 절의 A·B·C 문단으로 들어가므로
+    # 그림 안에 또 적으면 읽는 사람이 같은 말을 두 번 읽게 된다(초안 메모 10).
+    # note 인자는 본문 문단이 무엇을 말해야 하는지 적어 둔 기록으로 남겨 둔다.
+    del note
 
 
 def main():
-    fig, ax = S.new_figure(6.85)
+    fig, ax = S.new_figure(6.00)
     ax.text(0.035, 0.975, "전자는 어디서 나오는가", ha="left", va="center",
             fontsize=11.5, fontweight="bold", color=S.INK, transform=ax.transAxes)
     ax.text(0.035, 0.944, "MOPAC PM7 로 계산한 원자별 부분전하 (전자 1개 = 1.0)",
@@ -78,38 +78,39 @@ def main():
 
     # A. 티올 -> 티올레이트
     band(ax, "A", "염기가 S–H 의 수소를 떼면 S 가 전자를 내줄 수 있게 된다",
-         0.902,
+         0.905,
          [{"smi": "Sc1ccccc1Br", "hl": {0: S.P_RED, 8: S.P_BLUE}, "addH": [0],
            "name": "2–브로모티오페놀", "charge": "S %+.2f  /  H %+.2f"
            % (q("thiophenol", 0), q("thiophenol", 8)), "arrow_after": "KOH"},
           {"smi": "[S-]c1ccccc1Br", "hl": {0: S.P_RED},
            "name": "티올레이트 (ArS$^-$)",
            "charge": "S %+.2f  /  형식전하 0 → –1" % q("thiolate", 0)}],
-         y_mol=0.812, y_name=0.726,
+         y_mol=0.800, y_name=0.700,
          note="떼어낸 것은 H$^+$ 뿐인데 S 의 음전하는 약 7배 커진다. 결합에 쓰이던 전자쌍이 S 에 그대로 남기 때문이다.\n"
-              "전자가 몰린 이 S 가 상대 분자의 탄소를 공격해 1단계의 C–S 결합을 만든다.")
+              "전자가 몰린 이 S 는 구리에 먼저 붙는다. 구리가 C–I 에 끼어든 뒤에야 "
+              "1단계의 C–S 결합이 생긴다.")
 
     # B. 공격받는 탄소
-    band(ax, "B", "그런데 공격받는 탄소는 δ+ 가 아니다 — 그래서 금속이 필요하다",
-         0.592,
+    band(ax, "B", "그런데 결합이 생길 탄소는 δ+ 가 아니다 — 그래서 금속이 필요하다",
+         0.600,
          [{"smi": "Cc1ccc(I)c(C)c1", "hl": {4: S.P_BLUE, 5: S.P_BLUE},
            "name": "1–요오도–2,4–다이메틸벤젠",
            "charge": "C–I 탄소 %+.2f  /  I %+.2f"
            % (q("aryl_iodide", 4), q("aryl_iodide", 5))}],
-         y_mol=0.512, y_name=0.432,
+         y_mol=0.500, y_name=0.400,
          note="교과서는 이 탄소에 δ+ 를 붙이지만 PM7 계산값은 오히려 약한 음전하다.\n"
               "탄소(2.55)와 아이오딘(2.66)의 전기음성도가 거의 같기 때문이다. "
               "Cu 가 먼저 C–I 사이에 끼어들어야 한다. C–I 가 C–Br 보다 약해 먼저 끊어지고, Br 은 남아 2단계의 자리가 된다.")
 
     # C. 2단계
     band(ax, "C", "2단계도 같은 구조 — 전자를 내주는 쪽은 피페라진의 질소다",
-         0.300,
+         0.310,
          [{"smi": "C1CNCCN1", "hl": {2: S.P_RED, 5: S.P_RED}, "name": "피페라진",
            "charge": "N %+.2f (양쪽 모두)" % q("piperazine", 2)},
           {"smi": "Cc1ccc(Sc2ccccc2Br)c(C)c1", "hl": {11: S.P_BLUE, 12: S.P_BLUE},
            "name": "1단계 중간체", "charge": "C–Br 탄소 %+.2f  /  Br %+.2f"
            % (q("intermediate", 11), q("intermediate", 12))}],
-         y_mol=0.218, y_name=0.136,
+         y_mol=0.205, y_name=0.105,
          note="질소의 고립전자쌍 때문에 N 은 전자가 풍부하다. 이쪽이 전자를 내주는 부분이다.\n"
               "상대인 C–Br 탄소도 δ+ 가 아니어서, 2단계에서도 Pd 가 끼어들어야 반응이 시작된다 (Buchwald–Hartwig).")
 

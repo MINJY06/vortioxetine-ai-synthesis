@@ -202,7 +202,7 @@ def panel(spec, out, fig_h):
 
 STEP1 = {
     "title": "1단계 · C–S 결합 형성",
-    "subtitle": "티올의 황이 아릴 아이오다이드의 탄소를 공격한다 (Cu 촉매 티오에터화)",
+    "subtitle": "금속이 C–I 결합에 먼저 끼어든 뒤 황이 그 탄소와 이어진다 (Cu 촉매 티오에터화)",
     "left": ("Sc1ccccc1Br", {0: P_BLUE, 7: P_YELLOW},
              "2–브로모티오페놀", "티올 · 주는 쪽"),
     "right": ("Cc1ccc(I)c(C)c1", {4: P_RED, 5: P_YELLOW},
@@ -210,7 +210,7 @@ STEP1 = {
     "product": ("Cc1ccc(Sc2ccccc2Br)c(C)c1", {4: P_MINT, 5: P_MINT, 12: P_YELLOW},
                 "티오에터 중간체", "새 C–S 결합"),
     "cond_top": "Cu(I) · KOH",
-    "cond_bottom": "DMF, 170 ℃\n(ASKCOS 1위)",
+    "cond_bottom": "170 ℃ (ASKCOS 1위)\nDMF (Parrot 1위)",
     "colorkey": [(P_BLUE, "주는 원자 S"), (P_RED, "받는 탄소"),
                  (P_YELLOW, "이탈기 I"), (P_MINT, "새 C–S 결합")],
     "mechanism": [
@@ -220,7 +220,7 @@ STEP1 = {
     ],
     "notes": [
         ("핵심", "황이 전자쌍을 주고 아이오딘이 떠난다. 아이오딘은 좋은 이탈기다."),
-        ("계산", "티올레이트 HOMO 의 73 % 가 황에, 아이오도벤젠 LUMO 의 28 % 가 C–I 탄소에 있다."),
+        ("계산", "티올레이트 HOMO 의 73 % 가 황에 있다. 다만 C–I 탄소는 PM7 전하 –0.12 로 δ+ 가 아니다."),
         ("역할", "Cu = 촉매, KOH = S–H 의 H 제거, DMF = 비양성자성 극성 용매."),
     ],
 }
