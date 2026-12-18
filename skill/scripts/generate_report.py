@@ -67,6 +67,16 @@ MIN_OUTPUT_ROOM = 12_000
 # 아래는 보고서 초안에 사람이 직접 단 메모에서 나온 제약이다.
 # 프롬프트로만 적어 두면 모델이 흘려버리므로 검사기에서도 막는다.
 MAX_NUMBERS_PER_PARAGRAPH = 12   # 메모 12 "숫자가 너무 많아 이해가 안 된다"
+
+# 양식의 지시문은 "…라고 적는다", "…라고 맺는다" 투로 끝난다. 그것은 모델에게 내리는
+# 명령이지 보고서에 쓸 문장이 아니다. 그런데 2026-12-18 생성본에서 8 문단이 그 동사를
+# 그대로 옮겨 적었다. 지시문과 본문이 글자까지 같은 자리도 있었다.
+#   지시문  "…분자 자체는 두 번째 반응을 막지 못한다는 것을 보였다고 맺는다."
+#   본문    "…분자 자체는 두 번째 반응을 막지 못한다는 것을 보였다고 맺는다."
+# 프롬프트로만 막으면 흘려버리므로 여기서도 막는다.
+_BRIEF_VERBS = ("라고 적는다", "라고 맺는다", "고 적는다", "고 맺는다",
+                "점을 적는다", "임을 적는다", "것을 적는다", "라고 쓴다",
+                "만 적는다", "도 적는다", "두 줄 요지")
 _HANGUL = re.compile(r"[\uac00-\ud7a3]")
 _LONG_HASH = re.compile(r"\b[0-9a-f]{16,}\b")
 _ISO_TIME = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}")
@@ -196,6 +206,15 @@ def validate_report(value, evidence=None, content_rules=True):
                 raise ValueError(
                     "Section '%s' slot '%s' is only %d characters; it needs at least %d"
                     % (sid, slot, len(para.strip()), floor))
+            # 지시문의 어미를 본문에 옮겨 적지 않는다.
+            if content_rules:
+                for verb in _BRIEF_VERBS:
+                    if verb in para:
+                        raise ValueError(
+                            "Section '%s' slot '%s' copied the instruction verb '%s' into "
+                            "the prose. The brief tells you what to say; it is not the "
+                            "sentence. Rewrite it as a plain statement of fact."
+                            % (sid, slot, verb))
             # 메모 12: 한 문단에 숫자를 몰아 넣으면 읽는 사람이 따라가지 못한다.
             count = len(_NUMBER.findall(para))
             if content_rules and count > MAX_NUMBERS_PER_PARAGRAPH:
@@ -715,6 +734,16 @@ WRITER_PREAMBLE = """당신이 하는 일은 하나다. **문장을 쓴다.**
 
 그림을 넣을 수 없다는 말을 본문에 적지 않는다. 그림은 당신 몫이 아니라서 적을 일이 없다.
 "그림은 나중에 삽입", "텍스트 버전에서는 생략" 같은 문장을 쓰면 그 응답은 버려진다.
+
+**각 자리의 지시문은 당신에게 내리는 명령이지 쓸 문장이 아니다.** 지시문은
+"…라고 적는다", "…라고 맺는다", "…는 점을 적는다" 로 끝난다. 그 어미를 본문에 옮기지
+않는다. 지시가 "A 라고 적는다" 이면 본문에는 **"A."** 라고만 쓴다.
+
+    지시문   조건 모델은 당량을 예측하지 않는다는 점을 적는다.
+    틀린 본문 조건 모델은 당량을 예측하지 않는다는 점을 적는다.
+    맞는 본문 조건 모델은 당량을 예측하지 않는다.
+
+이 어미가 하나라도 남으면 그 응답은 거부된다.
 
 아래는 문장을 쓸 때 지켜야 할 규칙이다. 여기 없는 일은 당신 일이 아니다.
 

@@ -1,0 +1,72 @@
+{
+  "started_utc": "2026-12-18T15:16:09.383881+00:00",
+  "requested_model": "solar-pro4",
+  "skill_sha256": "f19ecd94da89dfb4630ce4bf52d0e169d3efb327918174d577e50e190be21cc2",
+  "evidence_sha256": "474b0b76334bb5a8c592c2b796c06d8f65a4d2d7775bb0e157147a7de10d2c09",
+  "layout_sha256": "74677a2b7c596ced28177504df00ad0330c162646512a486513a707de5e12f93",
+  "context_tokens": 524288,
+  "max_output_tokens": 131072,
+  "reasoning_effort": "max",
+  "status": "generated_pending_content_and_layout_review",
+  "page_count_verified": false,
+  "layout_verified": false,
+  "response_context": {
+    "context_tokens": 524288,
+    "prompt_tokens_estimated": 80302,
+    "room_for_output": 443986,
+    "max_tokens_sent": 131072
+  },
+  "response_requested_reasoning_effort": "max",
+  "response_mode": "reasoning",
+  "response_refused": {
+    "json+reasoning": "APITimeoutError: Request timed out."
+  },
+  "response_model": "solar-pro4-260806",
+  "response_id": "ec9e4b69-64c2-480d-9cee-9a505a4413c0",
+  "response_finish_reason": "stop",
+  "response_usage": {
+    "prompt_tokens": 30630,
+    "completion_tokens": 13751,
+    "reasoning_tokens": 10276
+  },
+  "repair_response_1_context": {
+    "context_tokens": 524288,
+    "prompt_tokens_estimated": 89604,
+    "room_for_output": 434684,
+    "max_tokens_sent": 131072
+  },
+  "repair_response_1_requested_reasoning_effort": "max",
+  "repair_response_1_mode": "json+reasoning",
+  "repair_response_1_model": "solar-pro4-260806",
+  "repair_response_1_id": "fc9ca2e0-9337-4fc9-9a34-cdc7d4c616f3",
+  "repair_response_1_finish_reason": "stop",
+  "repair_response_1_usage": {
+    "prompt_tokens": 34233,
+    "completion_tokens": 8287,
+    "reasoning_tokens": 4770
+  },
+  "repair_response_2_context": {
+    "context_tokens": 524288,
+    "prompt_tokens_estimated": 99008,
+    "room_for_output": 425280,
+    "max_tokens_sent": 131072
+  },
+  "repair_response_2_requested_reasoning_effort": "max",
+  "repair_response_2_mode": "reasoning",
+  "repair_response_2_refused": {
+    "json+reasoning": "APITimeoutError: Request timed out."
+  },
+  "repair_response_2_model": "solar-pro4-260806",
+  "repair_response_2_id": "b796afb4-e957-4125-87f5-806554e1d29e",
+  "repair_response_2_finish_reason": "stop",
+  "repair_response_2_usage": {
+    "prompt_tokens": 37880,
+    "completion_tokens": 9106,
+    "reasoning_tokens": 5518
+  },
+  "repair_rounds": 2,
+  "contract_errors": [
+    "ValueError: Section 'limits' slot 'no_generalize' is only 66 characters; it needs at least 110",
+    "ValueError: Section 'extra' slot 'mech_caveat' is only 75 characters; it needs at least 110"
+  ]
+}
