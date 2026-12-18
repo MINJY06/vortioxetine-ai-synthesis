@@ -1,39 +1,27 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "skills": {
-    "paths": [
-      "./skill"
-    ]
+    "paths": ["./skill"]
   },
-  "model": "aimy-solar/solar-pro4",
+  "model": "upstage/solar-pro4",
   "provider": {
-    "aimy-solar": {
-      "npm": "@ai-sdk/openai-compatible",
-      "name": "AIMy gateway (Solar)",
-      "options": {
-        "baseURL": "https://factchat-cloud.mindlogic.ai/v1/gateway",
-        "apiKey": "{env:UPSTAGE_API_KEY}"
-      },
+    "upstage": {
       "models": {
         "solar-pro4": {
-          "name": "Solar Pro 4 (AIMy)",
+          "name": "Solar Pro 4",
           "limit": {
-            "context": 500000,
-            "output": 32768
+            "context": 524288,
+            "output": 131072
           },
           "capabilities": {
             "reasoning": {
               "supported": true,
               "toggle": true,
-              "effort": [
-                "low",
-                "medium",
-                "high"
-              ]
+              "effort": ["minimal", "low", "medium", "high", "xhigh", "max"]
             }
           },
           "body": {
-            "reasoning_effort": "high"
+            "reasoning_effort": "max"
           }
         }
       }

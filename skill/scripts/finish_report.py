@@ -41,7 +41,10 @@ def run(step, args):
 
 def main():
     ap = argparse.ArgumentParser(description="Solar 가 준 양식으로 보고서를 끝낸다")
-    ap.add_argument("filled", type=Path, help="Solar 가 채워 준 양식 마크다운")
+    # 참고: ML_2026/deep_learning_final_project 는 인자 없이 `python build_report.py` 로
+    # 돌아간다. 외울 것이 하나뿐이면 다른 길로 새지 않는다. 여기도 같게 맞춘다.
+    ap.add_argument("filled", type=Path, nargs="?", default=ROOT / "work" / "filled.md",
+                    help="채워 준 양식 마크다운 (기본값: work/filled.md)")
     ap.add_argument("--evidence", type=Path,
                     default=ROOT / "report" / "vortioxetine_evidence.json")
     ap.add_argument("--output-dir", type=Path, default=None,
@@ -50,7 +53,9 @@ def main():
 
     filled = args.filled.resolve()
     if not filled.is_file():
-        sys.exit("양식 파일이 없다: %s" % filled)
+        sys.exit("양식 파일이 없다: %s\n"
+                 "skill/report_template.md 를 복사해 【작성: …】 48 개를 채운 뒤 그 경로에 둔다."
+                 % filled)
     out = args.output_dir or (ROOT / "report" /
                               ("vortioxetine_" + date.today().strftime("%Y%m%d")))
 

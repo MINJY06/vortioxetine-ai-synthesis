@@ -48,6 +48,16 @@ MIN_LIST_ITEM_CHARS = 60
 #
 # 경계가 9,664 와 10,232 사이이므로 조금 밑으로 잡는다. 옛 값 12,500 을 그대로 두면
 # Solar 가 길게 쓸 때 22 쪽짜리가 나오고 제출 자격을 잃는다.
+# 보고서에 들어가야 할 그림은 이 13 장뿐이다. 참고: ML_2026/deep_learning_final_project
+# 의 build_report.py ALLOWED_FIGS. 명단을 레이아웃과 따로 적어 두는 이유는, 레이아웃에서
+# 그림 줄이 실수로 빠져도 적은 장수 그대로 저장되는 일을 막기 위해서다. 그때는 검증 단계가
+# 아니라 여기서 멈춰야 한다. docx 가 아예 만들어지지 않는 쪽이 그림 0 장짜리 파일보다 낫다.
+REQUIRED_FIGURES = (
+    "structure", "route_tree", "routes_literature", "conditions_vs_patent",
+    "amine_scope", "yield_models", "step1_panel", "step2_panel",
+    "electron_sites", "frontier", "steric_3d", "ds_cpk", "sasa",
+)
+
 MAX_BODY_CHARS = 9500
 MAX_REPAIRS = 2          # 형식이 어긋나면 Solar 에게 다시 맡기는 횟수
 # 본문 48 문단에 7,000~10,000 토큰쯤 든다. 추론을 켜면 추론 토큰도 여기서 깎이므로
@@ -543,9 +553,13 @@ def _add_figure(doc, item):
         w, h = im.size
     # 그림 13 장의 높이를 다 더하면 본문 영역으로 여러 쪽이 된다. 폭을 본문 폭(6.0in)까지
     # 키우면 20 쪽을 넘긴다. 5.0in 이 글씨가 아직 읽히면서 20 쪽에 들어가는 폭이다.
+    # 참고: ML_2026/deep_learning_final_project 의 build_report.py 는 폭을 본문 폭으로
+    # 채우고 높이가 넘칠 때만 줄인다. 원본 PNG 의 픽셀 수를 보지 않는다. 여기서는 예전에
+    # natural_w = w/150 을 섞어 써서, 해상도가 낮게 뽑힌 그림만 혼자 작게 들어갔다
+    # (구조 그림 2.67in, CPK 그림 2.91in — 나머지 11 장은 5.00in). 같은 보고서 안에서
+    # 그림 크기가 들쭉날쭉할 이유가 없으므로 폭은 항상 채우고 높이로만 제한한다.
     max_w, max_h = 5.0, 7.0
-    natural_w = w / 150.0
-    width = min(max_w, max(natural_w, 2.2))
+    width = max_w
     if (h / w) * width > max_h:
         width = max_h * w / h
     doc.add_picture(str(src), width=Inches(width))
@@ -613,6 +627,15 @@ def render_docx(report, evidence, path):
 
     doc.add_heading(report["title"], 0)
     figures = evidence.get("figures") or {}
+    # 한 장이라도 없으면 여기서 멈춘다. 파일을 만들기 전에 센다.
+    absent = [k for k in REQUIRED_FIGURES if k not in figures]
+    if absent:
+        raise SystemExit(
+            "근거 파일에 그림이 없다: %s. build_evidence_vortioxetine.py 를 먼저 돌린다."
+            % ", ".join(absent))
+    for key in REQUIRED_FIGURES:
+        L.figure_path(figures[key])          # 없는 파일이면 여기서 FileNotFoundError
+    used_figs = set()
     bodies = {s["id"]: list(s["paragraphs"]) for s in report["sections"]}
     fig_no = tbl_no = 0
 
@@ -638,6 +661,11 @@ def render_docx(report, evidence, path):
                 if not item:
                     raise ValueError("Figure '%s' is missing from the evidence bundle"
                                      % block[1])
+                if block[1] not in REQUIRED_FIGURES:
+                    raise SystemExit(
+                        "명단에 없는 그림이다: %s. 그림을 새로 넣지 않는다. 명단은 "
+                        "generate_report.REQUIRED_FIGURES 다." % block[1])
+                used_figs.add(block[1])
                 fig_no += 1
                 _add_figure(doc, item)
                 _caption(doc, "그림 %d. %s" % (fig_no, item["caption"]))
@@ -650,6 +678,16 @@ def render_docx(report, evidence, path):
 
     _heading(doc, L.HEADINGS["references"], 1)
     _references(doc, evidence)
+
+    # 저장 직전 마지막 관문. 여기를 통과하지 못하면 docx 는 만들어지지 않는다.
+    missing = [k for k in REQUIRED_FIGURES if k not in used_figs]
+    if missing:
+        raise SystemExit(
+            "본문에 넣지 않은 그림이 있다: %s. report_layout.LAYOUT 의 (\"fig\", 이름) 줄을 "
+            "확인하고 다시 돌린다. 그림이 모자란 채로 저장하지 않는다." % ", ".join(missing))
+    if fig_no != len(REQUIRED_FIGURES):
+        raise SystemExit("그림 %d 장이 들어갔다. %d 장이어야 한다."
+                         % (fig_no, len(REQUIRED_FIGURES)))
     doc.save(path)
 
 

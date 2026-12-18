@@ -48,9 +48,10 @@ def model_name() -> str:
     return os.environ.get("SOLAR_MODEL", "solar-pro4")
 
 
-# Upstage 문서가 쓰는 값. minimal·low 는 추론을 끄고 medium·high 가 켠다.
-# "max" 는 Upstage 문서에 없다. 게이트웨이가 받아 주는지는 check_reasoning.py 로 확인한다.
-REASONING_LEVELS = ("minimal", "low", "medium", "high")
+# 2026-12-18 에 opencode 모델 카탈로그(upstage/solar-pro4)에서 다시 확인한 값이다.
+# 예전에 "max 는 Upstage 문서에 없다" 고 적어 두었는데 그 사이 늘었다. xhigh 와 max 가 있다.
+# 게이트웨이가 실제로 받아 주는지는 여전히 check_reasoning.py 로 확인한다.
+REASONING_LEVELS = ("none", "minimal", "low", "medium", "high", "xhigh", "max")
 
 
 def reasoning_effort() -> str | None:
