@@ -8,7 +8,9 @@
 | `report.docx` | 제출본 |
 | `report.json` | Solar 가 돌려준 본문 (검증을 통과한 것) |
 | `solar_response.txt` | Solar 의 원본 응답 |
+| `solar_response_repaired_N.txt` | 계약 위반으로 다시 요청해 받은 응답. 마지막 것이 `report.json` 이 된다 |
 | `generation_manifest.json` | 응답 모델 식별자, 추론 강도, 스킬·근거·레이아웃의 SHA256, 계약 위반과 재요청 기록 |
+| `verification.json` | `verify_report.py` 의 검사 결과. 제출본이 계약을 통과했다는 기록 |
 
 제출본을 두는 이유는 링크만 받은 사람이 돌려 보기 전에 결과부터 볼 수 있어야 하고,
 `generation_manifest.json` 이 그 파일을 **누가 어떤 설정으로 썼는지** 증명하기 때문이다.
@@ -25,7 +27,7 @@
 ```
 # OpenCode 를 저장소 뿌리에서 띄우고 이렇게 시킨다.
 opencode
-> skill/report_template.md 의 【작성: …】 48 개를 채워 work/filled.md 에 쓰고
+> skill/report_template.md 의 【작성: …】 50 개를 채워 work/filled.md 에 쓰고
   python skill/scripts/finish_report.py work/filled.md 를 돌려줘.
 ```
 
@@ -41,11 +43,11 @@ SKILL.md 를 요약한 시스템 설명서가 나온다. 실제로 세 번 그�
           --evidence report/vortioxetine_evidence.json \
           --output   skill/report_template.md
 
-2. Solar 에게 skill/report_template.md 의 【작성: …】 48 개를 채운
+2. Solar 에게 skill/report_template.md 의 【작성: …】 50 개를 채운
    전체 파일을 그대로 출력하게 한다. 받은 글을 파일로 저장한다.
 
 3. python skill/scripts/finish_report.py <저장한.md>
-   → 검사하고, 그림 13 장·표 10 개를 넣어 docx 를 만들고, 다시 검사한다.
+   → 검사하고, 그림 13 장·표 12 개를 넣어 docx 를 만들고, 다시 검사한다.
 ```
 
 그림은 전부 `report/figures/` 에 있고, 근거 파일에는 저장소 뿌리 기준 상대 경로로
@@ -72,7 +74,7 @@ python skill/scripts/verify_report.py --report report/<새 폴더> --evidence re
 | `skill/scripts/generate_report.py` | 표의 내용, 서식, 검사 규칙 |
 | `skill/SKILL.md` | 문체, 금지 서술, 계산으로 바로잡은 결론 |
 
-절 차례·번호·표 10 개·그림 13 장은 `report_layout.py` 가 정하므로 다시 돌려도 같다.
+절 차례·번호·표 12 개·그림 13 장은 `report_layout.py` 가 정하므로 다시 돌려도 같다.
 달라지는 것은 문단의 문장 표현뿐이다.
 
 ## 생성 뒤 남는 것
@@ -82,6 +84,7 @@ python skill/scripts/verify_report.py --report report/<새 폴더> --evidence re
 | `report.docx` | 보고서 |
 | `report.json` | Solar 가 돌려준 본문 (검증을 통과한 것) |
 | `solar_response.txt` | Solar 의 원본 응답 |
+| `solar_response_repaired_N.txt` | 계약 위반으로 다시 요청해 받은 응답. 마지막 것이 `report.json` 이 된다 |
 | `generation_manifest.json` | 응답 모델 식별자, 스킬·근거·레이아웃의 SHA256, 계약 위반과 재요청 기록 |
 | `verification.json` | 검사 결과. 본문 숫자가 전부 근거에 있는지, 표·그림 수와 번호가 맞는지, 쪽수가 20 쪽 안인지 |
 

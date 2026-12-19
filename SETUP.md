@@ -331,7 +331,7 @@ python skill/scripts/compare_harness.py `
 # (가) 채워진 양식(마크다운)을 받아 둔 경우 — 지금 쓰는 길
 python skill/scripts/finish_report.py <받아 둔 양식.md>
 
-# (나) 문단 48 개가 담긴 JSON 을 받아 둔 경우 — 예전 길
+# (나) 문단 50 개가 담긴 JSON 을 받아 둔 경우 — 예전 길
 python skill/scripts/generate_report.py `
   --evidence report/vortioxetine_evidence.json `
   --output-dir report/<폴더> --adopt <받아 둔 응답.json>
@@ -351,10 +351,10 @@ python skill/scripts/make_template.py `
   --evidence report/vortioxetine_evidence.json `
   --output   skill/report_template.md
 
-# 2. Solar 에게 skill/report_template.md 의 【작성: …】 48 개를 채운
+# 2. Solar 에게 skill/report_template.md 의 【작성: …】 50 개를 채운
 #    전체 파일을 그대로 출력하게 하고, 받은 글을 파일로 저장한다.
 #    Solar 는 저장소를 웹으로 읽으므로 파이썬을 돌리지도, 그림을 넣지도 못한다.
 
-# 3. 검사하고 그림 13 장·표 10 개를 넣어 docx 를 만든다
+# 3. 검사하고 그림 13 장·표 12 개를 넣어 docx 를 만든다
 python skill/scripts/finish_report.py <저장한.md>
 ```

@@ -10,8 +10,8 @@ Solar 는 저장소를 웹으로 읽기 때문에 파이썬을 돌릴 수도, �
     python skill/scripts/finish_report.py <Solar가 준 양식.md>
 
 하는 일은 셋이다.
-  1. 양식을 검사한다 (빈칸 48 개가 다 찼는지, 그림 줄 13 개가 그대로인지, 금지어가 없는지)
-  2. 그림 13 장과 표 10 개를 넣어 docx 를 만든다
+  1. 양식을 검사한다 (빈칸 50 개가 다 찼는지, 그림 줄 13 개가 그대로인지, 금지어가 없는지)
+  2. 그림 13 장과 표 12 개를 넣어 docx 를 만든다
   3. 만든 docx 를 계약과 다시 대 본다
 
 어느 하나라도 걸리면 무엇이 왜 틀렸는지 말하고 멈춘다. 반쯤 된 보고서를 내놓지 않는다.
@@ -54,7 +54,7 @@ def main():
     filled = args.filled.resolve()
     if not filled.is_file():
         sys.exit("양식 파일이 없다: %s\n"
-                 "skill/report_template.md 를 복사해 【작성: …】 48 개를 채운 뒤 그 경로에 둔다."
+                 "skill/report_template.md 를 복사해 【작성: …】 50 개를 채운 뒤 그 경로에 둔다."
                  % filled)
     out = args.output_dir or (ROOT / "report" /
                               ("vortioxetine_" + date.today().strftime("%Y%m%d")))

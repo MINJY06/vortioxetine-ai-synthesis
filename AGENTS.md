@@ -8,9 +8,9 @@
    보고서를 만드는 데 필요한 것은 이것뿐이다. 모델 가중치도 `.env` 도 필요하지 않다.
    (`SETUP.md` 의 8 GB 설치 절차는 모델 6 종을 다시 돌릴 때만 해당한다.)
 2. `skill/SKILL.md` 를 끝까지 읽는다.
-3. `skill/report_template.md` 를 `work/filled.md` 로 복사하고 `【작성: …】` 빈칸 48 개를
+3. `skill/report_template.md` 를 `work/filled.md` 로 복사하고 `【작성: …】` 빈칸 50 개를
    모두 채운다. 양식이 절 제목·표 줄·그림 줄을 정하므로 반드시 양식에서 시작한다.
-   `<!-- slot: … -->`, `![설명](…)` 13 줄, `[표: …]` 10 줄, `#`·`##` 제목은 한 글자도
+   `<!-- slot: … -->`, `![설명](…)` 13 줄, `[표: …]` 12 줄, `#`·`##` 제목은 한 글자도
    건드리지 않는다.
 4. `python skill/scripts/finish_report.py` 를 실행해 `report/vortioxetine_<오늘날짜>/report.docx`
    를 만든다. 인자 없이 돌리면 `work/filled.md` 를 읽는다.

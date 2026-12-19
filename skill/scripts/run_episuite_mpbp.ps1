@@ -12,7 +12,10 @@
 
 param(
   [Parameter(Mandatory = $true)][string]$EpiDir,
-  [Parameter(Mandatory = $true)][string]$Out
+  [Parameter(Mandatory = $true)][string]$Out,
+  # 창 제어가 가끔 실패한다. 실패한 물질만 다시 돌리려면 key 를 적는다.
+  # 결과는 -Out 파일에 합쳐진다 (같은 key 는 새 값으로 바뀐다).
+  [string[]]$Only = @()
 )
 
 $ErrorActionPreference = "Stop"
@@ -25,8 +28,26 @@ $TARGETS = @(
   @{ key = "water";     smiles = "O";         name = "물";                          used = "2단계 Parrot 1위 용매" },
   @{ key = "toluene";   smiles = "Cc1ccccc1"; name = "톨루엔";                      used = "2단계 ASKCOS 1위 용매" },
   @{ key = "dioxane";   smiles = "C1COCCO1";  name = "1,4-다이옥산";                 used = "2단계 ASKCOS 3위 용매" },
-  @{ key = "pyridine";  smiles = "c1ccncc1";  name = "피리딘";                      used = "2단계 Parrot 2위 용매" }
+  @{ key = "pyridine";  smiles = "c1ccncc1";  name = "피리딘";                      used = "2단계 Parrot 2위 용매" },
+
+  # 반응에 등장하는 물질들. 용매만 보면 "그 온도로 올릴 수 있는가" 까지만 알 수 있고,
+  # 그 온도에서 반응물·중간체·생성물이 녹아 있는지 굳어 있는지는 알 수 없다.
+  # 녹는점이 반응 온도보다 높으면 고체로 남아 반응이 어려워지고, 끓는점이 낮으면 날아간다.
+  @{ key = "bromothiophenol"; smiles = "Sc1ccccc1Br";                       name = "2-브로모싸이올페놀";    used = "1단계 반응물" },
+  @{ key = "iododimethylbenzene"; smiles = "Cc1ccc(I)c(C)c1";               name = "1-요오도-2,4-다이메틸벤젠"; used = "1단계 반응물" },
+  @{ key = "intermediate";    smiles = "Cc1ccc(Sc2ccccc2Br)c(C)c1";         name = "1단계 중간체 (싸이오에터)"; used = "1단계 생성물 / 2단계 반응물" },
+  @{ key = "piperazine";      smiles = "C1CNCCN1";                          name = "피페라진";              used = "2단계 반응물" },
+  @{ key = "vortioxetine";    smiles = "Cc1ccc(Sc2ccccc2N2CCNCC2)c(C)c1";   name = "보티옥세틴";            used = "2단계 생성물 (목표 물질)" }
 )
+
+if ($Only.Count -gt 0) {
+  # powershell -File 로 넘기면 "a,b,c" 가 배열이 아니라 한 덩어리 문자열로 들어온다.
+  # 쉼표와 공백으로 직접 쪼갠다.
+  $Only = @($Only | ForEach-Object { $_ -split '[,\s]+' } | Where-Object { $_ })
+  $TARGETS = @($TARGETS | Where-Object { $Only -contains $_.key })
+  if ($TARGETS.Count -eq 0) { throw "-Only 에 적은 key 가 대상 목록에 없다." }
+  Write-Output "지정한 $($TARGETS.Count) 종만 돌린다: $($TARGETS.key -join ', ')"
+}
 
 $sig = @'
 using System;using System.Text;using System.Collections.Generic;using System.Runtime.InteropServices;
@@ -103,10 +124,18 @@ foreach ($t in $TARGETS) {
       for ($w = 0; $w -lt 20; $w++) {
         Start-Sleep -Milliseconds 500
         $c = Get-Clipboard -Raw
-        if ($c -and $c -notlike "*__EPI_EMPTY__*" -and $c.Trim().Length -gt 50) { $text = $c; break }
+        # 길이만 보면 안 된다. 돌아가는 동안 사람이나 다른 프로그램이 무엇을 복사하면
+        # 그 글이 결과로 저장된다. 실제로 2026-12-19 실행에서 두 물질의 결과 자리에
+        # 브라우저 주소와 채팅 문장이 들어갔다. 이 프로그램의 출력에만 있는 머리글이
+        # 보일 때만 받는다.
+        #
+        # 보낸 SMILES 와 글자까지 같은지는 보지 않는다. EPI Suite 는 고리 번호를 다시
+        # 매겨 돌려주기 때문이다 (보티옥세틴: 보낸 ...Sc2ccccc2N2... → 받은 ...Sc3ccccc3N2...).
+        # 직전 물질의 결과가 남아 통과하는 일은 매번 __EPI_EMPTY__ 를 새로 넣어 막는다.
+        if ($c -and $c -notlike "*__EPI_EMPTY__*" -and $c -like "*MPBPWIN*") { $text = $c; break }
       }
     }
-    if (-not $text) { throw "$($t.key): 결과 본문을 받지 못함" }
+    if (-not $text) { throw "$($t.key): EPI Suite 출력을 받지 못함 (MPBPWIN 머리글 없음)" }
 
     $results += [pscustomobject]@{
       key = $t.key; smiles = $t.smiles; name = $t.name; used_as = $t.used; raw = $text
@@ -135,5 +164,16 @@ $payload = [pscustomobject]@{
 }
 $dir = Split-Path -Parent $Out
 if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force $dir | Out-Null }
+
+# -Only 로 일부만 돌렸으면 이미 받아 둔 결과를 잃지 않게 합친다.
+# 이번에 돌린 key 는 새 값으로 바꾸고, 나머지는 그대로 둔다.
+if ($Only.Count -gt 0 -and (Test-Path $Out)) {
+  $prev = Get-Content -Raw -Path $Out | ConvertFrom-Json
+  $fresh = @{}
+  foreach ($r in $results) { $fresh[$r.key] = $true }
+  $kept = @($prev.results | Where-Object { -not $fresh.ContainsKey($_.key) })
+  $payload.results = @($kept + $results)
+  Write-Output "이전 결과 $($kept.Count) 종을 유지하고 $($results.Count) 종을 새로 넣었다."
+}
 $payload | ConvertTo-Json -Depth 6 | Out-File -FilePath $Out -Encoding utf8
 Write-Output "저장: $Out"
