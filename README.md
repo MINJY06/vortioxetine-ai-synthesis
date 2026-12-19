@@ -26,6 +26,43 @@ AI 에게 맡길 때는 “이 저장소의 skill 로 보고서(Word)를 만들�
 
 ---
 
+## 다른 물질로 돌리려면
+
+이 저장소에 담긴 보고서는 보티옥세틴 것이고, `report/vortioxetine_evidence.json` 에
+모델 6종의 실행 결과가 들어 있습니다. 위 "보고서 만들기" 는 그 근거로 글만 다시
+쓰는 것이므로 몇 분이면 끝납니다.
+
+**다른 물질은 근거부터 새로 만들어야 합니다.** 모델이 그 물질을 아직 보지 않았기
+때문입니다. 레이아웃과 생성기는 물질에 묶여 있지 않아 그대로 쓰지만, 모델 6종은
+다시 돌려야 합니다.
+
+1. `SETUP.md` 로 모델 환경을 갖춘다 (약 8 GB).
+2. `skill/inputs/candidates.json` 에 물질을 더한다. 형식은 이렇다.
+
+   ```json
+   { "id": "paracetamol", "name": "파라세타몰",
+     "smiles": "CC(=O)Nc1ccc(O)cc1", "form": "neutral",
+     "reason": "왜 이 물질을 고르는지",
+     "source": "https://pubchem.ncbi.nlm.nih.gov/compound/1983" }
+   ```
+
+   `id` 는 파일 이름에 쓰이므로 영문자·숫자·밑줄·하이픈만 쓴다.
+
+3. `skill/SKILL.md` 의 "실행 절차" 를 1 번(경로)부터 차례로 따른다. 경로 →
+   조건 → 수율 순이며, 각 단계가 어느 스크립트를 어떤 인자로 부르는지 거기에
+   적혀 있다.
+4. 결과를 모아 근거 파일을 만든다. 보티옥세틴용은
+   `skill/scripts/build_evidence_vortioxetine.py` 이고, 새 물질은 이 파일을 본보기
+   삼아 같은 자리를 채운다. 범용 뼈대는 `skill/scripts/build_evidence.py` 에 있다.
+5. 그다음은 같다. `python skill/scripts/finish_report.py --evidence <새 근거 파일>`
+
+보고서의 절 순서·표 자리·그림 자리를 정하는 `skill/scripts/report_layout.py` 에는
+물질 이름이 한 번도 나오지 않습니다. 근거 파일만 바꾸면 같은 양식으로 나옵니다.
+어느 수치를 반드시 쓰고 어느 주장을 쓰면 안 되는지도 근거 파일에서 읽어 오므로,
+검사 규칙 역시 물질과 함께 바뀝니다.
+
+---
+
 ## 제출물 구성
 
 | 폴더 | 내용 |
