@@ -1,8 +1,8 @@
 {
-  "started_utc": "2026-12-19T08:53:12.119544+00:00",
+  "started_utc": "2026-12-19T09:51:56.259615+00:00",
   "requested_model": "solar-pro4",
   "skill_sha256": "f19ecd94da89dfb4630ce4bf52d0e169d3efb327918174d577e50e190be21cc2",
-  "evidence_sha256": "f86054717230ce07679efff7494e0d28b868599902f17e108e84cb593fdb65b8",
+  "evidence_sha256": "5570ed83d7a4186afb1d8a961c4cb1867164efd21891e6e10116ff1ab9a71680",
   "layout_sha256": "05c516c5f795e2cf14d5243be168f5029c17c7bdf26ad28973dc374f2d660c46",
   "context_tokens": 524288,
   "max_output_tokens": 131072,
@@ -12,47 +12,47 @@
   "layout_verified": true,
   "response_context": {
     "context_tokens": 524288,
-    "prompt_tokens_estimated": 97626,
-    "room_for_output": 426662,
+    "prompt_tokens_estimated": 97714,
+    "room_for_output": 426574,
     "max_tokens_sent": 131072
   },
   "response_requested_reasoning_effort": "max",
   "response_mode": "json+reasoning",
   "response_model": "solar-pro4-260806",
-  "response_id": "c666c80f-b01f-4d78-a85b-1790044ac00a",
+  "response_id": "f56239d2-4dbf-4ccc-8daa-f145c2ddb5b2",
   "response_finish_reason": "stop",
   "response_usage": {
-    "prompt_tokens": 36781,
-    "completion_tokens": 16699,
-    "reasoning_tokens": 12208
+    "prompt_tokens": 36803,
+    "completion_tokens": 16754,
+    "reasoning_tokens": 12394
   },
   "repair_response_1_context": {
     "context_tokens": 524288,
-    "prompt_tokens_estimated": 109476,
-    "room_for_output": 414812,
+    "prompt_tokens_estimated": 109341,
+    "room_for_output": 414947,
     "max_tokens_sent": 131072
   },
   "repair_response_1_requested_reasoning_effort": "max",
   "repair_response_1_mode": "json+reasoning",
   "repair_response_1_model": "solar-pro4-260806",
-  "repair_response_1_id": "713bfa89-06e5-4e15-b8a8-d1b00761437a",
+  "repair_response_1_id": "3d950ab0-fd88-4b1f-93ac-957a776afaa9",
   "repair_response_1_finish_reason": "stop",
   "repair_response_1_usage": {
-    "prompt_tokens": 41424,
-    "completion_tokens": 11595,
-    "reasoning_tokens": 7138
+    "prompt_tokens": 41312,
+    "completion_tokens": 11159,
+    "reasoning_tokens": 6807
   },
   "repair_rounds": 1,
   "contract_attempts": [
     {
       "attempt": 1,
-      "error": "ValueError: Section 'limits' slot 'yield_limits' copied the instruction verb '고 적는다' into the prose. The brief tells you what to say; it is not the sentence. Rewrite it as a plain statement of fact.",
+      "error": "ValueError: Section 'selection' slot 'identity' copied the instruction verb '바꾸지 않고' into the prose. The brief tells you what to say; it is not the sentence. Rewrite it as a plain statement of fact.",
       "repaired": true
     }
   ],
   "contract_errors_remaining": [],
   "verified_pages": 20,
-  "verified_utc": "2026-12-19T08:58:58.370671+00:00",
+  "verified_utc": "2026-12-19T09:54:58.662908+00:00",
   "verified_by": "verify_report.py",
   "verification_problems": []
 }
