@@ -73,7 +73,10 @@ REQUIRED_FIGURES = (
 )
 
 MAX_BODY_CHARS = 10500
-MAX_REPAIRS = 2          # 형식이 어긋나면 Solar 에게 다시 맡기는 횟수
+MAX_REPAIRS = 3          # 형식이 어긋나면 Solar 에게 다시 맡기는 횟수
+#                        # 2 였을 때 한 번의 실행이 같은 오류로 세 번 모두 실패해
+#                        # 보고서가 나오지 않았다. 지시를 종류별로 나눈 뒤에도
+#                        # 한 번의 여유를 더 둔다. 재현성이 토큰값보다 비싸다.
 # 본문 48 문단에 7,000~10,000 토큰쯤 든다. 추론을 켜면 추론 토큰도 여기서 깎이므로
 # 이보다 적게 남으면 보내 봐야 중간에 잘린다. 보내기 전에 끊는다.
 MIN_OUTPUT_ROOM = 12_000
@@ -1028,6 +1031,38 @@ def build_prompt(evidence_text, evidence=None):
            json.dumps(schema, ensure_ascii=False), evidence_text))
 
 
+def repair_instruction(err: str) -> str:
+    """어긋난 종류에 맞는 지시를 돌려준다.
+
+    종류를 가리지 않고 같은 말을 하면 Solar 가 엉뚱한 곳을 고친다. 2026-12-19 에
+    'Section extra must still state the finding' 오류를 받고도 "절 개수와 문단 자리
+    수를 세라" 는 지시만 돌려주어, 세 번을 같은 자리에서 실패하고 보고서가 아예
+    만들어지지 않았다. 오류 문구를 보고 무엇을 고쳐야 하는지 짚어 준다.
+    """
+    if "must still state the finding" in err:
+        return ("그 절에서 반드시 남아야 할 판정이 빠졌다. 오류가 알려 주는 낱말 가운데 "
+                "하나를 그대로 쓴 문장을 그 절에 넣어라. 다른 절은 건드리지 마라. "
+                "그 판정은 근거 데이터에 있는 것이므로 새로 지어내는 것이 아니다.")
+    if "retracted claim" in err or "forbidden" in err:
+        return ("그 절이 근거 파일에서 철회된 주장을 되풀이했다. 그 표현을 빼고, "
+                "근거 파일 report_rules.corrections 가 대신 적으라고 한 내용으로 "
+                "바꿔 써라. 바꾼 뒤에도 그 자리의 글자수 하한은 지켜라.")
+    if "characters; it needs at least" in err:
+        return ("그 문단 자리가 너무 짧다. 그 자리만 근거 데이터에서 내용을 더 끌어와 "
+                "하한을 넘기도록 늘려라. 다른 자리의 글을 옮겨 오지 말고, 같은 말을 "
+                "길게 늘여 쓰지도 마라. 새 사실을 지어내지 마라.")
+    if "The whole report is" in err:
+        return ("분량이 한도를 넘었다. 문단을 지우거나 합치지 말고, 자리마다 한두 "
+                "문장씩 덜어 전체 글자수를 한도 아래로 맞춰라. 자리 수는 그대로 둔다.")
+    if "JSONDecodeError" in err or "Expecting" in err:
+        return ("JSON 이 깨졌다. 모든 배열과 객체를 닫고, 코드 펜스를 쓰지 말고, "
+                "따옴표 안의 줄바꿈을 \\n 으로 적어 올바른 JSON 하나만 출력하라.")
+    return ("절은 정확히 %d 개이고, 각 절의 paragraphs 개수는 지정된 문단 자리 수와 "
+            "정확히 같아야 한다. 모자라면 비어 있는 자리의 내용을 근거 데이터에서 "
+            "끌어다 채우고, 넘치면 합치지 말고 어느 자리가 남는지 다시 세어라."
+            % len(SECTIONS))
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--evidence", required=True, type=Path)
@@ -1107,15 +1142,11 @@ def main():
                 errors.append("%s: %s" % (type(err).__name__, err))
                 if attempt == MAX_REPAIRS:
                     raise
-                repair = ("직전 응답이 형식 계약을 어겼다. 오류: %s\n"
-                          "내용과 수치는 그대로 두고 형식만 맞춰 같은 보고서를 올바른 JSON 객체 "
-                          "하나로 다시 출력하라. 절은 정확히 %d 개이고, 각 절의 paragraphs 개수는 "
-                          "지정된 문단 자리 수와 정확히 같아야 한다. 모자라면 비어 있는 자리의 "
-                          "내용을 근거 데이터에서 끌어다 채우고, 넘치면 합치지 말고 어느 자리가 "
-                          "남는지 다시 세어라. 분량이 한도를 넘었다는 오류라면 문단을 지우거나 "
-                          "합치지 말고, 자리마다 한두 문장씩 덜어 전체 글자수를 한도 아래로 "
-                          "맞춰라. 자리 수는 그대로 둔다. 새 사실을 지어내지 마라. 모든 배열과 "
-                          "객체를 닫고 코드 펜스를 쓰지 마라." % (err, len(SECTIONS)))
+                repair = ("직전 응답이 형식 계약을 어겼다. 오류: %s\n\n%s\n\n"
+                          "내용과 수치는 그대로 두고 어긋난 자리만 고쳐, 같은 보고서를 올바른 "
+                          "JSON 객체 하나로 다시 출력하라. 새 사실을 지어내지 마라. 모든 배열과 "
+                          "객체를 닫고 코드 펜스를 쓰지 마라."
+                          % (err, repair_instruction(str(err))))
                 messages = messages + [{"role": "assistant", "content": raw},
                                        {"role": "user", "content": repair}]
                 response = _ask(client, messages, manifest,

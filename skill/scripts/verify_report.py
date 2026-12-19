@@ -47,9 +47,19 @@ def strip_urls(text):
     return URL.sub(" ", text)
 
 
+# 부호를 글자로 적은 것도 부호로 읽는다. Solar 가 "마이너스 0.533" 이라고 쓰면
+# 예전에는 0.533 으로 읽혀 근거의 -0.533 과 맞지 않았고, 값이 맞는데도 "근거에 없는
+# 숫자" 로 반려됐다. 유니코드 빼기표(U+2212)도 보통 빼기표로 바꾼다.
+MINUS_WORD = re.compile(r"(?:마이너스|음의)\s*(?=\d)")
+
+
+def normalize_signs(text):
+    return MINUS_WORD.sub("-", text.replace("\u2212", "-"))
+
+
 def tokens(text):
-    """본문에서 수치만 뽑는다. 천 단위 쉼표는 붙여 읽는다."""
-    return [t.replace(",", "") for t in NUM.findall(strip_urls(text))]
+    """본문에서 수치만 뽑는다. 천 단위 쉼표는 붙여 읽고, 글자로 적은 부호도 읽는다."""
+    return [t.replace(",", "") for t in NUM.findall(normalize_signs(strip_urls(text)))]
 PAGE_LIMIT = 20
 
 
