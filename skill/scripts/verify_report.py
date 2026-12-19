@@ -348,7 +348,7 @@ def main():
             if got != list(range(1, len(got) + 1)):
                 problems.append(f"{label} 번호가 이어지지 않는다: {got}")
         # 계산으로 바로잡은 결론이 되살아나지 않았는지 본다.
-        for phrase in _L.FORBIDDEN_PHRASES:
+        for phrase in _L.rules_from(evidence)["forbidden_phrases"]:
             if phrase in body:
                 problems.append(f"철회한 서술이 다시 들어갔다: {phrase}")
         if not args.skip_pages:

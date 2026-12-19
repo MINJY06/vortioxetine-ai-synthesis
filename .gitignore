@@ -7,7 +7,10 @@
 # SETUP.md의 절차로 각자 재현한다
 models/
 external/
-work/
+# work/ 는 폴더만 남기고 안의 작업 파일(filled.md 등)은 올리지 않는다.
+# 폴더 자체를 빼면 AGENTS.md 의 `work/filled.md` 복사가 대상 없음으로 실패한다.
+work/*
+!work/.gitkeep
 cache_dir/
 wandb/
 .venv-synthex-tools/

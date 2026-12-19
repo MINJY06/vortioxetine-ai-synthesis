@@ -1,0 +1,11 @@
+# 보고서(.docx) 를 만드는 데 필요한 것은 이것 하나뿐이다.
+#
+#     pip install -r requirements.txt
+#     python skill/scripts/finish_report.py
+#
+# 모델 가중치(external/, models/) 와 .env 는 보고서 생성에 필요하지 않다.
+# AI 모델 6 종을 직접 다시 돌릴 때만 필요하며, 그 설치 절차는 SETUP.md 에 있다.
+python-docx>=1.1
+
+# 선택. verify_report.py 에 .docx 가 아니라 .pdf 를 넘길 때만 쓴다.
+# pypdfium2>=4

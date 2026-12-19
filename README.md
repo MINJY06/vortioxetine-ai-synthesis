@@ -10,6 +10,22 @@
 
 ---
 
+## 보고서 만들기
+
+필요한 것은 **`python-docx` 하나**입니다. 모델 가중치(약 8 GB)도 `.env` 도 필요하지 않습니다.
+
+```
+pip install -r requirements.txt
+python skill/scripts/finish_report.py
+```
+
+AI 에게 맡길 때는 “이 저장소의 skill 로 보고서(Word)를 만들어 줘” 라고 하면 됩니다.
+순서는 `AGENTS.md` 에 있고, 만들어진 파일은 `report/vortioxetine_<날짜>/report.docx` 입니다.
+
+아래 `SETUP.md` 안내는 **AI 모델 6종을 직접 다시 돌릴 때**만 해당합니다. 보고서 생성과는 무관합니다.
+
+---
+
 ## 제출물 구성
 
 | 폴더 | 내용 |
@@ -24,8 +40,9 @@
 
 > **스킬 폴더 구성** — 모델 호출 코드(`skill/scripts/`), 적용범위 차단기 명부
 > (`skill/configs/`), 후보 목록(`skill/inputs/`)이 전부 `skill/` 안에 있습니다.
-> 스킬을 다른 컴퓨터에서 돌리려면 모델 가중치(`external/`, `models/`)와 `.env`를
+> **모델 6종을 다시 돌리려면** 모델 가중치(`external/`, `models/`)와 `.env`를
 > `SETUP.md`대로 따로 설치해야 합니다. 가중치가 약 8 GB라 저장소에 넣지 않았습니다.
+> 보고서만 만들 때는 둘 다 필요 없습니다 — 위 “보고서 만들기” 를 보세요.
 
 ---
 
