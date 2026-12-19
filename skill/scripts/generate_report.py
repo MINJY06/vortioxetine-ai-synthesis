@@ -42,12 +42,26 @@ MIN_LIST_ITEM_CHARS = 60
 # 2026-12-18 에 다시 쟀다. 과제 안내 3-3 이 요구하는 CPK 그림 두 장을 넣으며 그림이
 # 11 장에서 13 장이 되었고, 그만큼 본문이 쓸 수 있는 자리가 줄었다. 같은 본문으로
 # 재니 19 쪽에서 그대로였지만, 본문을 상한까지 채우면 20 쪽에서 22 쪽으로 넘어갔다.
-# 그림 13 장·표 12 개를 둔 채로 실제로 렌더해 가며 찾은 경계는 이렇다.
+# 그림 13 장·표 10 개를 둔 채로 실제로 렌더해 가며 찾은 경계는 이렇다.
 #
 #     9,025 자 -> 20 쪽     9,664 자 -> 20 쪽     10,232 자 -> 21 쪽
 #
 # 경계가 9,664 와 10,232 사이이므로 조금 밑으로 잡는다. 옛 값 12,500 을 그대로 두면
 # Solar 가 길게 쓸 때 22 쪽짜리가 나오고 제출 자격을 잃는다.
+#
+# 2026-12-19 에 다시 쟀다. 8.5 가 넓어지고 8.6 이 생기며 표가 10 개에서 12 개가
+# 되었다. 표가 늘면 본문 자리가 줄 것 같지만 실제로는 반대였다. 표와 그림이 쪽을
+# 나누어 생기는 여백을 본문이 채우기 때문이다. 같은 방법으로 렌더해 보면
+#
+#     9,212 자 -> 20 쪽   9,497 자 -> 20 쪽   10,232 자 -> 20 쪽
+#     11,000 자 -> 20 쪽  12,000 자 -> 22 쪽
+#
+# 경계가 11,000 과 12,000 사이로 올라갔다. 그래서 9,500 을 10,500 으로 올린다.
+# 올리는 이유는 길게 쓰라는 뜻이 아니다. 표가 10 개이던 때의 한도를 그대로 둔 채
+# 돌렸더니 Solar 가 9,781·9,764·9,811 자를 세 번 내고 셋 다 반려되어 보고서가
+# 아예 만들어지지 않았다. 20 쪽에 들어가는 글을 한도가 막은 것이다. 11,000 보다
+# 500 자 낮게 잡아 여유를 둔다. 쪽수의 진짜 관문은 이 숫자가 아니라
+# verify_report.py 가 Word 로 세는 쪽수다.
 # 보고서에 들어가야 할 그림은 이 13 장뿐이다. 참고: ML_2026/deep_learning_final_project
 # 의 build_report.py ALLOWED_FIGS. 명단을 레이아웃과 따로 적어 두는 이유는, 레이아웃에서
 # 그림 줄이 실수로 빠져도 적은 장수 그대로 저장되는 일을 막기 위해서다. 그때는 검증 단계가
@@ -58,7 +72,7 @@ REQUIRED_FIGURES = (
     "electron_sites", "frontier", "steric_3d", "ds_cpk", "sasa",
 )
 
-MAX_BODY_CHARS = 9500
+MAX_BODY_CHARS = 10500
 MAX_REPAIRS = 2          # 형식이 어긋나면 Solar 에게 다시 맡기는 횟수
 # 본문 48 문단에 7,000~10,000 토큰쯤 든다. 추론을 켜면 추론 토큰도 여기서 깎이므로
 # 이보다 적게 남으면 보내 봐야 중간에 잘린다. 보내기 전에 끊는다.
@@ -1098,8 +1112,10 @@ def main():
                           "하나로 다시 출력하라. 절은 정확히 %d 개이고, 각 절의 paragraphs 개수는 "
                           "지정된 문단 자리 수와 정확히 같아야 한다. 모자라면 비어 있는 자리의 "
                           "내용을 근거 데이터에서 끌어다 채우고, 넘치면 합치지 말고 어느 자리가 "
-                          "남는지 다시 세어라. 새 사실을 지어내지 마라. 모든 배열과 객체를 닫고 "
-                          "코드 펜스를 쓰지 마라." % (err, len(SECTIONS)))
+                          "남는지 다시 세어라. 분량이 한도를 넘었다는 오류라면 문단을 지우거나 "
+                          "합치지 말고, 자리마다 한두 문장씩 덜어 전체 글자수를 한도 아래로 "
+                          "맞춰라. 자리 수는 그대로 둔다. 새 사실을 지어내지 마라. 모든 배열과 "
+                          "객체를 닫고 코드 펜스를 쓰지 마라." % (err, len(SECTIONS)))
                 messages = messages + [{"role": "assistant", "content": raw},
                                        {"role": "user", "content": repair}]
                 response = _ask(client, messages, manifest,
@@ -1108,11 +1124,20 @@ def main():
                 (args.output_dir / ("solar_response_repaired_%d.txt" % (attempt + 1))).write_text(
                     raw, encoding="utf-8")
         manifest["repair_rounds"] = len(errors)
-        manifest["contract_errors"] = errors
+        # 어느 시도에서 무엇이 어긋났고 그것이 고쳐졌는지 한 자리에 남긴다.
+        # 예전에는 errors 를 그대로 contract_errors 에 넣었다. 그러면 수리를 마치고
+        # 통과한 보고서인데도 매니페스트만 보는 사람은 "위반이 남아 있다" 고 읽는다.
+        # 실제로 그렇게 읽은 검토가 있었다. 고쳐진 것과 남은 것을 나눠 적는다.
+        manifest["contract_attempts"] = [
+            {"attempt": i + 1, "error": e, "repaired": True}
+            for i, e in enumerate(errors)]
+        manifest["contract_errors_remaining"] = []
         (args.output_dir / "report.json").write_text(
             json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
         render_docx(report, evidence, args.output_dir / "report.docx")
-        manifest["status"] = "generated_pending_content_and_layout_review"
+        # 여기서 끝이 아니다. verify_report.py 가 통과하면 그쪽이 이 파일에
+        # status 와 검증 플래그, 쪽수, 시각을 써넣는다.
+        manifest["status"] = "generated_pending_verification"
     except Exception as exc:
         manifest["status"] = "failed"
         manifest["error_type"] = type(exc).__name__

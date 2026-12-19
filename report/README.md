@@ -9,7 +9,7 @@
 | `report.json` | Solar 가 돌려준 본문 (검증을 통과한 것) |
 | `solar_response.txt` | Solar 의 원본 응답 |
 | `solar_response_repaired_N.txt` | 계약 위반으로 다시 요청해 받은 응답. 마지막 것이 `report.json` 이 된다 |
-| `generation_manifest.json` | 응답 모델 식별자, 추론 강도, 스킬·근거·레이아웃의 SHA256, 계약 위반과 재요청 기록 |
+| `generation_manifest.json` | 응답 모델 식별자, 추론 강도, 스킬·근거·레이아웃의 SHA256, 계약 위반과 재요청 기록(`contract_attempts` 는 시도마다 무엇이 어긋났고 고쳐졌는지, `contract_errors_remaining` 은 끝까지 남은 것), 그리고 `verify_report.py` 가 통과 뒤 써넣는 `status`·검증 플래그·쪽수·시각 |
 | `verification.json` | `verify_report.py` 의 검사 결과. 제출본이 계약을 통과했다는 기록 |
 
 제출본을 두는 이유는 링크만 받은 사람이 돌려 보기 전에 결과부터 볼 수 있어야 하고,
@@ -88,5 +88,10 @@ python skill/scripts/verify_report.py --report report/<새 폴더> --evidence re
 | `generation_manifest.json` | 응답 모델 식별자, 스킬·근거·레이아웃의 SHA256, 계약 위반과 재요청 기록 |
 | `verification.json` | 검사 결과. 본문 숫자가 전부 근거에 있는지, 표·그림 수와 번호가 맞는지, 쪽수가 20 쪽 안인지 |
 
-생성이 실패하면 `generation_manifest.json` 의 `contract_errors` 에 **어느 절 어느 문단 자리가
-어긋났는지** 남는다. 거기서부터 고친다.
+생성이 실패하면 `generation_manifest.json` 의 `contract_errors_remaining` 에 **어느 절 어느
+문단 자리가 어긋났는지** 남는다. 거기서부터 고친다. 수리를 거쳐 통과한 것은 같은 파일의
+`contract_attempts` 에 `repaired: true` 로 남으므로, 둘을 섞어 읽지 않는다.
+
+`status` 는 생성 직후 `generated_pending_verification` 이고, `verify_report.py` 가 통과하면
+`verified` 로 바뀌며 `page_count_verified`·`layout_verified`·`verified_pages`·`verified_utc` 가
+함께 적힌다. 검증을 돌리지 않으면 `generated_pending_verification` 그대로 남는다.

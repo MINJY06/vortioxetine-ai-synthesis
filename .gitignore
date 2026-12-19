@@ -46,5 +46,5 @@ results/charges_*/*.den
 
 # 생성한 보고서는 저장소에 두지 않는다. report/README.md 의 규칙이다.
 # 폴더에 쌓이면 어느 것이 제출본인지 헷갈린다. 근거 파일 하나만 남긴다.
-report/vortioxetine_2*/
+report/vortioxetine_*/
 report/_*/

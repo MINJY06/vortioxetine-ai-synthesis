@@ -20,6 +20,7 @@ import json
 import re
 import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 try:
@@ -380,6 +381,27 @@ def main():
     (rep_dir / "verification.json").write_text(
         json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
     print("저장:", rep_dir / "verification.json")
+
+    # 검사 결과를 매니페스트에도 돌려 쓴다.
+    #
+    # 왜 필요한가: generate_report.py 는 page_count_verified 와 layout_verified 를
+    # False 로 적어 두고 다시 건드리지 않는다. 쪽수와 레이아웃을 재는 것은 이 파일의
+    # 몫이기 때문이다. 그런데 이쪽은 결과를 verification.json 에만 썼다. 그래서 검사를
+    # 통과해도 매니페스트는 영원히 "미검증" 으로 남았고, 매니페스트만 열어 본 사람이
+    # 보고서가 검증되지 않았다고 읽었다. 두 파일이 서로를 모르던 것이 원인이다.
+    man_path = rep_dir / "generation_manifest.json"
+    if man_path.is_file():
+        man = json.loads(man_path.read_text(encoding="utf-8"))
+        man["layout_verified"] = result["passed"]
+        man["page_count_verified"] = bool(result.get("pages"))
+        man["verified_pages"] = result.get("pages")
+        man["verified_utc"] = datetime.now(timezone.utc).isoformat()
+        man["verified_by"] = "verify_report.py"
+        man["status"] = "verified" if result["passed"] else "verification_failed"
+        man["verification_problems"] = problems
+        man_path.write_text(json.dumps(man, ensure_ascii=False, indent=2),
+                            encoding="utf-8")
+        print("매니페스트 갱신:", man_path, "→ status =", man["status"])
     return 0 if result["passed"] else 1
 
 
