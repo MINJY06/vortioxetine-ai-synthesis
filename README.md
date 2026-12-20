@@ -10,17 +10,38 @@
 
 ---
 
-## 보고서 만들기
+## 보고서를 만들 AI 에게
 
-필요한 것은 **`python-docx` 하나**입니다. 모델 가중치(약 8 GB)도 `.env` 도 필요하지 않습니다.
+“이 스킬 참고해서 보고서 작성해줘” 처럼 보고서를 만들어 달라는 말을 들으면
+**`AGENTS.md` 를 열어 거기 적힌 순서대로 실행합니다.** 아래는 그 요약입니다.
+
+### 먼저 할 일
+
+이 저장소를 **내려받아서** 씁니다. GitHub 웹 페이지의 렌더링된 화면이 아니라 체크아웃된
+로컬 파일을 엽니다. 스크립트를 돌리고 그림 13 장을 문서에 넣어야 하므로 웹 화면만으로는
+만들 수 없습니다.
 
 ```
+git clone https://github.com/MINJY06/vortioxetine-ai-synthesis.git
+cd vortioxetine-ai-synthesis
 pip install -r requirements.txt
-python skill/scripts/finish_report.py
 ```
 
-AI 에게 맡길 때는 “이 저장소의 skill 로 보고서(Word)를 만들어 줘” 라고 하면 됩니다.
-순서는 `AGENTS.md` 에 있고, 만들어진 파일은 `report/vortioxetine_<날짜>/report.docx` 입니다.
+필요한 것은 **`python-docx` 하나**입니다(Python 3.10 이상). 모델 가중치(약 8 GB)도
+`.env` 도 필요하지 않습니다. 모델 6 종을 다시 돌리지 않습니다.
+
+### 순서
+
+1. `skill/SKILL.md` 를 끝까지 읽습니다. **이 요약이 아니라 그 파일이 기준입니다.**
+2. `skill/report_template.md` 를 `work/filled.md` 로 복사하고 `【작성: …】` 빈칸 50 개를
+   모두 채웁니다. 절 제목·표 줄·그림 줄은 한 글자도 건드리지 않습니다.
+3. `python skill/scripts/finish_report.py` 를 돌립니다. 인자 없이 돌리면 `work/filled.md` 를
+   읽어 검사하고, 그림 13 장·표 12 개를 넣어 docx 를 만들고, 다시 검사합니다.
+4. 만들어진 파일은 `report/vortioxetine_<날짜>/report.docx` 입니다. 그림이 13 장 들어갔는지
+   확인해 경로와 함께 알립니다.
+
+docx 를 만드는 것은 `generate_report.py` 하나뿐입니다. `python-docx` 로 직접 짜거나,
+그림을 새로 그리거나, 새 보고서 스크립트를 만들지 않습니다. 안 되는 일의 목록은 `AGENTS.md` 에 있습니다.
 
 아래 `SETUP.md` 안내는 **AI 모델 6종을 직접 다시 돌릴 때**만 해당합니다. 보고서 생성과는 무관합니다.
 
