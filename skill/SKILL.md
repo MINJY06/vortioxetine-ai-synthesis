@@ -191,6 +191,7 @@ SynthEx는 기존 버전의 공식 API와 기존 합성 경로 예측 기능을 
 ## 모델과 출처
 
 - 경로: AiZynthFinder — https://github.com/MolecularAI/aizynthfinder
+- 경로: Synthex (`submission` 브랜치) — https://github.com/schwallergroup/synthex/tree/submission
 - 조건: Parrot — https://github.com/wangxr0526/Parrot
 - 조건 대안: ASKCOS — https://gitlab.com/mlpds_mit/askcosv2/context_recommender
 - 수율: Yield-BERT — https://github.com/rxn4chemistry/rxn_yields
