@@ -11,9 +11,9 @@
   "models",
   "extra"
  ],
- "n_chars": 9940,
+ "n_chars": 9686,
  "n_paragraphs": 50,
- "numbers_checked": 84,
+ "numbers_checked": 88,
  "numbers_not_in_evidence": [],
  "forbidden_terms_found": [],
  "forbidden_terms_disclaimed": [],
@@ -52,7 +52,7 @@
   "n_paragraphs": 115
  },
  "pages": 20,
- "words": 11384,
+ "words": 11183,
  "problems": [],
  "passed": true
 }
