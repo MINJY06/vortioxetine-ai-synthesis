@@ -7,14 +7,16 @@
 | `vortioxetine_evidence.json` | 보고서가 쓰는 모든 수치와 판정의 출처. `skill/scripts/build_evidence_vortioxetine.py` 가 `results/` 에서 읽어 만든다 |
 | `report.docx` | 제출본 |
 | `report.json` | Solar 가 돌려준 본문 (검증을 통과한 것) |
-| `solar_response.txt` | Solar 의 원본 응답 |
-| `solar_response_repaired_N.txt` | 계약 위반으로 다시 요청해 받은 응답. 마지막 것이 `report.json` 이 된다 |
-| `generation_manifest.json` | 응답 모델 식별자, 추론 강도, 스킬·근거·레이아웃의 SHA256, 계약 위반과 재요청 기록(`contract_attempts` 는 시도마다 무엇이 어긋났고 고쳐졌는지, `contract_errors_remaining` 은 끝까지 남은 것), 그리고 `verify_report.py` 가 통과 뒤 써넣는 `status`·검증 플래그·쪽수·시각 |
+| `solar_filled.md` | 모델이 양식 `skill/report_template.md` 의 【작성: …】 50 개를 채워 내놓은 글 그대로. `report.docx` 의 본문이 여기서 왔다 |
 | `verification.json` | `verify_report.py` 의 검사 결과. 제출본이 계약을 통과했다는 기록 |
 
-제출본을 두는 이유는 링크만 받은 사람이 돌려 보기 전에 결과부터 볼 수 있어야 하고,
-`generation_manifest.json` 이 그 파일을 **누가 어떤 설정으로 썼는지** 증명하기 때문이다.
-`response_model` 이 그 기록이다.
+제출본을 두는 이유는 링크만 받은 사람이 돌려 보기 전에 결과부터 볼 수 있어야 하기
+때문이다. 그 본문이 어디서 왔는지는 `solar_filled.md` 가 보여준다 — 모델이 양식을 채워
+내놓은 글 그대로이고, `report.docx` 는 거기에 그림 13 장과 표 12 개를 얹어 구운 것이다.
+
+`generate_report.py` 가 Solar API 를 직접 부르는 길로 만들면 응답 모델 식별자와 설정이
+담긴 `generation_manifest.json` 도 함께 생긴다. 채팅에서 받은 글을 `finish_report.py` 로
+굽는 길에서는 그 파일이 생기지 않으므로, 그 자리를 `solar_filled.md` 가 대신한다.
 
 **제출본은 한 벌만 둔다.** 새로 만들면 덮어쓴다. 옛 보고서가 쌓여 있으면 어느 것이
 제출본인지 헷갈리고, 스킬을 고친 뒤에도 옛 결론이 그대로 남은 파일을 열어 보게 된다.
@@ -85,14 +87,14 @@ python skill/scripts/verify_report.py --report report/<새 폴더> --evidence re
 |---|---|
 | `report.docx` | 보고서 |
 | `report.json` | Solar 가 돌려준 본문 (검증을 통과한 것) |
-| `solar_response.txt` | Solar 의 원본 응답 |
-| `solar_response_repaired_N.txt` | 계약 위반으로 다시 요청해 받은 응답. 마지막 것이 `report.json` 이 된다 |
-| `generation_manifest.json` | 응답 모델 식별자, 스킬·근거·레이아웃의 SHA256, 계약 위반과 재요청 기록 |
+| `solar_filled.md` | 모델이 양식 `skill/report_template.md` 의 【작성: …】 50 개를 채워 내놓은 글 그대로. `report.docx` 의 본문이 여기서 왔다 |
 | `verification.json` | 검사 결과. 본문 숫자가 전부 근거에 있는지, 표·그림 수와 번호가 맞는지, 쪽수가 20 쪽 안인지 |
 
-생성이 실패하면 `generation_manifest.json` 의 `contract_errors_remaining` 에 **어느 절 어느
-문단 자리가 어긋났는지** 남는다. 거기서부터 고친다. 수리를 거쳐 통과한 것은 같은 파일의
-`contract_attempts` 에 `repaired: true` 로 남으므로, 둘을 섞어 읽지 않는다.
+API 를 직접 부르는 길에서 생성이 실패하면 `generation_manifest.json` 의
+`contract_errors_remaining` 에 **어느 절 어느 문단 자리가 어긋났는지** 남는다. 거기서부터
+고친다. 수리를 거쳐 통과한 것은 같은 파일의 `contract_attempts` 에 `repaired: true` 로
+남으므로, 둘을 섞어 읽지 않는다. `finish_report.py` 로 굽는 길에서는 어긋난 자리를 그
+자리에서 화면에 적고 멈춘다.
 
 `status` 는 생성 직후 `generated_pending_verification` 이고, `verify_report.py` 가 통과하면
 `verified` 로 바뀌며 `page_count_verified`·`layout_verified`·`verified_pages`·`verified_utc` 가
