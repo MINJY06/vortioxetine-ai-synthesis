@@ -42,12 +42,26 @@ HEADER = """<!-- 이 파일은 make_template.py 가 만든 양식이다. 손으�
 <!--      가리킬 때는 "아래 표", "그림에 있다" 처럼 쓴다.                   -->
 <!--   4. 새 줄을 끼워 넣지 않는다. 문단을 쪼개거나 합치지 않는다.          -->
 <!--   5. 【작성】 을 하나라도 남기면 빌드가 거부한다.                      -->
+<!--   6. 지시를 본문에 옮기지 않는다. 「…라고 못박는다」, 「…고 가리킨다」 -->
+<!--      는 너에게 하는 말이지 보고서 문장이 아니다. 읽는 사람에게 할 말만 -->
+<!--      남기고 평서문으로 끝낸다. 남으면 빌드가 거부한다.                 -->
+<!--   7. 요약에는 근거에 없는 숫자를 새로 들지 않는다.                     -->
+<!--   8. 전자가 어디로 가는지 쓸 때는 반응 전후의 형식전하 합이 같은지     -->
+<!--      검산한다. 맞지 않으면 그 문장을 쓰지 않는다.                      -->
 
 # {title}
 
 """
 
 TITLE = "Vortioxetine: AI-Predicted Synthetic Route, Reaction Conditions, and Yield Applicability"
+
+
+# 양식을 채우는 모델은 저장소를 **웹으로** 읽는 일이 많다(링크만 받은 Solar Pro 4).
+# 그 자리에서 채워 내놓은 마크다운에 상대 경로가 들어 있으면 그림이 한 장도 보이지
+# 않는다. 그래서 그림 줄은 raw.githubusercontent 절대 URL 로 적는다. docx 를 만들 때
+# 렌더러는 이 경로를 쓰지 않고(그림 줄 개수만 센다) 근거 파일의 figures 칸에서 파일을
+# 가져오므로 로컬 렌더링은 그대로다. 상대 경로가 필요하면 --figure-base "" 로 끈다.
+FIGURE_BASE = os.environ.get("REPORT_FIGURE_BASE", "https://raw.githubusercontent.com/MINJY06/vortioxetine-ai-synthesis/main")
 
 
 def _rel(path, out_dir):
@@ -60,7 +74,19 @@ def _rel(path, out_dir):
         return path.as_posix()
 
 
-def build(evidence, out_dir=None):
+def _img_src(path, out_dir, base):
+    """양식에 적을 그림 주소. base 가 있으면 저장소 뿌리 기준 raw URL 로 적는다."""
+    if base:
+        try:
+            rel = Path(path).resolve().relative_to(ROOT.resolve()).as_posix()
+        except ValueError:
+            pass                       # 저장소 밖의 그림이면 상대 경로로 떨어진다
+        else:
+            return base.rstrip("/") + "/" + rel
+    return _rel(path, out_dir)
+
+
+def build(evidence, out_dir=None, figure_base=FIGURE_BASE):
     briefs = L.briefs_from(evidence)
     figs = evidence.get("figures") or {}
     out = [HEADER.format(title=TITLE)]
@@ -91,7 +117,7 @@ def build(evidence, out_dir=None):
                 # 넣지만, 양식을 다른 도구로 변환해도 그림이 따라오게 하려는 것이다.
                 # 경로는 **양식 파일에서 본 상대 경로**다. 절대 경로를 적으면 저장소를 옮긴
                 # 순간 그림을 못 찾는다. 모델이 그림을 하나도 못 찾은 일이 실제로 있었다.
-                out.append("![%s](%s)\n" % (cap, _rel(path, out_dir)))
+                out.append("![%s](%s)\n" % (cap, _img_src(path, out_dir, figure_base)))
             elif kind == "note":
                 out.append("[기록: %s]\n" % block[1])
     out.append("## %s\n" % L.HEADINGS.get("references", "참고문헌"))
@@ -103,9 +129,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--evidence", required=True, type=Path)
     ap.add_argument("--output", type=Path, default=ROOT / "skill" / "report_template.md")
+    ap.add_argument("--figure-base", default=FIGURE_BASE,
+                    help="그림 줄에 적을 주소의 앞부분. 빈 문자열이면 상대 경로로 적는다")
     args = ap.parse_args()
     ev = json.loads(args.evidence.read_text(encoding="utf-8"))
-    text = build(ev, args.output.resolve().parent)
+    text = build(ev, args.output.resolve().parent, args.figure_base)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(text, encoding="utf-8")
     slots = sum(L.expected_paragraphs(s) for s in L.SECTIONS)
